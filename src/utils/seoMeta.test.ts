@@ -76,7 +76,10 @@ describe('buildSeoMeta', () => {
 
 import { STUDIO_TOOLS } from '../components/studio/StudioToolTile';
 
-it('registers ledStudio tool at 3rd position in STUDIO_TOOLS pointing to /studio/led-studio', () => {
+it('registers ledStudio tool at 3rd position and meshOptimizer at 4th position in STUDIO_TOOLS', () => {
   expect(STUDIO_TOOLS[2]?.key).toBe('ledStudio');
   expect(STUDIO_TOOLS[2]?.to).toBe('/studio/led-studio');
+  expect(STUDIO_TOOLS[3]?.key).toBe('meshOptimizer');
+  expect(STUDIO_TOOLS[3]?.index).toBe('04');
+  expect(STUDIO_TOOLS[3]?.to).toBe('/studio/mesh-optimizer');
 });

@@ -15,7 +15,7 @@ import { useTheme } from '../../theme/context';
  * Cả hai biến thể đều có chân tile: nền tảng/trạng thái bên trái, nút mở bên phải.
  */
 
-export type StudioToolKey = 'eventLibrary' | 'crm' | 'vocab' | 'vietyaku' | 'ledStudio';
+export type StudioToolKey = 'eventLibrary' | 'crm' | 'ledStudio' | 'meshOptimizer' | 'vocab' | 'vietyaku';
 
 /** Bộ màu nhận diện riêng của từng tool — làm các tile phân biệt rõ nhau. */
 export interface ToolAccent {
@@ -127,8 +127,33 @@ export const STUDIO_TOOLS: StudioTool[] = [
         },
     },
     {
-        key: 'vocab',
+        key: 'meshOptimizer',
         index: '04',
+        to: '/studio/mesh-optimizer',
+        span: 'sm:col-span-2',
+        logo: <img src="/mesh-optimizer-logo.webp" alt="" className="w-full h-full object-contain rounded-lg" />,
+        motif: (
+            <svg aria-hidden="true" data-kind="diagram" viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-full h-full">
+                <polygon points="48,12 80,30 80,66 48,84 16,66 16,30" strokeWidth="1.8" />
+                <line x1="48" y1="12" x2="48" y2="84" strokeOpacity="0.45" />
+                <line x1="16" y1="30" x2="80" y2="66" strokeOpacity="0.45" />
+                <line x1="80" y1="30" x2="16" y2="66" strokeOpacity="0.45" />
+                <polygon points="48,30 64,39 64,57 48,66 32,57 32,39" strokeWidth="1.5" />
+                <circle cx="48" cy="48" r="3" fill="currentColor" />
+            </svg>
+        ),
+        accent: {
+            textLight: 'text-amber-700',
+            textDark: 'text-amber-400',
+            chip: 'bg-amber-500/10 border-amber-500/25',
+            hoverBorder: 'hover:border-amber-500/60',
+            glow: 'bg-amber-500',
+            rgb: '245 158 11',
+        },
+    },
+    {
+        key: 'vocab',
+        index: '05',
         to: '/studio/vocab',
         span: 'sm:col-span-2',
         logo: <img src="/vocab-logo.webp" alt="" className="w-full h-full object-contain rounded" />,
@@ -152,9 +177,9 @@ export const STUDIO_TOOLS: StudioTool[] = [
     },
     {
         key: 'vietyaku',
-        index: '05',
+        index: '06',
         to: '/studio/vietyaku',
-        span: 'sm:col-span-5',
+        span: 'sm:col-span-3',
         featured: true,
         logo: <img src="/vietyaku-logo.webp" alt="" className="w-full h-full object-contain rounded" />,
         motif: (

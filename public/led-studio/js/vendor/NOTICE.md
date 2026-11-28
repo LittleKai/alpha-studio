@@ -44,3 +44,14 @@ Research source pin for Mediabunny was `aa5923124db643ff865c756a1558c2d1d37ae9bd
 - **Source**: `https://github.com/xiaozangao/3d-director-desk/tree/a6c931cd36d8263d986706f74ab4efe9d5151959` (fork of `jiguang132/storyai-3d-director-desk`, `src/editor/schema/routeTiming.ts`, `src/editor/motion/routeCustomEasingPresets.ts`, `src/editor/motion/ObjectMotionTransport.tsx`)
 - **Target**: `js/core/06-rundown-choreo-boot.js`
 - **License**: MIT License — Copyright (c) 2026 YZ. Full license text in `js/vendor/3d-director-desk-LICENSE.txt`.
+
+---
+
+## meshoptimizer (`MeshoptSimplifier` & `MeshoptEncoder` Client-Side WASM Runtime)
+
+- **Source**: `meshoptimizer@1.1.1` (matching `https://github.com/zeux/meshoptimizer` JS WASM APIs), local offline runtime loaded dynamically on demand by `js/modules/v25-mesh-optimizer.js`.
+- **License**: MIT License — Copyright (C) 2016-2026 Arseny Kapoulkine (`arseny.kapoulkine@gmail.com`). Full license text in `js/vendor/meshoptimizer-LICENSE.txt`.
+- **Adaptation Note**: Top 2 copyright comment lines annotated as `/*! @license MIT ... */` (preserving inline copyright under minified public bundle output) and ONLY the trailing ESM statement (`export { MeshoptSimplifier };` / `export { MeshoptEncoder };`) replaced with a 1-line UMD/`globalThis` attachment for classic `<script>` compatibility on `file://` and HTTP. All upstream WebAssembly and simplification/compression logic is unmodified.
+- **Files & SHA-256 Digests**:
+  - `js/vendor/meshopt-simplifier.js`: adapted SHA-256 `2f7fa7f43d404a95b643fde101e9cf12469baca8e098466321f7736a1620a65e` (upstream `meshopt_simplifier.js` SHA-256 `d2e80c60a84c700947f97ab4678cc222a5b9ab409a0745eef2dcaa79bb1ef922`)
+  - `js/vendor/meshopt-encoder.js`: adapted SHA-256 `b11b563270d3a9540d226ab97a211d6f804bd955685ab4b0c3eb10f622b694e7` (upstream `meshopt_encoder.js` SHA-256 `1838ec71953c9008ad2eb06bb2ab34c588e3403ed7db2206420b72dcdef208cd`)

@@ -587,6 +587,7 @@ const LandingPage: React.FC = () => {
             links: [
                 { label: t('studio.hub.cards.eventLibrary.title'), to: '/studio/event-library' },
                 { label: t('studio.hub.cards.ledStudio.title'), to: '/studio/led-studio' },
+                { label: t('studio.hub.cards.meshOptimizer.title'), to: '/studio/mesh-optimizer' },
                 { label: t('landing.toolsShowcase.crm.title'), to: '/studio/crm' },
                 { label: t('landing.toolsShowcase.vocab.title'), to: '/studio/vocab' },
                 { label: t('landing.toolsShowcase.vietyaku.title'), to: '/studio/vietyaku' },

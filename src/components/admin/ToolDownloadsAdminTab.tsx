@@ -36,6 +36,13 @@ const TOOL_LOGOS: Record<string, { logo: string; to: string; color: string; bg: 
         bg: 'bg-blue-500/10',
         border: 'border-blue-500/30',
     },
+    'mesh-optimizer': {
+        logo: '/mesh-optimizer-logo.webp',
+        to: '/studio/mesh-optimizer',
+        color: 'text-amber-600 dark:text-amber-400',
+        bg: 'bg-amber-500/10',
+        border: 'border-amber-500/30',
+    },
 };
 
 export default function ToolDownloadsAdminTab() {

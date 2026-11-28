@@ -179,7 +179,7 @@ export default {
         badge: "Hệ sinh thái Alpha Studio · Bản thử nghiệm",
         title1: "AI Studio",
         title2: "Bộ công cụ sáng tạo",
-        subtitle: "Năm công cụ chuyên biệt mở sẵn cho mọi tài khoản: Thư viện tri thức sự kiện, LED Stage Studio 3D, Alpha CRM cho tiếp thị Zalo, VocabFlip học từ vựng và VietYaku hỗ trợ dịch thuật Nhật – Trung.",
+        subtitle: "Sáu công cụ chuyên biệt mở sẵn cho mọi tài khoản: Thư viện tri thức sự kiện, LED Stage Studio 3D, ALPHA Mesh Optimizer tối ưu model sân khấu 3D, Alpha CRM cho tiếp thị Zalo, VocabFlip học từ vựng và VietYaku hỗ trợ dịch thuật Nhật – Trung.",
         stats: {
           live: "Công cụ đang mở",
           upcoming: "Sắp ra mắt",
@@ -190,7 +190,7 @@ export default {
         railNote: "Chọn nhanh một công cụ bên trên hoặc khám phá chi tiết từng tính năng ở lưới bên dưới."
       },
       sections: {
-        activeEyebrow: "05 công cụ sẵn sàng",
+        activeEyebrow: "06 công cụ sẵn sàng",
         activeTitle: "Chọn công cụ để bắt đầu",
         upcomingEyebrow: "Lộ trình",
         upcomingTitle: "Sắp có mặt trong Studio"
@@ -199,6 +199,7 @@ export default {
       badges: {
         eventLibrary: "Case Study & Prompt",
         ledStudio: "WebGL2 3D & DMX",
+        meshOptimizer: "Native 3D Desktop",
         crm: "Zalo Marketing AI",
         vocab: "Flashcard FSRS",
         vietyaku: "Dịch Nhật – Trung"
@@ -211,6 +212,10 @@ export default {
         ledStudio: {
           value: "35 FX / DMX & ILDA",
           label: "Sân khấu 3D WebGL2 60fps, bàn đèn Moving Head và Laser Timecode"
+        },
+        meshOptimizer: {
+          value: "80 MB – 2+ GB",
+          label: "Giảm đa giác QEM, bảo vệ UV màn LED & xuất GLB Meshopt + WebP 100% Offline"
         },
         crm: {
           value: "100 AI Quota",
@@ -250,6 +255,11 @@ export default {
           f1: "6 mẫu sân khấu sự kiện VN, trợ lý AI Gemini Flash 3.8 (1/3 giá chính thức + BYOK) & bố trí bàn ghế/tia nhìn 3D",
           f2: "35 hiệu ứng LED Matrix 3D, bàn điều khiển 128 đèn DMX512 (OFL) & Laser Show chuẩn ILDA (.ild)",
           f3: "Tự động bóc tách khối lượng (BOM), xuất Báo giá PDF/CSV, bản vẽ 2D AutoCAD (.DXF), ảnh 4K & link chia sẻ 3D"
+        },
+        meshOptimizer: {
+          f1: "Đọc trực tiếp .FBX, .GLB, .glTF, .OBJ dung lượng 80 MB – 2+ GB ngay trên Windows 64-bit không nghẽn RAM trình duyệt",
+          f2: "Tự động nhận diện và khóa màn LED / khung phẳng để bảo toàn tỉ lệ UV Pixel Map khi giảm lưới",
+          f3: "Xuất .GLB nén EXT_meshopt_compression + WebP nhẹ hơn 60–85%, kéo thẳng vào LumiStage 3D Studio"
         }
       },
       open: "Mở",
@@ -258,7 +268,8 @@ export default {
         crm: "Windows & Android · Dùng thử 1 tháng",
         vocab: "Web, Windows & Android",
         vietyaku: "Windows · Android (Sắp ra mắt)",
-        ledStudio: "WebGL2 3D · Chạy trực tiếp trên trình duyệt & Offline"
+        ledStudio: "WebGL2 3D · Chạy trực tiếp trên trình duyệt & Offline",
+        meshOptimizer: "Windows 64-bit Portable & CLI · 100% Offline"
       },
       backToStudio: "Quay lại Studio",
       cards: {
@@ -448,6 +459,102 @@ export default {
             requirementZalo: "Tài khoản Zalo cá nhân hoặc Zalo Official Account.",
             requirementMemory: "Tối thiểu 4GB RAM, khuyến nghị 8GB RAM.",
             requirementSize: "Bộ cài Windows Client nhẹ nhàng ~80MB."
+          }
+        },
+        meshOptimizer: {
+          title: "ALPHA Mesh Optimizer",
+          desc: "Công cụ Desktop Native Rust tối ưu mô hình sân khấu 3D cỡ lớn (80 MB – 2+ GB) sang GLB Meshopt cho LumiStage",
+          page: {
+            tag: "Ứng dụng Desktop tối ưu 3D Sân khấu",
+            title: "ALPHA Mesh Optimizer cho Windows",
+            subtitleText: "Xử lý các file sân khấu 3D .FBX, .GLB, .glTF, .OBJ dung lượng 80 MB – 2+ GB bằng engine Rust + ufbx + meshoptimizer đa luồng ngay trên máy tính, tự động bảo vệ bề mặt LED UV và xuất file GLB siêu nhẹ tương thích hoàn toàn với LumiStage 3D Studio.",
+            subtitleRecommend: "Khuyên dùng khi model sân khấu vượt quá 80 MB hoặc trên 1,5 triệu tam giác khiến công cụ Web Importer trên trình duyệt bị giới hạn bộ nhớ.",
+            statFreeValue: "0đ · Miễn phí",
+            statFreeLabel: "Bản Portable GUI + CLI",
+            statLimitLabel: "File sân khấu cỡ lớn",
+            statFormatsLabel: "Đầu vào đa định dạng",
+            statPrivacyLabel: "Không gửi file lên mạng",
+            downloadTitle: "Tải bản phát hành Windows mới nhất",
+            downloadDesc: "Gói ZIP portable gồm ứng dụng giao diện Desktop (alpha-mesh-optimizer.exe) và công cụ dòng lệnh tự động hóa hàng loạt (mesh-opt-cli.exe).",
+            downloadWindows: "Tải gói Portable (.ZIP)",
+            downloadInstaller: "Tải bộ cài đặt",
+            openLedStudio: "Mở LumiStage 3D",
+            compareBtn: "So sánh Web WASM & Desktop Native",
+            releaseLoading: "Đang kiểm tra phiên bản...",
+            releaseVersion: "Phiên bản v{{version}}",
+            releaseDate: "Cập nhật {{date}}",
+            releaseFallback: "Chưa đọc được metadata phát hành trên CDN, hệ thống đang dùng link tải dự phòng.",
+            updateNote: "Giải nén và chạy trực tiếp alpha-mesh-optimizer.exe mà không cần cài đặt. Hỗ trợ kéo thả file từ Windows Explorer và chuyển đổi song ngữ Việt – Anh.",
+            panels: {
+              nativeTitle: "Engine Native Rust + ufbx + meshoptimizer",
+              nativeDesc: "Đọc trực tiếp file từ ổ đĩa bằng C/Rust đa luồng không qua sandbox trình duyệt, giữ ổn định khi nén các mô hình hội trường hoặc sân khấu festival hàng triệu tam giác.",
+              nativeBullet1: "Streaming I/O trên bộ nhớ thật: mở file FBX/GLB tới 2+ GB mượt mà",
+              nativeBullet2: "Phát hiện điểm nóng đa giác (polygon hotspots) theo m² và cảnh báo sai tỷ lệ mét",
+              nativeBullet3: "Tương thích 100% chuẩn EXT_meshopt_compression của LumiStage WebGL2",
+              ledTitle: "Bảo vệ màn LED & Nén Texture WebP thông minh",
+              ledDesc: "Thuật toán tự nhận diện màn hình LED, bề mặt phẳng ít đỉnh và khung xương Animation để khóa trước khi chạy Quadric Error Metrics (QEM), giữ nguyên UV Pixel Map.",
+              ledBullet1: "Khóa tự động màn LED theo tên, độ phẳng UV và mesh có skin/animation",
+              ledBullet2: "Gói texture sang EXT_texture_webp (2048px / 1024px) giúp giảm tới 80% dung lượng",
+              ledBullet3: "Kiểm soát giới hạn 64 MiB/view & 256 MiB/GLB trước khi ghi file đầu ra"
+            },
+            screenshotsHeading: "Giao diện ứng dụng",
+            prevShot: "Ảnh trước",
+            nextShot: "Ảnh tiếp theo",
+            shot1: "Màn hình chính kéo thả trực tiếp file .glb, .gltf, .fbx, .obj dung lượng lớn 100% Offline",
+            shot2: "Phân tích mật độ đa giác, khóa bảo vệ màn LED và tùy chỉnh tỷ lệ giảm lưới QEM / nén WebP",
+            shot3: "Báo cáo kết quả nén trực quan (-84% dung lượng, giảm hơn một nửa số tam giác) với chuyển đổi Việt – Anh",
+            featuresHeading: "Điểm nổi bật",
+            featureStreamingTitle: "Xử lý file 80 MB – 2+ GB",
+            featureStreamingDesc: "Vượt giới hạn RAM tab trình duyệt nhờ engine Native Rust + ufbx đọc trực tiếp từ ổ cứng.",
+            featureLedGuardTitle: "Khóa UV màn LED thông minh",
+            featureLedGuardDesc: "Tự động bảo vệ mesh màn LED, bề mặt phẳng và rig animation để không méo hình khi decimate.",
+            featureMeshoptTitle: "Chuẩn GLB Meshopt + WebP",
+            featureMeshoptDesc: "Xuất EXT_meshopt_compression và texture WebP đạt tỷ lệ nén 60–85% mà vẫn giữ chi tiết sắc nét.",
+            featureCliTitle: "Kèm CLI xử lý hàng loạt",
+            featureCliDesc: "Đi kèm mesh-opt-cli.exe giúp script hóa pipeline tối ưu nhiều file hoặc tích hợp quy trình nội bộ.",
+            requirementsHeading: "Yêu cầu & lưu ý",
+            requirementOs: "Windows 10 hoặc Windows 11 phiên bản 64-bit (kèm Microsoft Edge WebView2 Runtime sẵn trên Windows).",
+            requirementMemory: "RAM tối thiểu 8 GB; khuyến nghị 16 GB+ khi xử lý file FBX/GLB trên 500 MB.",
+            requirementPortable: "Bản Portable ZIP không cần cài đặt; chứa cả alpha-mesh-optimizer.exe (GUI) và mesh-opt-cli.exe (CLI).",
+            requirementSketchup: "Với file .SKP (SketchUp): vui lòng Export sang .FBX hoặc .GLB trong SketchUp trước khi đưa vào công cụ.",
+            requirementPrivacy: "Chạy ngoại tuyến 100% trên máy cục bộ — mô hình và texture của bạn không bao giờ được gửi lên mạng.",
+            comparisonTitle: "So sánh Bộ tối ưu Web WASM (LumiStage) và Desktop Native",
+            comparisonDesc: "Chọn công cụ tối ưu phù hợp với kích thước mô hình 3D sân khấu của bạn.",
+            tableColCriteria: "Tiêu chí",
+            tableColWeb: "Web Optimizer (trong LumiStage)",
+            tableColDesktop: "ALPHA Mesh Optimizer (Desktop)",
+            compareRows: {
+              fileSize: {
+                label: "Dung lượng file khuyến nghị",
+                web: "Nhỏ & vừa (≤ 80 MB)",
+                desktop: "Lớn & rất lớn (80 MB – 2+ GB)"
+              },
+              formats: {
+                label: "Định dạng đầu vào",
+                web: ".GLB / .glTF",
+                desktop: ".FBX, .GLB, .glTF, .OBJ (tích hợp ufbx)"
+              },
+              speed: {
+                label: "Hiệu năng & Bộ nhớ",
+                web: "Đơn luồng WASM trong tab trình duyệt",
+                desktop: "Native Rust đa luồng toàn CPU, streaming RAM"
+              },
+              ledGuard: {
+                label: "Khóa màn LED & Hotspot",
+                web: "Khóa cơ bản theo tên mesh",
+                desktop: "Phân tích mật độ/m², khóa LED, Phẳng & Rig Anim"
+              },
+              texture: {
+                label: "Nén Texture WebP",
+                web: "Canvas trình duyệt giới hạn độ phân giải",
+                desktop: "Native encoder đa luồng WebP ≤ 2048/1024px"
+              },
+              batchCli: {
+                label: "Tự động hóa hàng loạt (CLI)",
+                web: "Không hỗ trợ",
+                desktop: "Kèm mesh-opt-cli.exe cho batch script"
+              }
+            }
           }
         },
         vocab: {

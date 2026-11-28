@@ -179,7 +179,7 @@ export default {
         badge: "Alpha Studio Ecosystem · Public preview",
         title1: "AI Studio",
         title2: "The creative toolkit",
-        subtitle: "Five specialized tools open to every account: Event Knowledge Library, LED Stage Studio 3D, Alpha CRM for Zalo marketing, VocabFlip for vocabulary practice, and VietYaku for Japanese and Chinese translation.",
+        subtitle: "Six specialized tools open to every account: Event Knowledge Library, LED Stage Studio 3D, ALPHA Mesh Optimizer for large 3D stages, Alpha CRM for Zalo marketing, VocabFlip for vocabulary practice, and VietYaku for Japanese and Chinese translation.",
         stats: {
           live: "Tools live",
           upcoming: "Coming soon",
@@ -190,7 +190,7 @@ export default {
         railNote: "Jump directly to a tool above or compare their capabilities in the grid below."
       },
       sections: {
-        activeEyebrow: "05 tools ready",
+        activeEyebrow: "06 tools ready",
         activeTitle: "Pick a tool to start",
         upcomingEyebrow: "Roadmap",
         upcomingTitle: "Coming to the Studio"
@@ -199,6 +199,7 @@ export default {
       badges: {
         eventLibrary: "Case Studies & Prompts",
         ledStudio: "WebGL2 3D & DMX",
+        meshOptimizer: "Native 3D Desktop",
         crm: "Zalo Marketing AI",
         vocab: "FSRS Flashcards",
         vietyaku: "JP – ZH Converter"
@@ -211,6 +212,10 @@ export default {
         ledStudio: {
           value: "35 FX / DMX & ILDA",
           label: "60fps WebGL2 3D stage, Moving Head lighting desk, and Laser Timecode"
+        },
+        meshOptimizer: {
+          value: "80 MB – 2+ GB",
+          label: "QEM decimation, LED UV protection & Meshopt + WebP GLB export 100% Offline"
         },
         crm: {
           value: "100 AI Quota",
@@ -250,6 +255,11 @@ export default {
           f1: "6 Vietnamese stage templates, Gemini Flash 3.8 AI stage assistant (1/3 official price + BYOK) & 3D seating sightline check",
           f2: "35 3D LED Matrix effects, 128-fixture Open Fixture Library DMX512 lighting desk & ILDA (.ild) laser scanner",
           f3: "Automatic BOM & Quotation (PDF/CSV), 2D AutoCAD (.DXF) export/import, 4K PNG renders & password-protected 3D share links"
+        },
+        meshOptimizer: {
+          f1: "Streams heavy .FBX, .GLB, .glTF, and .OBJ stage models (80 MB – 2+ GB) natively on Windows 64-bit without browser RAM limits",
+          f2: "Auto-detects and locks LED screens, planar panels, and rigged meshes to preserve pixel-map UV alignment",
+          f3: "Exports EXT_meshopt_compression + WebP GLB (60–85% smaller) ready for direct import into LumiStage 3D Studio"
         }
       },
       open: "Open",
@@ -258,7 +268,8 @@ export default {
         crm: "Windows & Android · 1-month trial",
         vocab: "Web, Windows & Android",
         vietyaku: "Windows · Android (Coming Soon)",
-        ledStudio: "WebGL2 3D · Instant Browser & Offline Mode"
+        ledStudio: "WebGL2 3D · Instant Browser & Offline Mode",
+        meshOptimizer: "Windows 64-bit Portable & CLI · 100% Offline"
       },
       backToStudio: "Back to Studio",
       cards: {
@@ -448,6 +459,102 @@ export default {
             requirementZalo: "Personal Zalo account or Zalo Official Account.",
             requirementMemory: "Minimum 4GB RAM, 8GB RAM recommended.",
             requirementSize: "Lightweight Windows client ~80MB."
+          }
+        },
+        meshOptimizer: {
+          title: "ALPHA Mesh Optimizer",
+          desc: "Native Rust desktop app to optimize heavy 3D stage models (80 MB – 2+ GB) into Meshopt GLB for LumiStage",
+          page: {
+            tag: "Native Desktop 3D Stage Optimizer",
+            title: "ALPHA Mesh Optimizer for Windows",
+            subtitleText: "Process massive .FBX, .GLB, .glTF, and .OBJ stage models (80 MB – 2+ GB) with a multi-threaded Rust + ufbx + meshoptimizer engine right on your workstation, locking LED UV surfaces automatically and exporting lightweight GLB files 100% compatible with LumiStage 3D Studio.",
+            subtitleRecommend: "Recommended whenever your stage model exceeds 80 MB or 1.5M triangles where browser Web Importer tabs run into memory limits.",
+            statFreeValue: "Free",
+            statFreeLabel: "Portable GUI + CLI",
+            statLimitLabel: "Heavy Stage Models",
+            statFormatsLabel: "Multi-Format Input",
+            statPrivacyLabel: "Never Uploads Files",
+            downloadTitle: "Download Latest Windows Release",
+            downloadDesc: "Portable ZIP package including both the Desktop GUI app (alpha-mesh-optimizer.exe) and batch automation CLI (mesh-opt-cli.exe).",
+            downloadWindows: "Download Portable (.ZIP)",
+            downloadInstaller: "Download Installer",
+            openLedStudio: "Open LumiStage 3D",
+            compareBtn: "Compare Web WASM vs Desktop Native",
+            releaseLoading: "Checking version...",
+            releaseVersion: "Version v{{version}}",
+            releaseDate: "Updated {{date}}",
+            releaseFallback: "Release metadata could not be read from the CDN, so fallback download links are being shown.",
+            updateNote: "Unzip and run alpha-mesh-optimizer.exe with zero installation needed. Supports drag & drop from Windows Explorer and instant VI/EN language switching.",
+            panels: {
+              nativeTitle: "Native Rust + ufbx + meshoptimizer Engine",
+              nativeDesc: "Reads multi-gigabyte assets straight from disk across all CPU threads without browser sandbox limits, keeping memory steady even on multi-million-triangle festival stages.",
+              nativeBullet1: "Streaming native I/O: analyze and decimate 80 MB – 2+ GB FBX/GLB models smoothly",
+              nativeBullet2: "Surface polygon hotspot detection per m² and metric scale anomaly warnings",
+              nativeBullet3: "Strict EXT_meshopt_compression compliance for LumiStage WebGL2 import",
+              ledTitle: "Smart LED Protection & WebP Texture Encoding",
+              ledDesc: "Automatically detects LED walls, planar stage panels, and skinned rigs so they stay locked before Quadric Error Metrics (QEM) simplification, preserving exact Pixel Map UVs.",
+              ledBullet1: "Auto-locks LED meshes by name heuristic, planar geometry, and bone skinning",
+              ledBullet2: "Encodes textures to EXT_texture_webp (2048px / 1024px) for up to 80% size savings",
+              ledBullet3: "Enforces safe 64 MiB/bufferView & 256 MiB/GLB decoder caps on every export"
+            },
+            screenshotsHeading: "Inside the app",
+            prevShot: "Previous screenshot",
+            nextShot: "Next screenshot",
+            shot1: "Clean offline dropzone supporting heavy .glb, .gltf, .fbx, and .obj stage files",
+            shot2: "Polygon density analysis, automatic LED UV protection locks, QEM ratio, and WebP policy controls",
+            shot3: "Clear optimization report (-84% file size, over 50% triangle reduction) with instant EN/VI toggle",
+            featuresHeading: "Highlights",
+            featureStreamingTitle: "80 MB – 2+ GB Streaming",
+            featureStreamingDesc: "Bypass browser tab memory limits with a native Rust + ufbx pipeline reading straight from disk.",
+            featureLedGuardTitle: "LED & Planar UV Protection",
+            featureLedGuardDesc: "Automatically locks LED screens, planar decks, and animated rigs so UVs never distort during decimation.",
+            featureMeshoptTitle: "Meshopt + WebP GLB Output",
+            featureMeshoptDesc: "Produces EXT_meshopt_compression + WebP GLB files 60–85% smaller while keeping visual fidelity sharp.",
+            featureCliTitle: "Batch CLI Automation",
+            featureCliDesc: "Includes mesh-opt-cli.exe for repeatable scripting, CI pipelines, and batch folder stage optimization.",
+            requirementsHeading: "Requirements & notes",
+            requirementOs: "Windows 10 or Windows 11 64-bit (uses built-in Microsoft Edge WebView2 Runtime).",
+            requirementMemory: "Minimum 8 GB RAM; 16 GB+ recommended for 500 MB – 2+ GB FBX/GLB scenes.",
+            requirementPortable: "Portable ZIP requires no installer; includes both alpha-mesh-optimizer.exe (GUI) and mesh-opt-cli.exe (CLI).",
+            requirementSketchup: "For .SKP (SketchUp) files: please Export to .FBX or .GLB in SketchUp before optimizing.",
+            requirementPrivacy: "Runs 100% offline on your local machine — your 3D models and textures never leave your workstation.",
+            comparisonTitle: "Web WASM Optimizer (LumiStage) vs Desktop Native",
+            comparisonDesc: "Choose the right optimizer for your 3D event stage file size and workflow.",
+            tableColCriteria: "Criteria",
+            tableColWeb: "Web Optimizer (in LumiStage)",
+            tableColDesktop: "ALPHA Mesh Optimizer (Desktop)",
+            compareRows: {
+              fileSize: {
+                label: "Recommended model size",
+                web: "Small & medium (≤ 80 MB)",
+                desktop: "Heavy & massive (80 MB – 2+ GB)"
+              },
+              formats: {
+                label: "Input formats",
+                web: ".GLB / .glTF",
+                desktop: ".FBX, .GLB, .glTF, .OBJ (via ufbx)"
+              },
+              speed: {
+                label: "Engine & Memory",
+                web: "Single-thread browser WASM sandbox",
+                desktop: "Multi-core Native Rust CPU + disk streaming"
+              },
+              ledGuard: {
+                label: "LED Lock & Hotspots",
+                web: "Basic mesh name locking",
+                desktop: "Density/m² hotspots, LED, Planar & Rig locks"
+              },
+              texture: {
+                label: "WebP Texture Encoding",
+                web: "Canvas-bounded resolution",
+                desktop: "Multi-threaded native WebP ≤ 2048/1024px"
+              },
+              batchCli: {
+                label: "Batch CLI Scripting",
+                web: "Not supported",
+                desktop: "Includes mesh-opt-cli.exe"
+              }
+            }
           }
         },
         vocab: {

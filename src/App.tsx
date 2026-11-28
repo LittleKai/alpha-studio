@@ -41,6 +41,7 @@ const CrmPage = lazy(() => import('./pages/CrmPage'));
 const EventLibraryPage = lazy(() => import('./pages/EventLibraryPage'));
 const EventLibraryItemPage = lazy(() => import('./pages/EventLibraryItemPage'));
 const LedStudioPage = lazy(() => import('./pages/LedStudioPage'));
+const MeshOptimizerPage = lazy(() => import('./pages/MeshOptimizerPage'));
 
 /**
  * Layout routes keep the header, animated background and chat widget mounted
@@ -164,6 +165,7 @@ const App: React.FC = () => {
                     <Route path="/studio" element={<StudioHub />} />
                     <Route path="/studio/generate" element={<StudioGeneratePage />} />
                     <Route path="/studio/edit" element={<StudioEditPage />} />
+                    <Route path="/studio/mesh-optimizer" element={<MeshOptimizerPage />} />
                     <Route path="/studio/vocab" element={<VocabPage />} />
                     <Route path="/studio/crm" element={<CrmPage />} />
                     <Route path="/studio/crm/subscription" element={<Navigate to="/studio/crm#subscription" replace />} />

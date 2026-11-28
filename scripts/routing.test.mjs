@@ -15,6 +15,7 @@ test('unknown pages return 404; public detail URLs verify existence and fail saf
         assert.equal((await middleware(request('/studio/skills/firecrawl'))).headers.get('x-middleware-next'), '1');
         assert.equal((await middleware(request('/studio/led-studio'))).headers.get('x-middleware-next'), '1');
         assert.equal((await middleware(request('/studio/led-studio?share=abc123'))).headers.get('x-middleware-next'), '1');
+        assert.equal((await middleware(request('/studio/mesh-optimizer'))).headers.get('x-middleware-next'), '1');
         assert.equal((await middleware(new Request('https://giaiphapsangtao.com/led-studio/index.html?share=1', { headers: { 'sec-fetch-dest': 'document' } }))).status, 307);
         assert.equal((await middleware(request('/led-studio'))).status, 403);
         assert.equal((await middleware(request('/led-studio/js/lumi-studio.min.js'))).status, 403);
@@ -67,6 +68,7 @@ test('Vercel serves the Vite artifact and runs the page existence middleware', (
 
     const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
     assert.match(robots, /^Allow:\s*\/studio\/led-studio$/m, '/studio/led-studio must stay indexable for SEO');
+    assert.match(robots, /^Allow:\s*\/studio\/mesh-optimizer$/m, '/studio/mesh-optimizer must stay indexable for SEO');
     assert.match(robots, /^Disallow:\s*\/led-studio$/m);
     assert.match(robots, /^Disallow:\s*\/led-studio\/$/m);
     assert.doesNotMatch(robots, /^Disallow:\s*\/studio\/led-studio/m);
