@@ -9,6 +9,8 @@ import {
   getLedStudioWorkspaceAssetsSummary,
   listLedStudioWorkspaceAssets,
   createLedStudioWorkspaceAssetDownload,
+  createLedStudioWorkspaceAssetDownloadBatch,
+  LED_STUDIO_ASSET_DOWNLOAD_BATCH_MAX,
   deleteLedStudioWorkspaceAsset,
   createLedStudioWorkspacePurgePreview,
   executeLedStudioWorkspacePurge,
@@ -33,6 +35,20 @@ function displayName(item: LedStudioWorkspaceAssetItem): string {
   return item.fileName || `${item.assetId}.bin`;
 }
 
+// Presigned URL carries Content-Disposition: attachment, so this downloads without leaving the page.
+function triggerDownload(url: string, fileName: string) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+// Browsers drop rapid back-to-back download clicks; space them out.
+const BULK_DOWNLOAD_GAP_MS = 400;
+
 export default function LedStudioWorkspaceAssetsAdminTab() {
   const { token } = useAuth();
   const { t } = useTranslation();
@@ -47,6 +63,7 @@ export default function LedStudioWorkspaceAssetsAdminTab() {
   const [error, setError] = useState('');
   const [lastResult, setLastResult] = useState<LedStudioWorkspacePurgeResult | null>(null);
   const [statusMessage, setStatusMessage] = useState('');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const anyBusy = loading || busy || Boolean(rowBusyId);
 
   const loadAll = useCallback(async () => {
@@ -77,20 +94,76 @@ export default function LedStudioWorkspaceAssetsAdminTab() {
     return items;
   }, [items, filter]);
 
+  // Admin-owned files are never part of bulk selection.
+  const selectableVisible = useMemo(() => visibleItems.filter((i) => !i.ownerIsAdmin), [visibleItems]);
+  const selectedItems = useMemo(
+    () => items.filter((i) => selectedIds.has(i.assetId) && !i.ownerIsAdmin),
+    [items, selectedIds]
+  );
+  const allVisibleSelected = selectableVisible.length > 0 && selectableVisible.every((i) => selectedIds.has(i.assetId));
+
+  const toggleSelected = (assetId: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(assetId)) next.delete(assetId);
+      else next.add(assetId);
+      return next;
+    });
+  };
+
+  const toggleAllVisible = () => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      for (const i of selectableVisible) {
+        if (allVisibleSelected) next.delete(i.assetId);
+        else next.add(i.assetId);
+      }
+      return next;
+    });
+  };
+
+  const handleBulkDownload = async () => {
+    if (anyBusy || selectedItems.length === 0) return;
+    setBusy(true);
+    setError('');
+    setStatusMessage('');
+    let downloaded = 0;
+    let skipped = 0;
+    try {
+      for (let start = 0; start < selectedItems.length; start += LED_STUDIO_ASSET_DOWNLOAD_BATCH_MAX) {
+        const chunk = selectedItems.slice(start, start + LED_STUDIO_ASSET_DOWNLOAD_BATCH_MAX);
+        const { links, skipped: skippedItems } = await createLedStudioWorkspaceAssetDownloadBatch(
+          chunk.map((i) => ({ assetId: i.assetId, fileName: displayName(i) })),
+          token
+        );
+        skipped += skippedItems.length;
+        for (const link of links) {
+          triggerDownload(link.url, link.fileName);
+          downloaded += 1;
+          await new Promise((resolve) => setTimeout(resolve, BULK_DOWNLOAD_GAP_MS));
+        }
+      }
+      setSelectedIds(new Set());
+      setStatusMessage(
+        t('admin.studio.ledAssets.bulkDownloadDone')
+          .replace('{count}', String(downloaded))
+          .replace('{skipped}', String(skipped))
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Download failed');
+    } finally {
+      setBusy(false);
+      await loadAll();
+    }
+  };
+
   const handleDownload = async (item: LedStudioWorkspaceAssetItem) => {
     if (anyBusy) return;
     setRowBusyId(item.assetId);
     setError('');
     try {
       const { url, fileName } = await createLedStudioWorkspaceAssetDownload(item.assetId, displayName(item), token);
-      // Presigned URL carries Content-Disposition: attachment, so this downloads without leaving the page.
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      a.rel = 'noopener';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      triggerDownload(url, fileName);
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Download failed');
@@ -269,6 +342,15 @@ export default function LedStudioWorkspaceAssetsAdminTab() {
           <h3 className="text-sm font-semibold text-[var(--text-primary)]">
             {t('admin.studio.ledAssets.filesTitle')} ({visibleItems.length}/{items.length})
           </h3>
+          <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            disabled={anyBusy || selectedItems.length === 0}
+            onClick={() => void handleBulkDownload()}
+            className={`${btn} py-1`}
+          >
+            {t('admin.studio.ledAssets.bulkDownloadBtn').replace('{count}', String(selectedItems.length))}
+          </button>
           <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
             {t('admin.studio.ledAssets.filterLabel')}
             <select
@@ -282,12 +364,23 @@ export default function LedStudioWorkspaceAssetsAdminTab() {
               <option value="notDownloaded">{t('admin.studio.ledAssets.filterNotDownloaded')}</option>
             </select>
           </label>
+          </div>
         </div>
+        <p className="px-4 pt-3 text-xs text-[var(--text-secondary)]">{t('admin.studio.ledAssets.bulkHint')}</p>
 
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-[var(--text-secondary)] border-b border-[var(--border-primary)]">
+                <th className="pl-4 py-2 w-8">
+                  <input
+                    type="checkbox"
+                    checked={allVisibleSelected}
+                    disabled={anyBusy || selectableVisible.length === 0}
+                    onChange={toggleAllVisible}
+                    aria-label={t('admin.studio.ledAssets.selectAll')}
+                  />
+                </th>
                 <th className="px-4 py-2 font-medium">{t('admin.studio.ledAssets.colFile')}</th>
                 <th className="px-4 py-2 font-medium">{t('admin.studio.ledAssets.colSize')}</th>
                 <th className="px-4 py-2 font-medium">{t('admin.studio.ledAssets.colOwner')}</th>
@@ -300,14 +393,14 @@ export default function LedStudioWorkspaceAssetsAdminTab() {
             <tbody>
               {loading && items.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-6 text-center text-[var(--text-secondary)]">
+                  <td colSpan={8} className="px-4 py-6 text-center text-[var(--text-secondary)]">
                     {t('admin.studio.ledAssets.loadingList')}
                   </td>
                 </tr>
               )}
               {!loading && visibleItems.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-6 text-center text-[var(--text-secondary)]">
+                  <td colSpan={8} className="px-4 py-6 text-center text-[var(--text-secondary)]">
                     {t('admin.studio.ledAssets.empty')}
                   </td>
                 </tr>
@@ -317,6 +410,16 @@ export default function LedStudioWorkspaceAssetsAdminTab() {
                 const reason = blockReasonText(item);
                 return (
                   <tr key={item.assetId} className="border-b border-[var(--border-primary)] last:border-0 align-top">
+                    <td className="pl-4 py-3">
+                      <input
+                        type="checkbox"
+                        checked={!item.ownerIsAdmin && selectedIds.has(item.assetId)}
+                        disabled={anyBusy || item.ownerIsAdmin}
+                        onChange={() => toggleSelected(item.assetId)}
+                        title={item.ownerIsAdmin ? t('admin.studio.ledAssets.adminSkipped') : undefined}
+                        aria-label={`${t('admin.studio.ledAssets.selectRow')} ${displayName(item)}`}
+                      />
+                    </td>
                     <td className="px-4 py-3 max-w-[260px]">
                       <div className="font-medium text-[var(--text-primary)] break-all">{displayName(item)}</div>
                       <div className="text-xs text-[var(--text-secondary)]">{item.kind} · {item.mimeType}</div>
@@ -324,7 +427,14 @@ export default function LedStudioWorkspaceAssetsAdminTab() {
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-[var(--text-primary)]">{formatBytes(item.sizeBytes)}</td>
                     <td className="px-4 py-3">
-                      <div className="text-[var(--text-primary)]">{item.owner?.name || '—'}</div>
+                      <div className="text-[var(--text-primary)]">
+                        {item.owner?.name || '—'}
+                        {item.ownerIsAdmin && (
+                          <span className="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--bg-secondary)] text-[var(--text-secondary)] border border-[var(--border-primary)]">
+                            Admin
+                          </span>
+                        )}
+                      </div>
                       <div className="text-xs text-[var(--text-secondary)] break-all">{item.owner?.email || ''}</div>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-[var(--text-secondary)]">{formatDate(item.createdAt)}</td>

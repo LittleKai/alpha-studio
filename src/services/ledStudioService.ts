@@ -364,6 +364,7 @@ export interface LedStudioWorkspaceAssetItem {
   sizeBytes: number;
   createdAt: string;
   owner: LedStudioWorkspaceAssetPerson | null;
+  ownerIsAdmin: boolean;
   referenced: boolean;
   projectTitles: string[];
   downloadedAt: string | null;
@@ -401,6 +402,28 @@ export async function createLedStudioWorkspaceAssetDownload(
   const json = await res.json();
   if (!res.ok || !json.success) {
     throw new Error(json.message || 'Failed to create download link');
+  }
+  return json.data;
+}
+
+export const LED_STUDIO_ASSET_DOWNLOAD_BATCH_MAX = 100;
+
+export async function createLedStudioWorkspaceAssetDownloadBatch(
+  items: Array<{ assetId: string; fileName: string }>,
+  token?: string | null
+): Promise<{
+  links: Array<{ assetId: string; url: string; fileName: string }>;
+  skipped: Array<{ assetId: string; reason: 'admin-owner' | 'not-found' }>;
+}> {
+  const res = await fetch(`${assetAdminBase}/download-batch`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
+    credentials: 'include',
+    body: JSON.stringify({ items })
+  });
+  const json = await res.json();
+  if (!res.ok || !json.success) {
+    throw new Error(json.message || 'Failed to create download links');
   }
   return json.data;
 }
