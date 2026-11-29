@@ -1,15 +1,21 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/context';
 import { useTranslation } from '../../i18n/context';
 import { useConfirm } from '../ui/ConfirmDialog';
 import {
+  type LedStudioWorkspaceAssetItem,
   type LedStudioWorkspaceAssetsSummary,
   type LedStudioWorkspacePurgeResult,
   getLedStudioWorkspaceAssetsSummary,
+  listLedStudioWorkspaceAssets,
+  createLedStudioWorkspaceAssetDownload,
+  deleteLedStudioWorkspaceAsset,
   createLedStudioWorkspacePurgePreview,
   executeLedStudioWorkspacePurge,
   reconcileLedStudioWorkspaceUploads
 } from '../../services/ledStudioService';
+
+type AssetFilter = 'all' | 'referenced' | 'unreferenced' | 'notDownloaded';
 
 function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
@@ -19,37 +25,109 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 }
 
+function formatDate(value: string | null): string {
+  return value ? new Date(value).toLocaleString() : '—';
+}
+
+function displayName(item: LedStudioWorkspaceAssetItem): string {
+  return item.fileName || `${item.assetId}.bin`;
+}
+
 export default function LedStudioWorkspaceAssetsAdminTab() {
   const { token } = useAuth();
   const { t } = useTranslation();
   const { confirm } = useConfirm();
 
   const [summary, setSummary] = useState<LedStudioWorkspaceAssetsSummary | null>(null);
+  const [items, setItems] = useState<LedStudioWorkspaceAssetItem[]>([]);
+  const [filter, setFilter] = useState<AssetFilter>('all');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [rowBusyId, setRowBusyId] = useState('');
   const [error, setError] = useState('');
   const [lastResult, setLastResult] = useState<LedStudioWorkspacePurgeResult | null>(null);
   const [statusMessage, setStatusMessage] = useState('');
+  const anyBusy = loading || busy || Boolean(rowBusyId);
 
-  const loadSummary = useCallback(async () => {
+  const loadAll = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const data = await getLedStudioWorkspaceAssetsSummary(token);
-      setSummary(data);
+      const [summaryData, assetItems] = await Promise.all([
+        getLedStudioWorkspaceAssetsSummary(token),
+        listLedStudioWorkspaceAssets(token)
+      ]);
+      setSummary(summaryData);
+      setItems(assetItems);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load summary');
+      setError(err instanceof Error ? err.message : 'Failed to load assets');
     } finally {
       setLoading(false);
     }
   }, [token]);
 
   useEffect(() => {
-    void loadSummary();
-  }, [loadSummary]);
+    void loadAll();
+  }, [loadAll]);
+
+  const visibleItems = useMemo(() => {
+    if (filter === 'referenced') return items.filter((i) => i.referenced);
+    if (filter === 'unreferenced') return items.filter((i) => !i.referenced);
+    if (filter === 'notDownloaded') return items.filter((i) => !i.downloadedAt);
+    return items;
+  }, [items, filter]);
+
+  const handleDownload = async (item: LedStudioWorkspaceAssetItem) => {
+    if (anyBusy) return;
+    setRowBusyId(item.assetId);
+    setError('');
+    try {
+      const { url, fileName } = await createLedStudioWorkspaceAssetDownload(item.assetId, displayName(item), token);
+      // Presigned URL carries Content-Disposition: attachment, so this downloads without leaving the page.
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Download failed');
+    } finally {
+      setRowBusyId('');
+    }
+  };
+
+  const handleDelete = async (item: LedStudioWorkspaceAssetItem) => {
+    if (anyBusy || !item.deletable) return;
+    setBusy(true);
+    setError('');
+    setStatusMessage('');
+    try {
+      const confirmed = await confirm({
+        title: t('admin.studio.ledAssets.deleteConfirmTitle'),
+        message: t('admin.studio.ledAssets.deleteConfirmMessage')
+          .replace('{name}', displayName(item))
+          .replace('{size}', formatBytes(item.sizeBytes)),
+        confirmText: t('admin.studio.ledAssets.confirmAction'),
+        variant: 'danger'
+      });
+      if (!confirmed) return;
+      setRowBusyId(item.assetId);
+      await deleteLedStudioWorkspaceAsset(item.assetId, token);
+      setStatusMessage(t('admin.studio.ledAssets.deleted').replace('{name}', displayName(item)));
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Delete failed');
+    } finally {
+      setRowBusyId('');
+      setBusy(false);
+    }
+  };
 
   const handlePurge = async () => {
-    if (busy || !summary || summary.purgeableCount === 0) return;
+    if (anyBusy || !summary || summary.purgeableCount === 0) return;
     setBusy(true);
     setError('');
     setStatusMessage('');
@@ -57,7 +135,7 @@ export default function LedStudioWorkspaceAssetsAdminTab() {
       const preview = await createLedStudioWorkspacePurgePreview(token);
       if (preview.totalFiles === 0) {
         setStatusMessage(t('admin.studio.ledAssets.nothingToPurge'));
-        await loadSummary();
+        await loadAll();
         return;
       }
 
@@ -80,7 +158,7 @@ export default function LedStudioWorkspaceAssetsAdminTab() {
           .replace('{skipped}', String(result.skippedCount))
           .replace('{failed}', String(result.failedCount))
       );
-      await loadSummary();
+      await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Purge failed');
     } finally {
@@ -89,7 +167,7 @@ export default function LedStudioWorkspaceAssetsAdminTab() {
   };
 
   const handleReconcile = async () => {
-    if (busy) return;
+    if (anyBusy) return;
     setBusy(true);
     setError('');
     try {
@@ -97,13 +175,31 @@ export default function LedStudioWorkspaceAssetsAdminTab() {
       setStatusMessage(
         t('admin.studio.ledAssets.reconciled').replace('{count}', String(res.expiredCount))
       );
-      await loadSummary();
+      await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Reconcile failed');
     } finally {
       setBusy(false);
     }
   };
+
+  const blockReasonText = (item: LedStudioWorkspaceAssetItem): string => {
+    if (item.blockReason === 'referenced') return t('admin.studio.ledAssets.blockReferenced');
+    if (item.blockReason === 'not-downloaded') return t('admin.studio.ledAssets.blockNotDownloaded');
+    if (item.blockReason === 'grace') return t('admin.studio.ledAssets.blockGrace');
+    return '';
+  };
+
+  const stat = (label: string, value: string | number, sub?: string) => (
+    <div className="p-4 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)]">
+      <div className="text-xs text-[var(--text-secondary)]">{label}</div>
+      <div className="mt-1 text-2xl font-bold text-[var(--text-primary)]">{value}</div>
+      {sub !== undefined && <div className="mt-1 text-xs text-[var(--text-secondary)]">{sub}</div>}
+    </div>
+  );
+
+  const btn = 'px-3 py-2 text-sm rounded-lg border border-[var(--border-primary)] text-[var(--text-primary)] hover:bg-[var(--bg-card)] disabled:opacity-50';
+  const rowBtn = 'px-2.5 py-1 text-xs rounded-md border disabled:opacity-40 disabled:cursor-not-allowed';
 
   return (
     <div className="space-y-6">
@@ -117,25 +213,15 @@ export default function LedStudioWorkspaceAssetsAdminTab() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            disabled={loading || busy}
-            onClick={() => void loadSummary()}
-            className="px-3 py-2 text-sm rounded-lg border border-[var(--border-primary)] text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] disabled:opacity-50"
-          >
+          <button type="button" disabled={anyBusy} onClick={() => void loadAll()} className={btn}>
             {t('admin.studio.ledAssets.refresh')}
           </button>
-          <button
-            type="button"
-            disabled={loading || busy}
-            onClick={() => void handleReconcile()}
-            className="px-3 py-2 text-sm rounded-lg border border-[var(--border-primary)] text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] disabled:opacity-50"
-          >
+          <button type="button" disabled={anyBusy} onClick={() => void handleReconcile()} className={btn}>
             {t('admin.studio.ledAssets.reconcileBtn')}
           </button>
           <button
             type="button"
-            disabled={loading || busy || !summary || summary.purgeableCount === 0}
+            disabled={anyBusy || !summary || summary.purgeableCount === 0}
             onClick={() => void handlePurge()}
             className="px-4 py-2 text-sm font-semibold rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
           >
@@ -156,33 +242,11 @@ export default function LedStudioWorkspaceAssetsAdminTab() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-4 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)]">
-          <div className="text-xs text-[var(--text-secondary)]">{t('admin.studio.ledAssets.referencedLabel')}</div>
-          <div className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
-            {summary ? summary.referencedCount : '—'}
-          </div>
-          <div className="mt-1 text-xs text-[var(--text-secondary)]">
-            {summary ? formatBytes(summary.referencedBytes) : '—'}
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)]">
-          <div className="text-xs text-[var(--text-secondary)]">{t('admin.studio.ledAssets.purgeableLabel')}</div>
-          <div className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
-            {summary ? summary.purgeableCount : '—'}
-          </div>
-          <div className="mt-1 text-xs text-[var(--text-secondary)]">
-            {summary ? formatBytes(summary.purgeableBytes) : '—'}
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)]">
-          <div className="text-xs text-[var(--text-secondary)]">{t('admin.studio.ledAssets.expiredUploadsLabel')}</div>
-          <div className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
-            {summary ? summary.expiredPendingCount : '—'}
-          </div>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {stat(t('admin.studio.ledAssets.referencedLabel'), summary ? summary.referencedCount : '—', summary ? formatBytes(summary.referencedBytes) : '—')}
+        {stat(t('admin.studio.ledAssets.purgeableLabel'), summary ? summary.purgeableCount : '—', summary ? formatBytes(summary.purgeableBytes) : '—')}
+        {stat(t('admin.studio.ledAssets.notDownloadedLabel'), summary ? summary.notDownloadedCount : '—')}
+        {stat(t('admin.studio.ledAssets.expiredUploadsLabel'), summary ? summary.expiredPendingCount : '—')}
       </div>
 
       {lastResult && lastResult.failedItems.length > 0 && (
@@ -199,6 +263,124 @@ export default function LedStudioWorkspaceAssetsAdminTab() {
           </ul>
         </div>
       )}
+
+      <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-[var(--border-primary)]">
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+            {t('admin.studio.ledAssets.filesTitle')} ({visibleItems.length}/{items.length})
+          </h3>
+          <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+            {t('admin.studio.ledAssets.filterLabel')}
+            <select
+              value={filter}
+              onChange={(e) => setFilter(e.target.value as AssetFilter)}
+              className="px-2 py-1 rounded-md border border-[var(--border-primary)] bg-[var(--bg-secondary)] text-[var(--text-primary)]"
+            >
+              <option value="all">{t('admin.studio.ledAssets.filterAll')}</option>
+              <option value="referenced">{t('admin.studio.ledAssets.filterReferenced')}</option>
+              <option value="unreferenced">{t('admin.studio.ledAssets.filterUnreferenced')}</option>
+              <option value="notDownloaded">{t('admin.studio.ledAssets.filterNotDownloaded')}</option>
+            </select>
+          </label>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs text-[var(--text-secondary)] border-b border-[var(--border-primary)]">
+                <th className="px-4 py-2 font-medium">{t('admin.studio.ledAssets.colFile')}</th>
+                <th className="px-4 py-2 font-medium">{t('admin.studio.ledAssets.colSize')}</th>
+                <th className="px-4 py-2 font-medium">{t('admin.studio.ledAssets.colOwner')}</th>
+                <th className="px-4 py-2 font-medium">{t('admin.studio.ledAssets.colUploadedAt')}</th>
+                <th className="px-4 py-2 font-medium">{t('admin.studio.ledAssets.colStatus')}</th>
+                <th className="px-4 py-2 font-medium">{t('admin.studio.ledAssets.colDownloaded')}</th>
+                <th className="px-4 py-2 font-medium text-right">{t('admin.studio.ledAssets.colActions')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading && items.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-4 py-6 text-center text-[var(--text-secondary)]">
+                    {t('admin.studio.ledAssets.loadingList')}
+                  </td>
+                </tr>
+              )}
+              {!loading && visibleItems.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-4 py-6 text-center text-[var(--text-secondary)]">
+                    {t('admin.studio.ledAssets.empty')}
+                  </td>
+                </tr>
+              )}
+              {visibleItems.map((item) => {
+                const rowBusy = rowBusyId === item.assetId;
+                const reason = blockReasonText(item);
+                return (
+                  <tr key={item.assetId} className="border-b border-[var(--border-primary)] last:border-0 align-top">
+                    <td className="px-4 py-3 max-w-[260px]">
+                      <div className="font-medium text-[var(--text-primary)] break-all">{displayName(item)}</div>
+                      <div className="text-xs text-[var(--text-secondary)]">{item.kind} · {item.mimeType}</div>
+                      <code className="text-[11px] text-[var(--text-secondary)] break-all">{item.assetId}</code>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-[var(--text-primary)]">{formatBytes(item.sizeBytes)}</td>
+                    <td className="px-4 py-3">
+                      <div className="text-[var(--text-primary)]">{item.owner?.name || '—'}</div>
+                      <div className="text-xs text-[var(--text-secondary)] break-all">{item.owner?.email || ''}</div>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-[var(--text-secondary)]">{formatDate(item.createdAt)}</td>
+                    <td className="px-4 py-3">
+                      {item.referenced ? (
+                        <span
+                          className="inline-block px-2 py-0.5 rounded-full text-xs bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
+                          title={item.projectTitles.join(', ')}
+                        >
+                          {t('admin.studio.ledAssets.statusReferenced').replace('{count}', String(item.projectTitles.length))}
+                        </span>
+                      ) : (
+                        <span className="inline-block px-2 py-0.5 rounded-full text-xs bg-amber-500/15 text-amber-600 dark:text-amber-300">
+                          {t('admin.studio.ledAssets.statusUnreferenced')}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      {item.downloadedAt ? (
+                        <>
+                          <div className="text-xs text-emerald-600 dark:text-emerald-300">✓ {formatDate(item.downloadedAt)}</div>
+                          <div className="text-xs text-[var(--text-secondary)]">{item.downloadedBy?.name || item.downloadedBy?.email || ''}</div>
+                        </>
+                      ) : (
+                        <span className="text-xs text-[var(--text-secondary)]">{t('admin.studio.ledAssets.notDownloaded')}</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          disabled={anyBusy}
+                          onClick={() => void handleDownload(item)}
+                          className={`${rowBtn} border-[var(--border-primary)] text-[var(--text-primary)] hover:bg-[var(--bg-card)]`}
+                        >
+                          {rowBusy ? '…' : t('admin.studio.ledAssets.downloadBtn')}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={anyBusy || !item.deletable}
+                          onClick={() => void handleDelete(item)}
+                          title={reason || undefined}
+                          aria-label={reason ? `${t('admin.studio.ledAssets.deleteBtn')}: ${reason}` : undefined}
+                          className={`${rowBtn} border-red-500/40 text-red-600 dark:text-red-300 hover:bg-red-600/10`}
+                        >
+                          {t('admin.studio.ledAssets.deleteBtn')}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }

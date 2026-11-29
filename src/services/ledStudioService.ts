@@ -254,6 +254,7 @@ export interface LedStudioWorkspaceAssetsSummary {
   referencedBytes: number;
   purgeableCount: number;
   purgeableBytes: number;
+  notDownloadedCount: number;
   expiredPendingCount: number;
 }
 
@@ -346,4 +347,75 @@ export async function reconcileLedStudioWorkspaceUploads(
     throw new Error(json.message || 'Failed to reconcile uploads');
   }
   return json.data;
+}
+
+export interface LedStudioWorkspaceAssetPerson {
+  name: string;
+  email: string;
+}
+
+export type LedStudioWorkspaceAssetBlockReason = '' | 'inactive' | 'referenced' | 'not-downloaded' | 'grace';
+
+export interface LedStudioWorkspaceAssetItem {
+  assetId: string;
+  fileName: string;
+  kind: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: string;
+  owner: LedStudioWorkspaceAssetPerson | null;
+  referenced: boolean;
+  projectTitles: string[];
+  downloadedAt: string | null;
+  downloadedBy: LedStudioWorkspaceAssetPerson | null;
+  deletable: boolean;
+  blockReason: LedStudioWorkspaceAssetBlockReason;
+}
+
+const assetAdminBase = `${API_BASE}/admin/led-studio-workspace-assets/assets`;
+const authHeaders = (token?: string | null): Record<string, string> =>
+  token ? { Authorization: `Bearer ${token}` } : {};
+
+export async function listLedStudioWorkspaceAssets(
+  token?: string | null
+): Promise<LedStudioWorkspaceAssetItem[]> {
+  const res = await fetch(assetAdminBase, { headers: authHeaders(token), credentials: 'include' });
+  const json = await res.json();
+  if (!res.ok || !json.success) {
+    throw new Error(json.message || 'Failed to load LED Studio assets');
+  }
+  return json.data.items;
+}
+
+export async function createLedStudioWorkspaceAssetDownload(
+  assetId: string,
+  fileName: string,
+  token?: string | null
+): Promise<{ url: string; fileName: string; downloadedAt: string }> {
+  const res = await fetch(`${assetAdminBase}/${encodeURIComponent(assetId)}/download`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
+    credentials: 'include',
+    body: JSON.stringify({ fileName })
+  });
+  const json = await res.json();
+  if (!res.ok || !json.success) {
+    throw new Error(json.message || 'Failed to create download link');
+  }
+  return json.data;
+}
+
+export async function deleteLedStudioWorkspaceAsset(
+  assetId: string,
+  token?: string | null
+): Promise<void> {
+  const res = await fetch(`${assetAdminBase}/${encodeURIComponent(assetId)}`, {
+    method: 'DELETE',
+    headers: authHeaders(token),
+    credentials: 'include'
+  });
+  const json = await res.json();
+  if (!res.ok || !json.success) {
+    throw new Error(json.message || 'Failed to delete asset');
+  }
 }
