@@ -147,7 +147,7 @@ export default {
         meshOptimizerBtn: "Mesh Optimizer (Desktop)",
         contactDesignBtn: "Request Stage Design",
         plansNavBtn: "View Free vs PRO Plans",
-        meshTipPrefix: "Importing heavy 80 MB – 2+ GB SketchUp / FBX / GLB stage models? Pre-optimize meshes and WebP textures cleanly with",
+        meshTipPrefix: "Stage model over 30 MB, 250k triangles, 250 sub-meshes, ≥ 4K textures, or raw .FBX? Optimize & merge meshes for Web first with",
         screenshotsHeading: "Inside the app",
         prevShot: "Previous screenshot",
         nextShot: "Next screenshot",
@@ -197,7 +197,7 @@ export default {
         requirementGpu: "Dedicated GPU or modern integrated graphics with 8 GB+ RAM recommended for 55–60 FPS multi-beam stages.",
         requirementCloud: "Web projects auto-save per account (5 Free / 10 PRO slots) alongside encrypted AES-256 .ledstudio bundles.",
         requirementMobile: "Mobile Lite automatically adapts on phones and tablets for 3D review and live Remote Cue / Blackout control.",
-        requirementMeshOpt: "For SketchUp / FBX / GLB stage files over 80 MB, pre-compress geometry and WebP textures with"
+        requirementMeshOpt: "Web imports enforce ≤ 30 MB, ≤ 250k tris, ≤ 250 sub-meshes, and ≤ 2K textures; larger models or .FBX must be pre-processed with"
       },
       gate: {
         verifyingSession: "Initializing secure 3D studio session…",
@@ -284,7 +284,7 @@ export default {
           label: "60fps WebGL2 3D stage, Moving Head lighting desk, and Laser Timecode"
         },
         meshOptimizer: {
-          value: "80 MB – 2+ GB",
+          value: "30 MB – 2+ GB",
           label: "QEM decimation, LED UV protection & Meshopt + WebP GLB export 100% Offline"
         },
         crm: {
@@ -327,9 +327,9 @@ export default {
           f3: "Automatic BOM & Quotation (PDF/CSV), 2D AutoCAD (.DXF) export/import, 4K PNG renders & password-protected 3D share links"
         },
         meshOptimizer: {
-          f1: "Streams heavy .FBX, .GLB, .glTF, and .OBJ stage models (80 MB – 2+ GB) natively on Windows 64-bit without browser RAM limits",
-          f2: "Auto-detects and locks LED screens, planar panels, and rigged meshes to preserve pixel-map UV alignment",
-          f3: "Exports EXT_meshopt_compression + WebP GLB (60–85% smaller) ready for direct import into LumiStage 3D Studio"
+          f1: "Streams .FBX, .GLB, .glTF, .OBJ and .LEDSTUDIO projects (30 MB – 2+ GB, > 250k tris / > 250 meshes) natively on Windows & macOS",
+          f2: "Auto-locks LED screens via project references (project_led_ref), planar panels, and rigged character skeletons",
+          f3: "Repacks .LEDSTUDIO preserving LEDs/lights/timeline/media or exports Web-ready Meshopt + WebP GLB (60–85% smaller)"
         }
       },
       open: "Open",
@@ -339,7 +339,7 @@ export default {
         vocab: "Web, Windows & Android",
         vietyaku: "Windows · Android (Coming Soon)",
         ledStudio: "WebGL2 3D · Instant Browser & Offline Mode",
-        meshOptimizer: "Windows 64-bit Portable & CLI · 100% Offline"
+        meshOptimizer: "Windows x64 & macOS Universal · 100% Offline"
       },
       backToStudio: "Back to Studio",
       cards: {
@@ -533,62 +533,70 @@ export default {
         },
         meshOptimizer: {
           title: "ALPHA Mesh Optimizer",
-          desc: "Native Rust desktop app to optimize heavy 3D stage models (80 MB – 2+ GB) into Meshopt GLB for LumiStage",
+          desc: "Native Rust desktop app to optimize 3D stage models (30 MB – 2+ GB) and repack .ledstudio projects for LumiStage",
           page: {
             tag: "Native Desktop 3D Stage Optimizer",
-            title: "ALPHA Mesh Optimizer for Windows",
-            subtitleText: "Process massive .FBX, .GLB, .glTF, and .OBJ stage models (80 MB – 2+ GB) with a multi-threaded Rust + ufbx + meshoptimizer engine right on your workstation, locking LED UV surfaces automatically and exporting lightweight GLB files 100% compatible with LumiStage 3D Studio.",
-            subtitleRecommend: "Recommended whenever your stage model exceeds 80 MB or 1.5M triangles where browser Web Importer tabs run into memory limits.",
+            title: "ALPHA Mesh Optimizer for Windows & macOS",
+            subtitleText: "Process heavy .FBX, .GLB, .glTF, .OBJ stage models and .LEDSTUDIO project files (30 MB – 2+ GB) with a multi-threaded Rust + ufbx + meshoptimizer engine — locking LED UVs and repacking .LEDSTUDIO or exporting Web-ready GLB files (≤ 30 MB, ≤ 250k tris, ≤ 250 meshes, WebP ≤ 2K).",
+            subtitleRecommend: "Required when your stage is .FBX, when optimizing heavy .ledstudio projects directly, or when exceeding smooth browser WebGL2 limits (> 30 MB, > 250k triangles, > 250 sub-meshes, or ≥ 4K textures).",
             statFreeValue: "Free",
-            statFreeLabel: "Portable GUI + CLI",
+            statFreeLabel: "Desktop GUI + CLI",
             statLimitLabel: "Heavy Stage Models",
             statFormatsLabel: "Multi-Format Input",
             statPrivacyLabel: "Never Uploads Files",
-            downloadTitle: "Download Latest Windows Release",
-            downloadDesc: "Portable ZIP package including both the Desktop GUI app (alpha-mesh-optimizer.exe) and batch automation CLI (mesh-opt-cli.exe).",
-            downloadWindows: "Download Portable (.ZIP)",
+            downloadTitle: "Download Latest Release",
+            downloadDesc: "Choose the Windows Portable ZIP (GUI + CLI included) or macOS Universal .DMG (Apple Silicon & Intel, plus standalone CLI .tar.gz).",
+            downloadWindows: "Download Windows (.ZIP)",
+            downloadMac: "Download macOS (.DMG)",
+            downloadMacCli: "Download macOS CLI (.tar.gz)",
             downloadInstaller: "Download Installer",
+            macGatekeeperTip: "On macOS, if Gatekeeper warns on first launch, drag the app to Applications and run once in Terminal:",
             openLedStudio: "Open LumiStage 3D",
             compareBtn: "Compare Web WASM vs Desktop Native",
             releaseLoading: "Checking version...",
             releaseVersion: "Version v{{version}}",
             releaseDate: "Updated {{date}}",
             releaseFallback: "Release metadata could not be read from the CDN, so fallback download links are being shown.",
-            updateNote: "Unzip and run alpha-mesh-optimizer.exe with zero installation needed. Supports drag & drop from Windows Explorer and instant VI/EN language switching.",
+            updateNote: "Windows: unzip and run alpha-mesh-optimizer.exe with built-in self-update. macOS: install from the Universal .dmg or run the CLI. Supports AES-256-GCM .ledstudio projects and instant VI/EN switching.",
             panels: {
               nativeTitle: "Native Rust + ufbx + meshoptimizer Engine",
               nativeDesc: "Reads multi-gigabyte assets straight from disk across all CPU threads without browser sandbox limits, keeping memory steady even on multi-million-triangle festival stages.",
-              nativeBullet1: "Streaming native I/O: analyze and decimate 80 MB – 2+ GB FBX/GLB models smoothly",
+              nativeBullet1: "Streaming native I/O: analyze and optimize 30 MB – 2+ GB FBX/GLB/LEDSTUDIO files smoothly",
               nativeBullet2: "Surface polygon hotspot detection per m² and metric scale anomaly warnings",
               nativeBullet3: "Strict EXT_meshopt_compression compliance for LumiStage WebGL2 import",
               ledTitle: "Smart LED Protection & WebP Texture Encoding",
               ledDesc: "Automatically detects LED walls, planar stage panels, and skinned rigs so they stay locked before Quadric Error Metrics (QEM) simplification, preserving exact Pixel Map UVs.",
-              ledBullet1: "Auto-locks LED meshes by name heuristic, planar geometry, and bone skinning",
+              ledBullet1: "Auto-locks LED meshes via project refs (project_led_ref), planar geometry, and bone skinning",
               ledBullet2: "Encodes textures to EXT_texture_webp (2048px / 1024px) for up to 80% size savings",
-              ledBullet3: "Enforces safe 64 MiB/bufferView & 256 MiB/GLB decoder caps on every export"
+              ledBullet3: "Enforces safe 64 MiB/bufferView & 256 MiB/GLB decoder caps on every export",
+              ledstudioTitle: "Direct .LEDSTUDIO Project Repack & Local AES-256 Unlock",
+              ledstudioDesc: "Open LumiStage project bundles directly (plain, gzip, LUMIPAK1, or password-encrypted LUMIENC1), optimize the embedded 3D stage, and keep all show programming intact.",
+              ledstudioBullet1: "Repacks .ledstudio keeping LEDs, DMX lights, trusses, lasers, timeline & media, or extracts standalone .GLB",
+              ledstudioBullet2: "Protects meshes referenced by project screens, mount141, mount136 & matrix143 via project_led_ref",
+              ledstudioBullet3: "Optional WebP + Meshopt compression for customCharacters18 preserving 100% of skeleton rigs & animations"
             },
             screenshotsHeading: "Inside the app",
             prevShot: "Previous screenshot",
             nextShot: "Next screenshot",
-            shot1: "Redesigned Dark Mode workspace: offline drag & drop for .glb, .gltf, .fbx, and .obj stages with Light / Dark / System theme switcher",
+            shot1: "Redesigned Dark Mode workspace: offline drag & drop for .glb, .gltf, .fbx, .obj, and .ledstudio files with Light / Dark / System theme switcher",
             shot2: "Web threshold analysis with auto-recommended QEM ratio, LED UV protection locks, and Static Mesh Merge by material",
             shot3: "Light Mode export report confirming Web-ready GLB (-84.1% size, 318 down to 42 draw-call meshes) for ALPHA LED Studio",
             shot4: "Light Mode with instant bilingual English – Vietnamese interface switching",
             featuresHeading: "Highlights",
-            featureStreamingTitle: "80 MB – 2+ GB Streaming",
+            featureStreamingTitle: "30 MB – 2+ GB Streaming",
             featureStreamingDesc: "Bypass browser tab memory limits with a native Rust + ufbx pipeline reading straight from disk.",
             featureLedGuardTitle: "LED & Planar UV Protection",
-            featureLedGuardDesc: "Automatically locks LED screens, planar decks, and animated rigs so UVs never distort during decimation.",
-            featureMeshoptTitle: "Meshopt + WebP GLB Output",
-            featureMeshoptDesc: "Produces EXT_meshopt_compression + WebP GLB files 60–85% smaller while keeping visual fidelity sharp.",
+            featureLedGuardDesc: "Automatically locks LED screens, project references (project_led_ref), planar decks, and animated rigs during decimation.",
+            featureMeshoptTitle: "Meshopt GLB & .LEDSTUDIO",
+            featureMeshoptDesc: "Produces EXT_meshopt_compression + WebP GLBs or repacked .ledstudio files (with rigged character support) 60–85% smaller.",
             featureCliTitle: "Batch CLI Automation",
-            featureCliDesc: "Includes mesh-opt-cli.exe for repeatable scripting, CI pipelines, and batch folder stage optimization.",
+            featureCliDesc: "Includes mesh-opt-cli for scripting 3D stages & .ledstudio projects (--optimize-characters, LEDSTUDIO_PASSWORD) on Windows and macOS.",
             requirementsHeading: "Requirements & notes",
-            requirementOs: "Windows 10 or Windows 11 64-bit (uses built-in Microsoft Edge WebView2 Runtime).",
+            requirementOs: "Windows 10/11 64-bit (built-in Edge WebView2) or macOS 11+ Universal (Apple Silicon M1–M4 & Intel x64).",
             requirementMemory: "Minimum 8 GB RAM; 16 GB+ recommended for 500 MB – 2+ GB FBX/GLB scenes.",
-            requirementPortable: "Portable ZIP requires no installer; includes both alpha-mesh-optimizer.exe (GUI) and mesh-opt-cli.exe (CLI).",
+            requirementPortable: "Windows ships as a Portable ZIP (GUI + CLI); macOS ships as a drag-and-drop Universal .DMG plus standalone CLI .tar.gz.",
             requirementSketchup: "For .SKP (SketchUp) files: please Export to .FBX or .GLB in SketchUp before optimizing.",
-            requirementPrivacy: "Runs 100% offline on your local machine — your 3D models and textures never leave your workstation.",
+            requirementPrivacy: "Runs 100% offline on your local machine — including local AES-256-GCM .ledstudio decryption; models and passwords never leave your workstation.",
             comparisonTitle: "Web WASM Optimizer (LumiStage) vs Desktop Native",
             comparisonDesc: "Choose the right optimizer for your 3D event stage file size and workflow.",
             tableColCriteria: "Criteria",
@@ -597,13 +605,18 @@ export default {
             compareRows: {
               fileSize: {
                 label: "Recommended model size",
-                web: "Small & medium (≤ 80 MB)",
-                desktop: "Heavy & massive (80 MB – 2+ GB)"
+                web: "Web-light (≤ 30 MB · ≤ 250k tris · ≤ 250 meshes)",
+                desktop: "Heavy / .FBX / many meshes (30 MB – 2+ GB)"
               },
               formats: {
                 label: "Input formats",
                 web: ".GLB / .glTF",
-                desktop: ".FBX, .GLB, .glTF, .OBJ (via ufbx)"
+                desktop: ".FBX, .GLB, .glTF, .OBJ, .LEDSTUDIO (plain/gzip/LUMIPAK1/AES-256)"
+              },
+              ledstudioProject: {
+                label: "Direct .ledstudio project repack",
+                web: "Not supported",
+                desktop: "Repacks keeping LEDs/lights/timeline/media + AES-256 unlock & rigged character opt"
               },
               speed: {
                 label: "Engine & Memory",
@@ -623,7 +636,7 @@ export default {
               batchCli: {
                 label: "Batch CLI Scripting",
                 web: "Not supported",
-                desktop: "Includes mesh-opt-cli.exe"
+                desktop: "Includes mesh-opt-cli (Windows & macOS)"
               }
             }
           }

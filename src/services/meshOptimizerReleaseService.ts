@@ -1,6 +1,7 @@
 export const MESH_OPTIMIZER_RELEASE_BASE_URL =
     'https://download.giaiphapsangtao.com/file/alpha-studio/mesh-optimizer-app';
-const MESH_OPTIMIZER_FALLBACK_VERSION = '1.0.0';
+// ponytail: keep synced when B2 retention (KeepVersions=3) prunes older versions
+const MESH_OPTIMIZER_FALLBACK_VERSION = '1.2.0';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 interface ReleaseAsset {
@@ -29,6 +30,10 @@ export interface MeshOptimizerReleaseInfo {
     windowsSize?: number;
     windowsInstallerUrl?: string;
     installerSize?: number;
+    macosDmgUrl?: string;
+    macosSize?: number;
+    macosCliUrl?: string;
+    macosCliSize?: number;
     releaseNotes?: string;
     releaseUrl?: string;
     publishedAt: string;
@@ -44,10 +49,10 @@ export const MESH_OPTIMIZER_RELEASE_METADATA_URL = `${MESH_OPTIMIZER_RELEASE_BAS
 export const FALLBACK_MESH_OPTIMIZER_RELEASE: MeshOptimizerReleaseInfo = {
     version: MESH_OPTIMIZER_FALLBACK_VERSION,
     windowsZipUrl: `${MESH_OPTIMIZER_RELEASE_BASE_URL}/releases/alpha-mesh-optimizer-windows-v${MESH_OPTIMIZER_FALLBACK_VERSION}.zip`,
-    windowsSize: 5923476,
+    windowsSize: 6529204,
     releaseNotes: 'ALPHA Mesh Optimizer release build.',
-    releaseUrl: '',
-    publishedAt: '2026-11-28T15:32:22Z',
+    releaseUrl: 'https://github.com/LittleKai/alpha-mesh-optimizer/releases/tag/v1.2.0',
+    publishedAt: '2026-12-02T19:30:38Z',
 };
 
 const normalizeVersion = (value?: string): string => {
@@ -83,6 +88,18 @@ export function parseMeshOptimizerManifest(manifest: RawManifest | null | undefi
         )
         || findAsset(assets, (name) => name.endsWith('.exe') || name.endsWith('.msi'));
 
+    const macosDmgAsset =
+        findAsset(
+            assets,
+            (name) => (name.includes('macos') || name.includes('darwin')) && name.endsWith('.dmg'),
+        )
+        || findAsset(assets, (name) => name.endsWith('.dmg'));
+
+    const macosCliAsset = findAsset(
+        assets,
+        (name) => (name.includes('macos') || name.includes('darwin')) && name.endsWith('.tar.gz'),
+    );
+
     return {
         version,
         windowsZipUrl:
@@ -91,6 +108,10 @@ export function parseMeshOptimizerManifest(manifest: RawManifest | null | undefi
         windowsSize: windowsZipAsset?.size,
         windowsInstallerUrl: installerAsset ? toCdnUrl(installerAsset.browser_download_url) : undefined,
         installerSize: installerAsset?.size,
+        macosDmgUrl: macosDmgAsset ? toCdnUrl(macosDmgAsset.browser_download_url) : undefined,
+        macosSize: macosDmgAsset?.size,
+        macosCliUrl: macosCliAsset ? toCdnUrl(macosCliAsset.browser_download_url) : undefined,
+        macosCliSize: macosCliAsset?.size,
         releaseNotes: manifest?.body || FALLBACK_MESH_OPTIMIZER_RELEASE.releaseNotes,
         releaseUrl: manifest?.html_url || '',
         publishedAt: manifest?.published_at || new Date().toISOString(),
@@ -114,10 +135,14 @@ export async function fetchLatestMeshOptimizerRelease(): Promise<MeshOptimizerRe
                 return {
                     release: {
                         version: normalizeVersion(json.data.version),
-                        windowsZipUrl: json.data.windowsZipUrl,
+                        windowsZipUrl: toCdnUrl(json.data.windowsZipUrl) || json.data.windowsZipUrl,
                         windowsSize: json.data.windowsSize,
-                        windowsInstallerUrl: json.data.windowsInstallerUrl,
+                        windowsInstallerUrl: toCdnUrl(json.data.windowsInstallerUrl),
                         installerSize: json.data.installerSize,
+                        macosDmgUrl: toCdnUrl(json.data.macosDmgUrl),
+                        macosSize: json.data.macosSize,
+                        macosCliUrl: toCdnUrl(json.data.macosCliUrl),
+                        macosCliSize: json.data.macosCliSize,
                         releaseNotes: json.data.releaseNotes || FALLBACK_MESH_OPTIMIZER_RELEASE.releaseNotes,
                         releaseUrl: json.data.releaseUrl || '',
                         publishedAt: json.data.publishedAt || FALLBACK_MESH_OPTIMIZER_RELEASE.publishedAt,

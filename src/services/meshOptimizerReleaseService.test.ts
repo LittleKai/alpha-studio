@@ -39,6 +39,82 @@ describe('meshOptimizerReleaseService', () => {
         expect(parsed.windowsSize).toBe(19_500_000);
         expect(parsed.windowsInstallerUrl).toContain('alpha-mesh-optimizer-setup-v1.2.0.exe');
         expect(parsed.installerSize).toBe(15_000_000);
+        expect(parsed.macosDmgUrl).toBeUndefined();
+        expect(parsed.macosSize).toBeUndefined();
+        expect(parsed.macosCliUrl).toBeUndefined();
+        expect(parsed.macosCliSize).toBeUndefined();
+    });
+
+    it('parses macOS Universal DMG and CLI tarball alongside Windows ZIP and normalizes CDN URLs', () => {
+        const parsed = parseMeshOptimizerManifest({
+            tag_name: 'v1.3.0',
+            assets: [
+                {
+                    name: 'alpha-mesh-optimizer-windows-v1.3.0.zip',
+                    browser_download_url:
+                        'https://f004.backblazeb2.com/file/alpha-studio/mesh-optimizer-app/releases/alpha-mesh-optimizer-windows-v1.3.0.zip',
+                    size: 6_500_000,
+                },
+                {
+                    name: 'alpha-mesh-optimizer-macos-v1.3.0.dmg',
+                    browser_download_url:
+                        'https://f004.backblazeb2.com/file/alpha-studio/mesh-optimizer-app/releases/alpha-mesh-optimizer-macos-v1.3.0.dmg',
+                    size: 11_200_000,
+                },
+                {
+                    name: 'alpha-mesh-optimizer-macos-cli-v1.3.0.tar.gz',
+                    browser_download_url:
+                        'https://f004.backblazeb2.com/file/alpha-studio/mesh-optimizer-app/releases/alpha-mesh-optimizer-macos-cli-v1.3.0.tar.gz',
+                    size: 4_800_000,
+                },
+            ],
+        });
+
+        expect(parsed.version).toBe('1.3.0');
+        expect(parsed.windowsZipUrl).toBe(
+            'https://download.giaiphapsangtao.com/file/alpha-studio/mesh-optimizer-app/releases/alpha-mesh-optimizer-windows-v1.3.0.zip',
+        );
+        expect(parsed.macosDmgUrl).toBe(
+            'https://download.giaiphapsangtao.com/file/alpha-studio/mesh-optimizer-app/releases/alpha-mesh-optimizer-macos-v1.3.0.dmg',
+        );
+        expect(parsed.macosSize).toBe(11_200_000);
+        expect(parsed.macosCliUrl).toBe(
+            'https://download.giaiphapsangtao.com/file/alpha-studio/mesh-optimizer-app/releases/alpha-mesh-optimizer-macos-cli-v1.3.0.tar.gz',
+        );
+        expect(parsed.macosCliSize).toBe(4_800_000);
+    });
+
+    it('forwards macOS DMG and CLI fields from backend /api/mesh-optimizer/releases/latest', async () => {
+        const fetchMock = vi.fn().mockResolvedValueOnce(
+            new Response(
+                JSON.stringify({
+                    success: true,
+                    data: {
+                        version: '1.3.0',
+                        windowsZipUrl: 'https://download.giaiphapsangtao.com/file/alpha-studio/mesh-optimizer-app/releases/alpha-mesh-optimizer-windows-v1.3.0.zip',
+                        windowsSize: 6_500_000,
+                        macosDmgUrl: 'https://f004.backblazeb2.com/file/alpha-studio/mesh-optimizer-app/releases/alpha-mesh-optimizer-macos-v1.3.0.dmg',
+                        macosSize: 11_200_000,
+                        macosCliUrl: 'https://download.giaiphapsangtao.com/file/alpha-studio/mesh-optimizer-app/releases/alpha-mesh-optimizer-macos-cli-v1.3.0.tar.gz',
+                        macosCliSize: 4_800_000,
+                        publishedAt: '2026-12-03T10:00:00Z',
+                    },
+                }),
+                { status: 200 },
+            ),
+        );
+        vi.stubGlobal('fetch', fetchMock);
+
+        const result = await fetchLatestMeshOptimizerRelease();
+        expect(result.isFallback).toBe(false);
+        expect(result.release.macosDmgUrl).toBe(
+            'https://download.giaiphapsangtao.com/file/alpha-studio/mesh-optimizer-app/releases/alpha-mesh-optimizer-macos-v1.3.0.dmg',
+        );
+        expect(result.release.macosSize).toBe(11_200_000);
+        expect(result.release.macosCliUrl).toBe(
+            'https://download.giaiphapsangtao.com/file/alpha-studio/mesh-optimizer-app/releases/alpha-mesh-optimizer-macos-cli-v1.3.0.tar.gz',
+        );
+        expect(result.release.macosCliSize).toBe(4_800_000);
     });
 
     it('formats byte sizes in MB and GB cleanly', () => {

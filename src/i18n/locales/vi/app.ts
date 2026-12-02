@@ -147,7 +147,7 @@ export default {
         meshOptimizerBtn: "Bộ tối ưu Mesh (Desktop)",
         contactDesignBtn: "Đặt thiết kế / Tư vấn",
         plansNavBtn: "Xem gói Free & PRO",
-        meshTipPrefix: "Cần đưa file sân khấu SketchUp / FBX / GLB nặng từ 80 MB đến hơn 2 GB vào studio mượt mà? Nén lưới + WebP trước bằng",
+        meshTipPrefix: "File sân khấu SketchUp / FBX / GLB vượt 30 MB, 250k tam giác, 250 mesh hoặc texture ≥ 4K? Tối ưu & gộp lưới chuẩn Web trước bằng",
         screenshotsHeading: "Giao diện ứng dụng",
         prevShot: "Ảnh trước",
         nextShot: "Ảnh tiếp theo",
@@ -197,7 +197,7 @@ export default {
         requirementGpu: "Khuyến nghị card đồ hoạ rời hoặc GPU tích hợp đời mới + RAM từ 8 GB để giữ 55–60 FPS khi mở nhiều đèn beam.",
         requirementCloud: "Dự án Web tự động lưu theo tài khoản (5 slot Free / 10 slot PRO) và hỗ trợ xuất file .ledstudio mã hoá AES-256.",
         requirementMobile: "Bản Mobile Lite tự kích hoạt trên điện thoại/tablet để xem lại 3D và bấm Remote Cue / Blackout tại hiện trường.",
-        requirementMeshOpt: "Với mô hình SketchUp / FBX / GLB nặng trên 80 MB, nên tối ưu trước với"
+        requirementMeshOpt: "Web giới hạn ở ≤ 30 MB, ≤ 250k tam giác, ≤ 250 mesh con và texture ≤ 2K; file nặng hơn hoặc .FBX cần xử lý trước bằng"
       },
       gate: {
         verifyingSession: "Đang khởi tạo phiên làm việc 3D an toàn…",
@@ -284,7 +284,7 @@ export default {
           label: "Sân khấu 3D WebGL2 60fps, bàn đèn Moving Head và Laser Timecode"
         },
         meshOptimizer: {
-          value: "80 MB – 2+ GB",
+          value: "30 MB – 2+ GB",
           label: "Giảm đa giác QEM, bảo vệ UV màn LED & xuất GLB Meshopt + WebP 100% Offline"
         },
         crm: {
@@ -327,9 +327,9 @@ export default {
           f3: "Tự động bóc tách khối lượng (BOM), xuất Báo giá PDF/CSV, bản vẽ 2D AutoCAD (.DXF), ảnh 4K & link chia sẻ 3D"
         },
         meshOptimizer: {
-          f1: "Đọc trực tiếp .FBX, .GLB, .glTF, .OBJ dung lượng 80 MB – 2+ GB ngay trên Windows 64-bit không nghẽn RAM trình duyệt",
-          f2: "Tự động nhận diện và khóa màn LED / khung phẳng để bảo toàn tỉ lệ UV Pixel Map khi giảm lưới",
-          f3: "Xuất .GLB nén EXT_meshopt_compression + WebP nhẹ hơn 60–85%, kéo thẳng vào LumiStage 3D Studio"
+          f1: "Đọc trực tiếp .FBX, .GLB, .glTF, .OBJ và file dự án .LEDSTUDIO (30 MB – 2+ GB, > 250k tam giác / > 250 mesh) ngay trên Windows & macOS",
+          f2: "Khóa tự động màn LED theo tham chiếu dự án (project_led_ref), mặt phẳng & khung xương nhân vật rigged",
+          f3: "Tái đóng gói .LEDSTUDIO giữ nguyên LED/đèn/timeline/media hoặc xuất .GLB Meshopt + WebP nhẹ hơn 60–85%"
         }
       },
       open: "Mở",
@@ -339,7 +339,7 @@ export default {
         vocab: "Web, Windows & Android",
         vietyaku: "Windows · Android (Sắp ra mắt)",
         ledStudio: "WebGL2 3D · Chạy trực tiếp trên trình duyệt & Offline",
-        meshOptimizer: "Windows 64-bit Portable & CLI · 100% Offline"
+        meshOptimizer: "Windows x64 & macOS Universal · 100% Offline"
       },
       backToStudio: "Quay lại Studio",
       cards: {
@@ -533,62 +533,70 @@ export default {
         },
         meshOptimizer: {
           title: "ALPHA Mesh Optimizer",
-          desc: "Công cụ Desktop Native Rust tối ưu mô hình sân khấu 3D cỡ lớn (80 MB – 2+ GB) sang GLB Meshopt cho LumiStage",
+          desc: "Công cụ Desktop Native Rust tối ưu mô hình 3D (30 MB – 2+ GB) và tái đóng gói trực tiếp file dự án .ledstudio cho LumiStage",
           page: {
             tag: "Ứng dụng Desktop tối ưu 3D Sân khấu",
-            title: "ALPHA Mesh Optimizer cho Windows",
-            subtitleText: "Xử lý các file sân khấu 3D .FBX, .GLB, .glTF, .OBJ dung lượng 80 MB – 2+ GB bằng engine Rust + ufbx + meshoptimizer đa luồng ngay trên máy tính, tự động bảo vệ bề mặt LED UV và xuất file GLB siêu nhẹ tương thích hoàn toàn với LumiStage 3D Studio.",
-            subtitleRecommend: "Khuyên dùng khi model sân khấu vượt quá 80 MB hoặc trên 1,5 triệu tam giác khiến công cụ Web Importer trên trình duyệt bị giới hạn bộ nhớ.",
+            title: "ALPHA Mesh Optimizer cho Windows & macOS",
+            subtitleText: "Xử lý các file sân khấu 3D .FBX, .GLB, .glTF, .OBJ và dự án .LEDSTUDIO dung lượng 30 MB – 2+ GB bằng engine Rust + ufbx + meshoptimizer đa luồng ngay trên máy tính, bảo vệ LED UV và tái đóng gói .LEDSTUDIO hoặc xuất .GLB đạt chuẩn Web (≤ 30 MB, ≤ 250k tam giác, ≤ 250 mesh, WebP ≤ 2K).",
+            subtitleRecommend: "Bắt buộc dùng khi model là .FBX, cần tối ưu trực tiếp dự án .ledstudio nặng, hoặc vượt ngưỡng WebGL2 mượt (trên 30 MB, 250k tam giác, 250 mesh con hoặc texture ≥ 4K).",
             statFreeValue: "0đ · Miễn phí",
-            statFreeLabel: "Bản Portable GUI + CLI",
+            statFreeLabel: "Bản Desktop GUI + CLI",
             statLimitLabel: "File sân khấu cỡ lớn",
             statFormatsLabel: "Đầu vào đa định dạng",
             statPrivacyLabel: "Không gửi file lên mạng",
-            downloadTitle: "Tải bản phát hành Windows mới nhất",
-            downloadDesc: "Gói ZIP portable gồm ứng dụng giao diện Desktop (alpha-mesh-optimizer.exe) và công cụ dòng lệnh tự động hóa hàng loạt (mesh-opt-cli.exe).",
-            downloadWindows: "Tải gói Portable (.ZIP)",
+            downloadTitle: "Tải bản phát hành mới nhất",
+            downloadDesc: "Chọn bản Windows Portable ZIP (gồm GUI & CLI) hoặc bản macOS Universal (.DMG kèm gói CLI .tar.gz cho Apple Silicon & Intel).",
+            downloadWindows: "Tải Windows Portable (.ZIP)",
+            downloadMac: "Tải macOS Universal (.DMG)",
+            downloadMacCli: "Tải macOS CLI (.tar.gz)",
             downloadInstaller: "Tải bộ cài đặt",
+            macGatekeeperTip: "Trên macOS nếu gặp cảnh báo bảo mật khi mở lần đầu, hãy kéo app vào Applications rồi chạy lệnh Terminal này một lần:",
             openLedStudio: "Mở LumiStage 3D",
             compareBtn: "So sánh Web WASM & Desktop Native",
             releaseLoading: "Đang kiểm tra phiên bản...",
             releaseVersion: "Phiên bản v{{version}}",
             releaseDate: "Cập nhật {{date}}",
             releaseFallback: "Chưa đọc được metadata phát hành trên CDN, hệ thống đang dùng link tải dự phòng.",
-            updateNote: "Giải nén và chạy trực tiếp alpha-mesh-optimizer.exe mà không cần cài đặt. Hỗ trợ kéo thả file từ Windows Explorer và chuyển đổi song ngữ Việt – Anh.",
+            updateNote: "Windows: giải nén và chạy alpha-mesh-optimizer.exe (tự cập nhật trong app). macOS: mở .dmg để cài đặt hoặc dùng CLI universal. Kéo thả được cả file .ledstudio mã hóa AES-256-GCM và chuyển đổi song ngữ Việt – Anh.",
             panels: {
               nativeTitle: "Engine Native Rust + ufbx + meshoptimizer",
               nativeDesc: "Đọc trực tiếp file từ ổ đĩa bằng C/Rust đa luồng không qua sandbox trình duyệt, giữ ổn định khi nén các mô hình hội trường hoặc sân khấu festival hàng triệu tam giác.",
-              nativeBullet1: "Streaming I/O trên bộ nhớ thật: mở file FBX/GLB tới 2+ GB mượt mà",
+              nativeBullet1: "Streaming I/O trên bộ nhớ thật: mở file FBX/GLB/LEDSTUDIO 30 MB – 2+ GB mượt mà",
               nativeBullet2: "Phát hiện điểm nóng đa giác (polygon hotspots) theo m² và cảnh báo sai tỷ lệ mét",
               nativeBullet3: "Tương thích 100% chuẩn EXT_meshopt_compression của LumiStage WebGL2",
               ledTitle: "Bảo vệ màn LED & Nén Texture WebP thông minh",
               ledDesc: "Thuật toán tự nhận diện màn hình LED, bề mặt phẳng ít đỉnh và khung xương Animation để khóa trước khi chạy Quadric Error Metrics (QEM), giữ nguyên UV Pixel Map.",
-              ledBullet1: "Khóa tự động màn LED theo tên, độ phẳng UV và mesh có skin/animation",
+              ledBullet1: "Khóa tự động màn LED theo tham chiếu dự án (project_led_ref), độ phẳng UV và mesh có skin/animation",
               ledBullet2: "Gói texture sang EXT_texture_webp (2048px / 1024px) giúp giảm tới 80% dung lượng",
-              ledBullet3: "Kiểm soát giới hạn 64 MiB/view & 256 MiB/GLB trước khi ghi file đầu ra"
+              ledBullet3: "Kiểm soát giới hạn 64 MiB/view & 256 MiB/GLB trước khi ghi file đầu ra",
+              ledstudioTitle: "Tối ưu trực tiếp dự án .LEDSTUDIO & Mở khóa AES-256 cục bộ",
+              ledstudioDesc: "Nhập thẳng file dự án từ LumiStage (plain, gzip, LUMIPAK1 hoặc mã hóa mật khẩu LUMIENC1), tối ưu model sân khấu bên trong và giữ nguyên toàn bộ cấu hình show diễn.",
+              ledstudioBullet1: "Tái đóng gói .ledstudio giữ nguyên màn LED, đèn DMX, truss, laser, timeline & media hoặc trích xuất nhanh ra .GLB",
+              ledstudioBullet2: "Tự khóa các mesh đang gắn LED/đèn/truss (screens, mount141, mount136, matrix143) qua project_led_ref",
+              ledstudioBullet3: "Tùy chọn nén nhân vật 3D tùy chỉnh (customCharacters18) sang WebP + Meshopt, giữ nguyên 100% rig & animation"
             },
             screenshotsHeading: "Giao diện ứng dụng",
             prevShot: "Ảnh trước",
             nextShot: "Ảnh tiếp theo",
-            shot1: "Giao diện Tối (Dark Mode) mới: màn hình chính kéo thả file .glb, .gltf, .fbx, .obj 100% Offline kèm nút chuyển Sáng / Tối / Hệ thống",
+            shot1: "Giao diện Tối (Dark Mode) mới: màn hình chính kéo thả file .glb, .gltf, .fbx, .obj, .ledstudio 100% Offline kèm nút chuyển Sáng / Tối / Hệ thống",
             shot2: "Phân tích cảnh báo chuẩn Web, tự động gợi ý tỷ lệ giảm lưới QEM, khóa bảo vệ LED và bật Gộp mesh tĩnh cùng vật liệu",
             shot3: "Giao diện Sáng (Light Mode) với báo cáo xuất GLB đạt chuẩn Web (-84.1% dung lượng, giảm 318 xuống 42 mesh draw calls)",
             shot4: "Chế độ Sáng (Light Mode) kết hợp chuyển đổi ngôn ngữ song ngữ Việt – Anh tức thì",
             featuresHeading: "Điểm nổi bật",
-            featureStreamingTitle: "Xử lý file 80 MB – 2+ GB",
+            featureStreamingTitle: "Xử lý file 30 MB – 2+ GB",
             featureStreamingDesc: "Vượt giới hạn RAM tab trình duyệt nhờ engine Native Rust + ufbx đọc trực tiếp từ ổ cứng.",
             featureLedGuardTitle: "Khóa UV màn LED thông minh",
-            featureLedGuardDesc: "Tự động bảo vệ mesh màn LED, bề mặt phẳng và rig animation để không méo hình khi decimate.",
-            featureMeshoptTitle: "Chuẩn GLB Meshopt + WebP",
-            featureMeshoptDesc: "Xuất EXT_meshopt_compression và texture WebP đạt tỷ lệ nén 60–85% mà vẫn giữ chi tiết sắc nét.",
+            featureLedGuardDesc: "Tự động bảo vệ màn LED, tham chiếu dự án (project_led_ref), bề mặt phẳng và rig animation khi decimate.",
+            featureMeshoptTitle: "Chuẩn GLB & .LEDSTUDIO Meshopt",
+            featureMeshoptDesc: "Xuất GLB Meshopt + WebP hoặc tái đóng gói .ledstudio (kể cả nhân vật rigged tùy chỉnh) giảm 60–85% dung lượng.",
             featureCliTitle: "Kèm CLI xử lý hàng loạt",
-            featureCliDesc: "Đi kèm mesh-opt-cli.exe giúp script hóa pipeline tối ưu nhiều file hoặc tích hợp quy trình nội bộ.",
+            featureCliDesc: "Đi kèm mesh-opt-cli hỗ trợ script hóa model 3D & .ledstudio (--optimize-characters, LEDSTUDIO_PASSWORD) trên Windows và macOS.",
             requirementsHeading: "Yêu cầu & lưu ý",
-            requirementOs: "Windows 10 hoặc Windows 11 phiên bản 64-bit (kèm Microsoft Edge WebView2 Runtime sẵn trên Windows).",
+            requirementOs: "Windows 10/11 64-bit (kèm Edge WebView2) hoặc macOS 11+ Universal (Apple Silicon M1–M4 & Intel x64).",
             requirementMemory: "RAM tối thiểu 8 GB; khuyến nghị 16 GB+ khi xử lý file FBX/GLB trên 500 MB.",
-            requirementPortable: "Bản Portable ZIP không cần cài đặt; chứa cả alpha-mesh-optimizer.exe (GUI) và mesh-opt-cli.exe (CLI).",
+            requirementPortable: "Windows dùng bản Portable ZIP (GUI + CLI); macOS phát hành dạng .DMG kéo-thả kèm gói CLI universal .tar.gz.",
             requirementSketchup: "Với file .SKP (SketchUp): vui lòng Export sang .FBX hoặc .GLB trong SketchUp trước khi đưa vào công cụ.",
-            requirementPrivacy: "Chạy ngoại tuyến 100% trên máy cục bộ — mô hình và texture của bạn không bao giờ được gửi lên mạng.",
+            requirementPrivacy: "Chạy ngoại tuyến 100% trên máy cục bộ — kể cả giải mã mật khẩu AES-256-GCM của .ledstudio, không bao giờ gửi file hay mật khẩu lên mạng.",
             comparisonTitle: "So sánh Bộ tối ưu Web WASM (LumiStage) và Desktop Native",
             comparisonDesc: "Chọn công cụ tối ưu phù hợp với kích thước mô hình 3D sân khấu của bạn.",
             tableColCriteria: "Tiêu chí",
@@ -597,13 +605,18 @@ export default {
             compareRows: {
               fileSize: {
                 label: "Dung lượng file khuyến nghị",
-                web: "Nhỏ & vừa (≤ 80 MB)",
-                desktop: "Lớn & rất lớn (80 MB – 2+ GB)"
+                web: "Nhẹ chuẩn Web (≤ 30 MB · ≤ 250k tris · ≤ 250 mesh)",
+                desktop: "Lớn / .FBX / vỡ mesh (30 MB – 2+ GB)"
               },
               formats: {
                 label: "Định dạng đầu vào",
                 web: ".GLB / .glTF",
-                desktop: ".FBX, .GLB, .glTF, .OBJ (tích hợp ufbx)"
+                desktop: ".FBX, .GLB, .glTF, .OBJ, .LEDSTUDIO (plain/gzip/LUMIPAK1/AES-256)"
+              },
+              ledstudioProject: {
+                label: "Tối ưu trực tiếp dự án .ledstudio",
+                web: "Không hỗ trợ tái đóng gói dự án",
+                desktop: "Tái đóng gói giữ LED/đèn/timeline/media + mở khóa AES-256 & nén nhân vật rigged"
               },
               speed: {
                 label: "Hiệu năng & Bộ nhớ",
@@ -623,7 +636,7 @@ export default {
               batchCli: {
                 label: "Tự động hóa hàng loạt (CLI)",
                 web: "Không hỗ trợ",
-                desktop: "Kèm mesh-opt-cli.exe cho batch script"
+                desktop: "Kèm mesh-opt-cli (Windows & macOS)"
               }
             }
           }
