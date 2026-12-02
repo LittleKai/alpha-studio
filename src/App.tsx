@@ -41,6 +41,7 @@ const CrmPage = lazy(() => import('./pages/CrmPage'));
 const EventLibraryPage = lazy(() => import('./pages/EventLibraryPage'));
 const EventLibraryItemPage = lazy(() => import('./pages/EventLibraryItemPage'));
 const LedStudioPage = lazy(() => import('./pages/LedStudioPage'));
+const LedStudioAppPage = lazy(() => import('./pages/LedStudioAppPage'));
 const MeshOptimizerPage = lazy(() => import('./pages/MeshOptimizerPage'));
 
 /**
@@ -165,6 +166,7 @@ const App: React.FC = () => {
                     <Route path="/studio" element={<StudioHub />} />
                     <Route path="/studio/generate" element={<StudioGeneratePage />} />
                     <Route path="/studio/edit" element={<StudioEditPage />} />
+                    <Route path="/studio/led-studio" element={<LedStudioPage />} />
                     <Route path="/studio/mesh-optimizer" element={<MeshOptimizerPage />} />
                     <Route path="/studio/vocab" element={<VocabPage />} />
                     <Route path="/studio/crm" element={<CrmPage />} />
@@ -184,7 +186,7 @@ const App: React.FC = () => {
                 </Route>
 
                 <Route element={<BareLayout />}>
-                    <Route path="/studio/led-studio" element={<LedStudioPage />} />
+                    <Route path="/studio/led-studio/app" element={<LedStudioAppPage />} />
                 </Route>
 
                 <Route element={<Standalone />}>

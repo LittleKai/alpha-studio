@@ -15,6 +15,8 @@ test('unknown pages return 404; public detail URLs verify existence and fail saf
         assert.equal((await middleware(request('/studio/skills/firecrawl'))).headers.get('x-middleware-next'), '1');
         assert.equal((await middleware(request('/studio/led-studio'))).headers.get('x-middleware-next'), '1');
         assert.equal((await middleware(request('/studio/led-studio?share=abc123'))).headers.get('x-middleware-next'), '1');
+        assert.equal((await middleware(request('/studio/led-studio/app'))).headers.get('x-middleware-next'), '1');
+        assert.equal((await middleware(request('/studio/led-studio/app?share=abc123'))).headers.get('x-middleware-next'), '1');
         assert.equal((await middleware(request('/studio/mesh-optimizer'))).headers.get('x-middleware-next'), '1');
         assert.equal((await middleware(new Request('https://giaiphapsangtao.com/led-studio/index.html?share=1', { headers: { 'sec-fetch-dest': 'document' } }))).status, 307);
         assert.equal((await middleware(request('/led-studio'))).status, 403);

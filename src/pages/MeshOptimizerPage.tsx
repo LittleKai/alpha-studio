@@ -170,7 +170,7 @@ const MeshOptimizerPage: React.FC = () => {
                         <img
                             src="/mesh-optimizer-logo.webp"
                             alt="ALPHA Mesh Optimizer"
-                            className="relative h-24 w-24 rounded-3xl shadow-xl shadow-amber-500/10 ring-2 ring-amber-500/35 object-contain bg-slate-900"
+                            className="relative h-24 w-24 rounded-3xl shadow-xl shadow-amber-500/15 ring-1 ring-amber-500/25 object-contain bg-[var(--bg-card)] p-1.5 backdrop-blur-sm"
                         />
                     </div>
                     <div>
@@ -297,37 +297,6 @@ const MeshOptimizerPage: React.FC = () => {
                     </p>
                 </section>
 
-                {/* Spotlight Panels */}
-                <section className="mt-10 grid gap-5 md:grid-cols-2">
-                    <div className="glass-card rounded-3xl p-6 border border-[var(--border-primary)]">
-                        <h3 className="text-lg font-black text-amber-700 dark:text-amber-300">
-                            {t('studio.hub.cards.meshOptimizer.page.panels.nativeTitle')}
-                        </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                            {t('studio.hub.cards.meshOptimizer.page.panels.nativeDesc')}
-                        </p>
-                        <ul className="mt-4 space-y-2 text-xs font-medium text-[var(--text-primary)]">
-                            <li className="flex items-start gap-2"><span className="text-amber-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.nativeBullet1')}</li>
-                            <li className="flex items-start gap-2"><span className="text-amber-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.nativeBullet2')}</li>
-                            <li className="flex items-start gap-2"><span className="text-amber-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.nativeBullet3')}</li>
-                        </ul>
-                    </div>
-
-                    <div className="glass-card rounded-3xl p-6 border border-[var(--border-primary)]">
-                        <h3 className="text-lg font-black text-sky-700 dark:text-sky-300">
-                            {t('studio.hub.cards.meshOptimizer.page.panels.ledTitle')}
-                        </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                            {t('studio.hub.cards.meshOptimizer.page.panels.ledDesc')}
-                        </p>
-                        <ul className="mt-4 space-y-2 text-xs font-medium text-[var(--text-primary)]">
-                            <li className="flex items-start gap-2"><span className="text-sky-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.ledBullet1')}</li>
-                            <li className="flex items-start gap-2"><span className="text-sky-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.ledBullet2')}</li>
-                            <li className="flex items-start gap-2"><span className="text-sky-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.ledBullet3')}</li>
-                        </ul>
-                    </div>
-                </section>
-
                 {/* Screenshots — slideshow */}
                 <section className="mt-12">
                     <h2 className="mb-6 text-center text-2xl font-black bg-gradient-to-r from-amber-500 via-orange-500 to-sky-500 bg-clip-text text-transparent">
@@ -401,6 +370,37 @@ const MeshOptimizerPage: React.FC = () => {
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </section>
+
+                {/* Spotlight Panels */}
+                <section className="mt-12 grid gap-5 md:grid-cols-2">
+                    <div className="glass-card rounded-3xl p-6 border border-[var(--border-primary)]">
+                        <h3 className="text-lg font-black text-amber-700 dark:text-amber-300">
+                            {t('studio.hub.cards.meshOptimizer.page.panels.nativeTitle')}
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                            {t('studio.hub.cards.meshOptimizer.page.panels.nativeDesc')}
+                        </p>
+                        <ul className="mt-4 space-y-2 text-xs font-medium text-[var(--text-primary)]">
+                            <li className="flex items-start gap-2"><span className="text-amber-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.nativeBullet1')}</li>
+                            <li className="flex items-start gap-2"><span className="text-amber-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.nativeBullet2')}</li>
+                            <li className="flex items-start gap-2"><span className="text-amber-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.nativeBullet3')}</li>
+                        </ul>
+                    </div>
+
+                    <div className="glass-card rounded-3xl p-6 border border-[var(--border-primary)]">
+                        <h3 className="text-lg font-black text-sky-700 dark:text-sky-300">
+                            {t('studio.hub.cards.meshOptimizer.page.panels.ledTitle')}
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                            {t('studio.hub.cards.meshOptimizer.page.panels.ledDesc')}
+                        </p>
+                        <ul className="mt-4 space-y-2 text-xs font-medium text-[var(--text-primary)]">
+                            <li className="flex items-start gap-2"><span className="text-sky-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.ledBullet1')}</li>
+                            <li className="flex items-start gap-2"><span className="text-sky-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.ledBullet2')}</li>
+                            <li className="flex items-start gap-2"><span className="text-sky-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.ledBullet3')}</li>
+                        </ul>
                     </div>
                 </section>
 
