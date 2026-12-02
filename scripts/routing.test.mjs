@@ -66,6 +66,17 @@ test('Vercel serves the Vite artifact and runs the page existence middleware', (
     const catchAllLed = config.routes.find(r => r.src === '^/led-studio/(.*)$');
     assert.match(String(catchAllLed?.headers?.['content-security-policy'] || ''), /frame-ancestors 'self'/);
 
+    const legacyPreFs403 = config.routes
+        .slice(0, fsIdx)
+        .filter(r => r.status === 403 && String(r.src || '').includes('/led-studio'));
+    assert.deepEqual(legacyPreFs403, [], 'Pre-filesystem /led-studio 403 routes without dest bypass middleware.js and leak static files');
+
+    const studioEntryHdrIdx = config.routes.findIndex(r => r.src === '^/studio/led-studio(?:/.*)?$');
+    assert.ok(studioEntryHdrIdx > 0 && studioEntryHdrIdx < fsIdx, 'Entry /studio/led-studio frame-ancestors header route must precede filesystem handler');
+    assert.equal(config.routes[studioEntryHdrIdx].continue, true);
+    assert.match(String(config.routes[studioEntryHdrIdx].headers?.['content-security-policy'] || ''), /frame-ancestors 'self'/);
+    assert.equal(config.routes[studioEntryHdrIdx].headers?.['x-frame-options'], 'SAMEORIGIN');
+
     const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
     assert.match(robots, /^Allow:\s*\/studio\/led-studio$/m, '/studio/led-studio must stay indexable for SEO');
     assert.match(robots, /^Allow:\s*\/studio\/mesh-optimizer$/m, '/studio/mesh-optimizer must stay indexable for SEO');
