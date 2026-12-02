@@ -49,6 +49,10 @@ const SHOTS = [
         src: '/images/mesh-optimizer/mesh-optimizer-preview-3.webp',
         captionKey: 'studio.hub.cards.meshOptimizer.page.shot3',
     },
+    {
+        src: '/images/mesh-optimizer/mesh-optimizer-preview-4.webp',
+        captionKey: 'studio.hub.cards.meshOptimizer.page.shot4',
+    },
 ];
 
 const MeshOptimizerPage: React.FC = () => {
