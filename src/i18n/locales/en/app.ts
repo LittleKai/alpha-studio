@@ -545,7 +545,7 @@ export default {
             statFormatsLabel: "Multi-Format Input",
             statPrivacyLabel: "Never Uploads Files",
             downloadTitle: "Download Latest Release",
-            downloadDesc: "Choose the Windows Portable ZIP (GUI + CLI included) or macOS Universal .DMG (Apple Silicon & Intel, plus standalone CLI .tar.gz).",
+            downloadDesc: "Choose the Windows Portable (.ZIP with GUI + CLI) or macOS Universal (.DMG for Apple Silicon & Intel).",
             downloadWindows: "Download Windows (.ZIP)",
             downloadMac: "Download macOS (.DMG)",
             downloadMacCli: "Download macOS CLI (.tar.gz)",
