@@ -134,7 +134,7 @@ export async function acquireLedStudioSessionTicket(
       status: res.status,
       issued: false,
       code: json?.code || (res.status === 401 ? 'AUTH_REQUIRED' : 'TICKET_REJECTED'),
-      message: json?.message || 'Unable to verify LumiStage session'
+      message: json?.message || 'Unable to verify LED Studio session'
     };
   } catch (err) {
     return {

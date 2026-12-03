@@ -119,8 +119,11 @@ const MeshOptimizerPage: React.FC = () => {
     ].filter(Boolean).join(' · ');
 
     const preferMac = Boolean(isMacVisitor && release.macosDmgUrl);
-    const primaryDownloadClass = 'inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 px-5 py-3 text-sm font-bold text-white transition-all hover:scale-105 shadow-lg shadow-amber-500/20';
-    const secondaryDownloadClass = 'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] hover:border-amber-500 px-4 py-3 text-sm font-bold text-[var(--text-primary)] transition-all hover:scale-105 shadow-sm';
+    const baseGridBtnClass = 'inline-flex w-full min-h-[52px] items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2';
+    const windowsBtnClass = `${baseGridBtnClass} justify-between bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white shadow-md shadow-amber-900/15 focus-visible:outline-amber-500`;
+    const macBtnClass = `${baseGridBtnClass} justify-between bg-gradient-to-r from-slate-800 to-zinc-900 hover:from-slate-700 hover:to-zinc-800 dark:from-slate-700 dark:to-zinc-800 dark:hover:from-slate-600 dark:hover:to-zinc-700 text-white border border-slate-700/80 dark:border-slate-500/40 shadow-md shadow-slate-950/20 focus-visible:outline-slate-400`;
+    const ledStudioBtnClass = `${baseGridBtnClass} justify-center bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white shadow-md shadow-cyan-900/15 focus-visible:outline-cyan-500`;
+    const compareBtnClass = `${baseGridBtnClass} justify-center bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/35 hover:border-indigo-500/60 text-indigo-800 dark:text-indigo-200 cursor-pointer focus-visible:outline-indigo-500`;
     const windowsIcon = (
         <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M3 5.55 10.35 4.5v7.1H3V5.55zm8.25-1.18L21 3v8.6h-9.75V4.37zM3 12.4h7.35v7.1L3 18.45V12.4zm8.25 0H21V21l-9.75-1.37V12.4z" />
@@ -240,33 +243,40 @@ const MeshOptimizerPage: React.FC = () => {
                             : releaseMeta}
                     </div>
 
-                    <div className="relative mt-6 flex flex-col gap-5">
-                        <div>
+                    <div className="relative mt-6 grid gap-6 lg:grid-cols-12 lg:items-center">
+                        <div className="lg:col-span-5">
                             <div className="flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.75)]" />
+                                <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.75)] shrink-0" />
                                 <h2 className="text-xl font-black bg-gradient-to-r from-amber-600 to-sky-500 dark:from-amber-400 dark:to-sky-400 bg-clip-text text-transparent">
                                     {t('studio.hub.cards.meshOptimizer.page.downloadTitle')}
                                 </h2>
                             </div>
-                            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
+                            <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
                                 {t('studio.hub.cards.meshOptimizer.page.downloadDesc')}
+                            </p>
+                            <p className="mt-3 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                                {t('studio.hub.cards.meshOptimizer.page.downloadMetaStrip')}
                             </p>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {preferMac && release.macosDmgUrl && (
                                 <a
                                     href={release.macosDmgUrl}
                                     onClick={() => trackToolDownload('mesh-optimizer', 'mac', release.version)}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className={primaryDownloadClass}
+                                    className={macBtnClass}
                                 >
-                                    {appleIcon}
-                                    <span>
-                                        {t('studio.hub.cards.meshOptimizer.page.downloadMac')}
-                                        {macSizeLabel ? ` (${macSizeLabel})` : ''}
+                                    <span className="flex items-center gap-2.5 whitespace-nowrap">
+                                        {appleIcon}
+                                        <span>{t('studio.hub.cards.meshOptimizer.page.downloadMac')}</span>
                                     </span>
+                                    {macSizeLabel && (
+                                        <span className="text-xs font-semibold text-slate-300 tabular-nums shrink-0">
+                                            {macSizeLabel}
+                                        </span>
+                                    )}
                                 </a>
                             )}
 
@@ -276,29 +286,37 @@ const MeshOptimizerPage: React.FC = () => {
                                 onClick={() => trackToolDownload('mesh-optimizer', 'windows', release.version)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className={preferMac ? secondaryDownloadClass : primaryDownloadClass}
+                                className={`${windowsBtnClass}${!release.macosDmgUrl ? ' sm:col-span-2' : ''}`}
                             >
-                                {windowsIcon}
-                                <span>
-                                    {t('studio.hub.cards.meshOptimizer.page.downloadWindows')}
-                                    {winSizeLabel ? ` (${winSizeLabel})` : ''}
+                                <span className="flex items-center gap-2.5 whitespace-nowrap">
+                                    {windowsIcon}
+                                    <span>{t('studio.hub.cards.meshOptimizer.page.downloadWindows')}</span>
                                 </span>
+                                {winSizeLabel && (
+                                    <span className="text-xs font-semibold text-amber-100/95 tabular-nums shrink-0">
+                                        {winSizeLabel}
+                                    </span>
+                                )}
                             </a>
 
-                            {/* macOS Universal DMG Download (shown when release includes macOS bundle) */}
+                            {/* macOS Universal DMG Download */}
                             {!preferMac && release.macosDmgUrl && (
                                 <a
                                     href={release.macosDmgUrl}
                                     onClick={() => trackToolDownload('mesh-optimizer', 'mac', release.version)}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className={secondaryDownloadClass}
+                                    className={macBtnClass}
                                 >
-                                    {appleIcon}
-                                    <span>
-                                        {t('studio.hub.cards.meshOptimizer.page.downloadMac')}
-                                        {macSizeLabel ? ` (${macSizeLabel})` : ''}
+                                    <span className="flex items-center gap-2.5 whitespace-nowrap">
+                                        {appleIcon}
+                                        <span>{t('studio.hub.cards.meshOptimizer.page.downloadMac')}</span>
                                     </span>
+                                    {macSizeLabel && (
+                                        <span className="text-xs font-semibold text-slate-300 tabular-nums shrink-0">
+                                            {macSizeLabel}
+                                        </span>
+                                    )}
                                 </a>
                             )}
 
@@ -309,31 +327,36 @@ const MeshOptimizerPage: React.FC = () => {
                                     onClick={() => trackToolDownload('mesh-optimizer', 'windows', release.version)}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className={secondaryDownloadClass}
+                                    className={`${baseGridBtnClass} sm:col-span-2 justify-center border border-[var(--border-primary)] bg-[var(--bg-card)] hover:border-amber-500 text-[var(--text-primary)] shadow-sm`}
                                 >
                                     <span>{t('studio.hub.cards.meshOptimizer.page.downloadInstaller')}</span>
                                 </a>
                             )}
 
-                            {/* Link back to LumiStage 3D */}
+                            {/* Link back to LED Studio 3D */}
                             <Link
                                 to="/studio/led-studio"
-                                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] hover:border-sky-500 px-4 py-3 text-sm font-bold text-[var(--text-primary)] transition-all hover:scale-105 shadow-sm"
+                                className={ledStudioBtnClass}
                             >
-                                <span>{t('studio.hub.cards.meshOptimizer.page.openLedStudio')}</span>
+                                <img
+                                    src="/led-studio-logo.webp"
+                                    alt=""
+                                    className="h-5 w-5 rounded-md object-contain bg-white/95 p-0.5 shrink-0 shadow-xs"
+                                />
+                                <span className="whitespace-nowrap">{t('studio.hub.cards.meshOptimizer.page.openLedStudio')}</span>
                             </Link>
 
                             {/* Compare T1 Desktop vs T2 Web WASM Modal */}
                             <button
                                 type="button"
                                 onClick={() => setShowComparisonModal(true)}
-                                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)] transition-all hover:scale-105 hover:border-amber-500 hover:text-amber-500 cursor-pointer shadow-sm shrink-0"
-                                title={t('studio.hub.cards.meshOptimizer.page.compareBtn')}
+                                className={compareBtnClass}
                                 aria-label={t('studio.hub.cards.meshOptimizer.page.compareBtn')}
                             >
-                                <svg className="h-5 w-5 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                                <svg className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                 </svg>
+                                <span className="whitespace-nowrap">{t('studio.hub.cards.meshOptimizer.page.compareBtnShort')}</span>
                             </button>
                         </div>
                     </div>

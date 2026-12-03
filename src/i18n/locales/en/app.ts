@@ -116,12 +116,12 @@ export default {
       edit: "Edit"
     },
     ledStudio: {
-      seoTitle: "Alpha LED Studio (LumiStage 3D) — 3D Stage Design, LED Mapping, DMX & CAD",
-      seoDesc: "Alpha LED Studio (LumiStage by Alpha Studio · GROUPLIFE): WebGL2 3D event stage designer, 4K Pixel Atlas, 35 LED Matrix FX, 128 DMX512 OFL fixtures, ILDA laser, AI stage assistant, and AutoCAD .DXF / .MVR exports.",
-      breadcrumb: "Alpha LED Studio · LumiStage 3D",
-      badge: "LUMISTAGE · ALPHA LED STUDIO",
+      seoTitle: "Alpha LED Studio 3D — 3D Stage Design, LED Mapping, DMX & CAD",
+      seoDesc: "Alpha LED Studio (by Alpha Studio · GROUPLIFE): WebGL2 3D event stage designer, 4K Pixel Atlas, 35 LED Matrix FX, 128 DMX512 OFL fixtures, ILDA laser, AI stage assistant, and AutoCAD .DXF / .MVR exports.",
+      breadcrumb: "Alpha LED Studio 3D",
+      badge: "ALPHA LED STUDIO 3D",
       showcase: {
-        heading: "LumiStage — 3D Event Stage Design, LED Mapping & DMX Lighting Studio",
+        heading: "Alpha LED Studio — 3D Event Stage Design, LED Mapping & DMX Lighting Studio",
         subtitle: "Real-time 60 FPS WebGL2 workstation for stage directors, AVL engineers, and event agencies: metric 3D stage modeling, NovaStar/Brompton cabinet wiring, 35 LED Matrix effects, 128-fixture DMX512/ILDA show control, and AutoCAD .DXF, .MVR & commercial quotation exports.",
         openBtn: "Sign in to Launch 3D Studio",
         backBtn: "Back to AI Studio",
@@ -176,7 +176,7 @@ export default {
         featureMatrixDesc: "Scan truss and riser contours into 3D LED strips with 35 deterministic FX plus 30 rigged 3D performers.",
         featureAiTitle: "AI Architect, BOM & .DXF CAD",
         featureAiDesc: "Draft stage layouts via natural language, export PDF/CSV quotes, AutoCAD .DXF drawings & 3D share links.",
-        plansHeading: "Free Plan vs LumiStage PRO",
+        plansHeading: "Free Plan vs LED Studio PRO",
         plansDesc: "Design 3D stages, map LED walls, and program DMX/laser shows for free. Upgrade only when you need watermark-free commercial exports, cloud media sync, or live DMX output.",
         planFreeTitle: "Free Workspace",
         planFreePrice: "0 VND · Always free",
@@ -184,7 +184,7 @@ export default {
         planFreeBullet1: "Up to 5 Cloud Autosave project slots plus offline IndexedDB recovery",
         planFreeBullet2: "Full 3D modeling, LED Mapping, 35 Matrix FX, 128 fixtures, ILDA & .ledstudio export",
         planFreeBullet3: "Includes 100 trial AI Credits · 0-Credit BYOK with your own API key",
-        planProTitle: "LumiStage PRO & Show Pro+",
+        planProTitle: "LED Studio PRO & Show Pro+",
         planProPrice: "From 149,000 VND / mo",
         planProDesc: "Built for event agencies, AVL integrators, and show operators shipping production deliverables.",
         planProBullet1: "10 Cloud slots with custom video/audio sync · watermark-free clean exports",
@@ -212,8 +212,8 @@ export default {
         invalidPassword: "Incorrect password. Please try again.",
         shareInvalidTitle: "Share Link Unavailable",
         shareInvalidDesc: "This 3D share link does not exist, was disabled, or has expired.",
-        shareProExpiredDesc: "This share link is inactive because the project owner's LumiStage PRO plan has expired.",
-        sessionErrorTitle: "Unable to Start LumiStage Session",
+        shareProExpiredDesc: "This share link is inactive because the project owner's LED Studio PRO plan has expired.",
+        sessionErrorTitle: "Unable to Start LED Studio Session",
         sessionErrorDesc: "Your login session expired or the server connection was temporarily interrupted.",
         retryBtn: "Retry"
       },
@@ -348,7 +348,7 @@ export default {
           desc: "Case studies, prompts, workflows, templates and playbooks for event & communication teams"
         },
         ledStudio: {
-          title: "LumiStage · LED Stage Studio 3D",
+          title: "Alpha LED Studio 3D",
           desc: "3D event stage design, Gemini Flash 3.8 AI assistant, automatic BOM & quotation, AutoCAD .DXF, DMX512 lighting & ILDA laser show"
         },
         generate: {
@@ -533,7 +533,7 @@ export default {
         },
         meshOptimizer: {
           title: "ALPHA Mesh Optimizer",
-          desc: "Native Rust desktop app to optimize 3D stage models (30 MB – 2+ GB) and repack .ledstudio projects for LumiStage",
+          desc: "Native Rust desktop app to optimize 3D stage models (30 MB – 2+ GB) and repack .ledstudio projects for LED Studio",
           page: {
             tag: "Native Desktop 3D Stage Optimizer",
             title: "ALPHA Mesh Optimizer for Windows & macOS",
@@ -546,13 +546,14 @@ export default {
             statPrivacyLabel: "Never Uploads Files",
             downloadTitle: "Download Latest Release",
             downloadDesc: "Choose the Windows Portable (.ZIP with GUI + CLI) or macOS Universal (.DMG for Apple Silicon & Intel).",
+            downloadMetaStrip: "100% Offline · Free · Built for Alpha LED Studio 3D",
             downloadWindows: "Download Windows (.ZIP)",
             downloadMac: "Download macOS (.DMG)",
-            downloadMacCli: "Download macOS CLI (.tar.gz)",
             downloadInstaller: "Download Installer",
             macGatekeeperTip: "On macOS, if Gatekeeper warns on first launch, drag the app to Applications and run once in Terminal:",
-            openLedStudio: "Open LumiStage 3D",
+            openLedStudio: "Open LED Studio 3D",
             compareBtn: "Compare Web WASM vs Desktop Native",
+            compareBtnShort: "Compare Web & Desktop",
             releaseLoading: "Checking version...",
             releaseVersion: "Version v{{version}}",
             releaseDate: "Updated {{date}}",
@@ -563,14 +564,14 @@ export default {
               nativeDesc: "Reads multi-gigabyte assets straight from disk across all CPU threads without browser sandbox limits, keeping memory steady even on multi-million-triangle festival stages.",
               nativeBullet1: "Streaming native I/O: analyze and optimize 30 MB – 2+ GB FBX/GLB/LEDSTUDIO files smoothly",
               nativeBullet2: "Surface polygon hotspot detection per m² and metric scale anomaly warnings",
-              nativeBullet3: "Strict EXT_meshopt_compression compliance for LumiStage WebGL2 import",
+              nativeBullet3: "Strict EXT_meshopt_compression compliance for Alpha LED Studio WebGL2 import",
               ledTitle: "Smart LED Protection & WebP Texture Encoding",
               ledDesc: "Automatically detects LED walls, planar stage panels, and skinned rigs so they stay locked before Quadric Error Metrics (QEM) simplification, preserving exact Pixel Map UVs.",
               ledBullet1: "Auto-locks LED meshes via project refs (project_led_ref), planar geometry, and bone skinning",
               ledBullet2: "Encodes textures to EXT_texture_webp (2048px / 1024px) for up to 80% size savings",
               ledBullet3: "Enforces safe 64 MiB/bufferView & 256 MiB/GLB decoder caps on every export",
               ledstudioTitle: "Direct .LEDSTUDIO Project Repack & Local AES-256 Unlock",
-              ledstudioDesc: "Open LumiStage project bundles directly (plain, gzip, LUMIPAK1, or password-encrypted LUMIENC1), optimize the embedded 3D stage, and keep all show programming intact.",
+              ledstudioDesc: "Open Alpha LED Studio project bundles directly (plain, gzip, LUMIPAK1, or password-encrypted LUMIENC1), optimize the embedded 3D stage, and keep all show programming intact.",
               ledstudioBullet1: "Repacks .ledstudio keeping LEDs, DMX lights, trusses, lasers, timeline & media, or extracts standalone .GLB",
               ledstudioBullet2: "Protects meshes referenced by project screens, mount141, mount136 & matrix143 via project_led_ref",
               ledstudioBullet3: "Optional WebP + Meshopt compression for customCharacters18 preserving 100% of skeleton rigs & animations"
@@ -597,10 +598,10 @@ export default {
             requirementPortable: "Windows ships as a Portable ZIP (GUI + CLI); macOS ships as a drag-and-drop Universal .DMG plus standalone CLI .tar.gz.",
             requirementSketchup: "For .SKP (SketchUp) files: please Export to .FBX or .GLB in SketchUp before optimizing.",
             requirementPrivacy: "Runs 100% offline on your local machine — including local AES-256-GCM .ledstudio decryption; models and passwords never leave your workstation.",
-            comparisonTitle: "Web WASM Optimizer (LumiStage) vs Desktop Native",
+            comparisonTitle: "Web WASM Optimizer (LED Studio) vs Desktop Native",
             comparisonDesc: "Choose the right optimizer for your 3D event stage file size and workflow.",
             tableColCriteria: "Criteria",
-            tableColWeb: "Web Optimizer (in LumiStage)",
+            tableColWeb: "Web Optimizer (in LED Studio)",
             tableColDesktop: "ALPHA Mesh Optimizer (Desktop)",
             compareRows: {
               fileSize: {

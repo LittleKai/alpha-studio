@@ -116,12 +116,12 @@ export default {
       edit: "Chỉnh sửa"
     },
     ledStudio: {
-      seoTitle: "Alpha LED Studio (LumiStage 3D) — Thiết kế sân khấu, Mapping LED, DMX & Báo giá",
-      seoDesc: "Alpha LED Studio (LumiStage by Alpha Studio · GROUPLIFE): Ứng dụng WebGL2 thiết kế sân khấu 3D hệ mét, Pixel Atlas 4K, 35 FX LED Matrix, 128 đèn DMX512 OFL, Laser ILDA, trợ lý AI & xuất AutoCAD .DXF/.MVR.",
-      breadcrumb: "Alpha LED Studio · LumiStage 3D",
-      badge: "LUMISTAGE · ALPHA LED STUDIO",
+      seoTitle: "Alpha LED Studio 3D — Thiết kế sân khấu, Mapping LED, DMX & Báo giá",
+      seoDesc: "Alpha LED Studio (by Alpha Studio · GROUPLIFE): Ứng dụng WebGL2 thiết kế sân khấu 3D hệ mét, Pixel Atlas 4K, 35 FX LED Matrix, 128 đèn DMX512 OFL, Laser ILDA, trợ lý AI & xuất AutoCAD .DXF/.MVR.",
+      breadcrumb: "Alpha LED Studio 3D",
+      badge: "ALPHA LED STUDIO 3D",
       showcase: {
-        heading: "LumiStage — Thiết kế Sân khấu Sự kiện 3D, Mapping LED & Ánh sáng DMX",
+        heading: "Alpha LED Studio — Thiết kế Sân khấu Sự kiện 3D, Mapping LED & Ánh sáng DMX",
         subtitle: "Nền tảng WebGL2 60 FPS trực quan cho đạo diễn sân khấu, kỹ sư AVL và đơn vị tổ chức sự kiện: dựng sân khấu hệ mét, đi dây cabinet NovaStar/Brompton, chạy 35 hiệu ứng LED Matrix, lập trình 128 đèn DMX512/ILDA và xuất bản vẽ kỹ thuật AutoCAD .DXF, .MVR & Báo giá thương mại.",
         openBtn: "Đăng nhập để mở Studio 3D",
         backBtn: "Quay lại AI Studio",
@@ -176,7 +176,7 @@ export default {
         featureMatrixDesc: "Quét viền truss/bục thành dải LED 3D với 35 hiệu ứng tất định cùng 30 diễn viên 3D đồng bộ nhạc.",
         featureAiTitle: "Trợ lý AI, BOM & CAD .DXF",
         featureAiDesc: "Tạo sân khấu bằng prompt tiếng Việt, xuất báo giá PDF/CSV, bản vẽ AutoCAD .DXF và link duyệt 3D có mật khẩu.",
-        plansHeading: "Gói Miễn phí & LumiStage PRO",
+        plansHeading: "Gói Miễn phí & LED Studio PRO",
         plansDesc: "Thiết kế sân khấu, mapping LED, lập trình đèn & laser hoàn toàn miễn phí. Chỉ nâng cấp khi cần xuất hồ sơ PRO không watermark, đồng bộ media lớn hoặc phát DMX trực tiếp.",
         planFreeTitle: "Bản Miễn phí (Free)",
         planFreePrice: "0đ · Không giới hạn thời gian",
@@ -184,7 +184,7 @@ export default {
         planFreeBullet1: "Tối đa 5 dự án Cloud Autosave kèm khôi phục offline IndexedDB",
         planFreeBullet2: "Đầy đủ công cụ 3D, Mapping, 35 FX Matrix, 128 đèn, Laser ILDA & xuất .ledstudio",
         planFreeBullet3: "Tặng sẵn 100 AI Credits dùng thử · hỗ trợ BYOK (API Key cá nhân) 0 Credit",
-        planProTitle: "LumiStage PRO & Show Pro+",
+        planProTitle: "LED Studio PRO & Show Pro+",
         planProPrice: "Từ 149.000đ/tháng",
         planProDesc: "Dành cho agency, đơn vị thi công AVL và kỹ thuật viên cần bàn giao hồ sơ thương mại & chạy show.",
         planProBullet1: "10 dự án Cloud + đồng bộ video/nhạc riêng · mở khóa xuất sạch không watermark",
@@ -212,8 +212,8 @@ export default {
         invalidPassword: "Mật khẩu không đúng. Vui lòng kiểm tra lại.",
         shareInvalidTitle: "Liên kết chia sẻ không khả dụng",
         shareInvalidDesc: "Liên kết chia sẻ sân khấu 3D này không tồn tại, đã bị tắt hoặc đã hết thời hạn hiệu lực.",
-        shareProExpiredDesc: "Liên kết này đã tạm ngưng vì gói LumiStage PRO của chủ dự án đã hết hạn.",
-        sessionErrorTitle: "Không thể khởi tạo phiên LumiStage",
+        shareProExpiredDesc: "Liên kết này đã tạm ngưng vì gói LED Studio PRO của chủ dự án đã hết hạn.",
+        sessionErrorTitle: "Không thể khởi tạo phiên LED Studio",
         sessionErrorDesc: "Phiên đăng nhập đã hết hạn hoặc kết nối máy chủ tạm thời gián đoạn.",
         retryBtn: "Thử lại"
       },
@@ -348,7 +348,7 @@ export default {
           desc: "Case study, prompt, workflow, template và playbook cho ngành sự kiện – truyền thông"
         },
         ledStudio: {
-          title: "LumiStage · LED Stage Studio 3D",
+          title: "Alpha LED Studio 3D",
           desc: "Thiết kế sân khấu 3D, trợ lý AI Gemini Flash 3.8, tự động bóc tách BOM/Báo giá, xuất AutoCAD .DXF, đèn DMX512 & Laser ILDA"
         },
         generate: {
@@ -533,7 +533,7 @@ export default {
         },
         meshOptimizer: {
           title: "ALPHA Mesh Optimizer",
-          desc: "Công cụ Desktop Native Rust tối ưu mô hình 3D (30 MB – 2+ GB) và tái đóng gói trực tiếp file dự án .ledstudio cho LumiStage",
+          desc: "Công cụ Desktop Native Rust tối ưu mô hình 3D (30 MB – 2+ GB) và tái đóng gói trực tiếp file dự án .ledstudio cho LED Studio",
           page: {
             tag: "Ứng dụng Desktop tối ưu 3D Sân khấu",
             title: "ALPHA Mesh Optimizer cho Windows & macOS",
@@ -546,13 +546,14 @@ export default {
             statPrivacyLabel: "Không gửi file lên mạng",
             downloadTitle: "Tải bản phát hành mới nhất",
             downloadDesc: "Chọn bản Windows Portable (.ZIP gồm GUI & CLI) hoặc bản macOS Universal (.DMG cho Apple Silicon & Intel).",
+            downloadMetaStrip: "100% Offline · Miễn phí · Tương thích Alpha LED Studio 3D",
             downloadWindows: "Tải Windows (.ZIP)",
             downloadMac: "Tải macOS (.DMG)",
-            downloadMacCli: "Tải macOS CLI (.tar.gz)",
             downloadInstaller: "Tải bộ cài đặt",
             macGatekeeperTip: "Trên macOS nếu gặp cảnh báo bảo mật khi mở lần đầu, hãy kéo app vào Applications rồi chạy lệnh Terminal này một lần:",
-            openLedStudio: "Mở LumiStage 3D",
+            openLedStudio: "Mở LED Studio 3D",
             compareBtn: "So sánh Web WASM & Desktop Native",
+            compareBtnShort: "So sánh Web & Desktop",
             releaseLoading: "Đang kiểm tra phiên bản...",
             releaseVersion: "Phiên bản v{{version}}",
             releaseDate: "Cập nhật {{date}}",
@@ -563,14 +564,14 @@ export default {
               nativeDesc: "Đọc trực tiếp file từ ổ đĩa bằng C/Rust đa luồng không qua sandbox trình duyệt, giữ ổn định khi nén các mô hình hội trường hoặc sân khấu festival hàng triệu tam giác.",
               nativeBullet1: "Streaming I/O trên bộ nhớ thật: mở file FBX/GLB/LEDSTUDIO 30 MB – 2+ GB mượt mà",
               nativeBullet2: "Phát hiện điểm nóng đa giác (polygon hotspots) theo m² và cảnh báo sai tỷ lệ mét",
-              nativeBullet3: "Tương thích 100% chuẩn EXT_meshopt_compression của LumiStage WebGL2",
+              nativeBullet3: "Tương thích 100% chuẩn EXT_meshopt_compression của Alpha LED Studio WebGL2",
               ledTitle: "Bảo vệ màn LED & Nén Texture WebP thông minh",
               ledDesc: "Thuật toán tự nhận diện màn hình LED, bề mặt phẳng ít đỉnh và khung xương Animation để khóa trước khi chạy Quadric Error Metrics (QEM), giữ nguyên UV Pixel Map.",
               ledBullet1: "Khóa tự động màn LED theo tham chiếu dự án (project_led_ref), độ phẳng UV và mesh có skin/animation",
               ledBullet2: "Gói texture sang EXT_texture_webp (2048px / 1024px) giúp giảm tới 80% dung lượng",
               ledBullet3: "Kiểm soát giới hạn 64 MiB/view & 256 MiB/GLB trước khi ghi file đầu ra",
               ledstudioTitle: "Tối ưu trực tiếp dự án .LEDSTUDIO & Mở khóa AES-256 cục bộ",
-              ledstudioDesc: "Nhập thẳng file dự án từ LumiStage (plain, gzip, LUMIPAK1 hoặc mã hóa mật khẩu LUMIENC1), tối ưu model sân khấu bên trong và giữ nguyên toàn bộ cấu hình show diễn.",
+              ledstudioDesc: "Nhập thẳng file dự án từ Alpha LED Studio (plain, gzip, LUMIPAK1 hoặc mã hóa mật khẩu LUMIENC1), tối ưu model sân khấu bên trong và giữ nguyên toàn bộ cấu hình show diễn.",
               ledstudioBullet1: "Tái đóng gói .ledstudio giữ nguyên màn LED, đèn DMX, truss, laser, timeline & media hoặc trích xuất nhanh ra .GLB",
               ledstudioBullet2: "Tự khóa các mesh đang gắn LED/đèn/truss (screens, mount141, mount136, matrix143) qua project_led_ref",
               ledstudioBullet3: "Tùy chọn nén nhân vật 3D tùy chỉnh (customCharacters18) sang WebP + Meshopt, giữ nguyên 100% rig & animation"
@@ -597,10 +598,10 @@ export default {
             requirementPortable: "Windows dùng bản Portable ZIP (GUI + CLI); macOS phát hành dạng .DMG kéo-thả kèm gói CLI universal .tar.gz.",
             requirementSketchup: "Với file .SKP (SketchUp): vui lòng Export sang .FBX hoặc .GLB trong SketchUp trước khi đưa vào công cụ.",
             requirementPrivacy: "Chạy ngoại tuyến 100% trên máy cục bộ — kể cả giải mã mật khẩu AES-256-GCM của .ledstudio, không bao giờ gửi file hay mật khẩu lên mạng.",
-            comparisonTitle: "So sánh Bộ tối ưu Web WASM (LumiStage) và Desktop Native",
+            comparisonTitle: "So sánh Bộ tối ưu Web WASM (LED Studio) và Desktop Native",
             comparisonDesc: "Chọn công cụ tối ưu phù hợp với kích thước mô hình 3D sân khấu của bạn.",
             tableColCriteria: "Tiêu chí",
-            tableColWeb: "Web Optimizer (trong LumiStage)",
+            tableColWeb: "Web Optimizer (trong LED Studio)",
             tableColDesktop: "ALPHA Mesh Optimizer (Desktop)",
             compareRows: {
               fileSize: {

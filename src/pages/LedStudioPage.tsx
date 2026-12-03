@@ -154,7 +154,7 @@ const LedStudioPage: React.FC = () => {
                     {
                         '@context': 'https://schema.org',
                         '@type': 'SoftwareApplication',
-                        name: 'Alpha LED Studio (LumiStage 3D)',
+                        name: 'Alpha LED Studio 3D',
                         applicationCategory: 'DesignApplication',
                         operatingSystem: 'Web (WebGL2 — Chrome, Edge, Firefox)',
                         softwareVersion: '0.6.38',
