@@ -119,8 +119,8 @@ const MeshOptimizerPage: React.FC = () => {
     ].filter(Boolean).join(' · ');
 
     const preferMac = Boolean(isMacVisitor && release.macosDmgUrl);
-    const primaryDownloadClass = 'inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 px-5 py-3 text-sm font-bold text-white transition-all hover:scale-105 shadow-lg shadow-amber-500/20';
-    const secondaryDownloadClass = 'inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] hover:border-amber-500 px-4 py-3 text-sm font-bold text-[var(--text-primary)] transition-all hover:scale-105 shadow-sm';
+    const primaryDownloadClass = 'inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 px-5 py-3 text-sm font-bold text-white transition-all hover:scale-105 shadow-lg shadow-amber-500/20';
+    const secondaryDownloadClass = 'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] hover:border-amber-500 px-4 py-3 text-sm font-bold text-[var(--text-primary)] transition-all hover:scale-105 shadow-sm';
 
     const quickStats = [
         { value: t('studio.hub.cards.meshOptimizer.page.statFreeValue'), label: t('studio.hub.cards.meshOptimizer.page.statFreeLabel') },
@@ -230,7 +230,7 @@ const MeshOptimizerPage: React.FC = () => {
                             : releaseMeta}
                     </div>
 
-                    <div className="relative mt-6 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+                    <div className="relative mt-6 flex flex-col gap-5">
                         <div>
                             <div className="flex items-center gap-2">
                                 <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.75)]" />
@@ -238,12 +238,12 @@ const MeshOptimizerPage: React.FC = () => {
                                     {t('studio.hub.cards.meshOptimizer.page.downloadTitle')}
                                 </h2>
                             </div>
-                            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
+                            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
                                 {t('studio.hub.cards.meshOptimizer.page.downloadDesc')}
                             </p>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3 shrink-0">
+                        <div className="flex flex-wrap items-center gap-3">
                             {preferMac && release.macosDmgUrl && (
                                 <a
                                     href={release.macosDmgUrl}
@@ -275,7 +275,7 @@ const MeshOptimizerPage: React.FC = () => {
                                 </svg>
                                 <span>
                                     {t('studio.hub.cards.meshOptimizer.page.downloadWindows')}
-                                    {preferMac && winSizeLabel ? ` (${winSizeLabel})` : ''}
+                                    {winSizeLabel ? ` (${winSizeLabel})` : ''}
                                 </span>
                             </a>
 
@@ -288,6 +288,9 @@ const MeshOptimizerPage: React.FC = () => {
                                     rel="noopener noreferrer"
                                     className={secondaryDownloadClass}
                                 >
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+                                    </svg>
                                     <span>
                                         {t('studio.hub.cards.meshOptimizer.page.downloadMac')}
                                         {macSizeLabel ? ` (${macSizeLabel})` : ''}
@@ -324,7 +327,7 @@ const MeshOptimizerPage: React.FC = () => {
                             {/* Link back to LumiStage 3D */}
                             <Link
                                 to="/studio/led-studio"
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] hover:border-sky-500 px-4 py-3 text-sm font-bold text-[var(--text-primary)] transition-all hover:scale-105 shadow-sm"
+                                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] hover:border-sky-500 px-4 py-3 text-sm font-bold text-[var(--text-primary)] transition-all hover:scale-105 shadow-sm"
                             >
                                 <span>{t('studio.hub.cards.meshOptimizer.page.openLedStudio')}</span>
                             </Link>
