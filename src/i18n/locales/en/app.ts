@@ -143,6 +143,7 @@ export default {
         releaseMeta: "Version 0.6.38 · WebGL2 3D & Offline · Cloud Autosave (5 Free / 10 PRO slots)",
         launchTitle: "Launch Alpha LED Studio in Your Browser",
         launchDesc: "Start free with 5 Cloud project slots, full 3D stage design, LED mapping, DMX512 tools, 100 trial AI Credits, and 0-Credit BYOK (personal Gemini API key).",
+        launchMetaStrip: "No install needed · Offline IndexedDB backup · Runs in browser",
         launchAppBtn: "Launch Alpha LED Studio 3D",
         meshOptimizerBtn: "Mesh Optimizer (Desktop)",
         contactDesignBtn: "Request Stage Design",

@@ -144,6 +144,12 @@ const LedStudioPage: React.FC = () => {
         { value: 'CAD · MVR', label: t('studio.ledStudio.page.statExportLabel') },
     ];
 
+    const baseGridBtnClass = 'inline-flex w-full min-h-[52px] items-center justify-center gap-2 rounded-xl px-3.5 py-3 text-sm font-bold leading-snug text-center transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2';
+    const launchBtnClass = `${baseGridBtnClass} bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white shadow-md shadow-cyan-900/20 focus-visible:outline-cyan-500`;
+    const meshOptBtnClass = `${baseGridBtnClass} bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white shadow-md shadow-amber-900/15 focus-visible:outline-amber-500`;
+    const contactBtnClass = `${baseGridBtnClass} bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/35 hover:border-teal-500/60 text-teal-800 dark:text-teal-200 focus-visible:outline-teal-500`;
+    const plansBtnClass = `${baseGridBtnClass} bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/35 hover:border-indigo-500/60 text-indigo-800 dark:text-indigo-200 cursor-pointer focus-visible:outline-indigo-500`;
+
     return (
         <div className="min-h-[calc(100vh-80px)] bg-[var(--bg-primary)] text-[var(--text-primary)] relative overflow-hidden">
             <SEOHead
@@ -265,76 +271,88 @@ const LedStudioPage: React.FC = () => {
                         {t('studio.ledStudio.page.releaseMeta')}
                     </div>
 
-                    <div className="relative mt-6 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                        <div className="min-w-0 flex-1">
+                    <div className="relative mt-6 grid gap-6 lg:grid-cols-12 lg:items-center">
+                        <div className="lg:col-span-5">
                             <div className="flex items-center gap-2">
                                 <span className="w-2 h-2 shrink-0 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.75)]" />
                                 <h2 className="text-xl font-black bg-gradient-to-r from-cyan-600 to-indigo-500 dark:from-cyan-300 dark:to-indigo-400 bg-clip-text text-transparent">
                                     {t('studio.ledStudio.page.launchTitle')}
                                 </h2>
                             </div>
-                            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
+                            <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
                                 {t('studio.ledStudio.page.launchDesc')}
+                            </p>
+                            <p className="mt-3 text-xs font-semibold text-cyan-700 dark:text-cyan-300">
+                                {t('studio.ledStudio.page.launchMetaStrip')}
                             </p>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3 shrink-0 lg:max-w-[460px] lg:justify-end">
+                        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {isAuthenticated ? (
                                 <Link
                                     to="/studio/led-studio/app"
-                                    className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-500 hover:to-sky-500 px-5 py-3 text-sm font-bold text-white transition-all hover:scale-105 shadow-lg shadow-cyan-500/20"
+                                    className={launchBtnClass}
                                 >
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
+                                    <img
+                                        src="/led-studio-logo.webp"
+                                        alt=""
+                                        className="h-5 w-5 rounded-md object-contain bg-white/95 p-0.5 shrink-0 shadow-xs"
+                                    />
                                     <span>{t('studio.ledStudio.page.launchAppBtn')}</span>
                                 </Link>
                             ) : (
                                 <button
                                     type="button"
                                     onClick={() => setShowLoginDialog(true)}
-                                    className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-500 hover:to-sky-500 px-5 py-3 text-sm font-bold text-white transition-all hover:scale-105 shadow-lg shadow-cyan-500/20 cursor-pointer"
+                                    className={`${launchBtnClass} cursor-pointer`}
                                 >
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
+                                    <img
+                                        src="/led-studio-logo.webp"
+                                        alt=""
+                                        className="h-5 w-5 rounded-md object-contain bg-white/95 p-0.5 shrink-0 shadow-xs"
+                                    />
                                     <span>{t('studio.ledStudio.showcase.openBtn')}</span>
                                 </button>
                             )}
 
                             <Link
                                 to="/studio/mesh-optimizer"
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] hover:border-amber-500 px-4 py-3 text-sm font-bold text-[var(--text-primary)] transition-all hover:scale-105 shadow-sm"
+                                className={meshOptBtnClass}
                             >
+                                <img
+                                    src="/mesh-optimizer-logo.webp"
+                                    alt=""
+                                    className="h-5 w-5 rounded-md object-contain bg-white/95 p-0.5 shrink-0 shadow-xs"
+                                />
                                 <span>{t('studio.ledStudio.page.meshOptimizerBtn')}</span>
                             </Link>
 
                             <Link
                                 to="/contact?topic=stage-design&source=led-studio"
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] hover:border-cyan-500 px-4 py-3 text-sm font-bold text-[var(--text-primary)] transition-all hover:scale-105 shadow-sm"
+                                className={contactBtnClass}
                             >
+                                <svg className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                                </svg>
                                 <span>{t('studio.ledStudio.page.contactDesignBtn')}</span>
                             </Link>
 
                             <button
                                 type="button"
                                 onClick={scrollToPlans}
-                                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] text-[var(--text-primary)] transition-all hover:scale-105 hover:border-cyan-500 hover:text-cyan-500 cursor-pointer shadow-sm shrink-0"
-                                title={t('studio.ledStudio.page.plansNavBtn')}
-                                aria-label={t('studio.ledStudio.page.plansNavBtn')}
+                                className={plansBtnClass}
                             >
-                                <svg className="h-5 w-5 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                                <svg className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
+                                <span>{t('studio.ledStudio.page.plansNavBtn')}</span>
                             </button>
                         </div>
                     </div>
 
                     {/* Companion Mesh Optimizer Notice */}
-                    <p className="mt-5 flex flex-wrap items-center gap-2 rounded-xl border border-cyan-500/25 bg-cyan-500/10 px-4 py-3 text-xs leading-relaxed text-cyan-800 dark:text-cyan-200">
-                        <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                    <p className="mt-5 flex items-start gap-2 rounded-xl border border-cyan-500/25 bg-cyan-500/10 px-4 py-3 text-xs leading-relaxed text-cyan-800 dark:text-cyan-200">
+                        <svg className="h-4 w-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         <span>

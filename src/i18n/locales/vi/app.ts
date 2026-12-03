@@ -143,6 +143,7 @@ export default {
         releaseMeta: "Phiên bản 0.6.38 · WebGL2 3D & Offline · Tự động lưu Cloud (5 slot Free / 10 slot PRO)",
         launchTitle: "Khởi chạy Alpha LED Studio trên trình duyệt",
         launchDesc: "Bắt đầu miễn phí với 5 dự án Cloud, toàn bộ công cụ dựng sân khấu 3D, Mapping LED, DMX512, 100 AI Credits dùng thử và chế độ BYOK (API Key cá nhân) 0 Credit.",
+        launchMetaStrip: "Không cần cài đặt · Lưu offline IndexedDB · Chạy ngay trên trình duyệt",
         launchAppBtn: "Mở Alpha LED Studio 3D",
         meshOptimizerBtn: "Bộ tối ưu Mesh (Desktop)",
         contactDesignBtn: "Đặt thiết kế / Tư vấn",
