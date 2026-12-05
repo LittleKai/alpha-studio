@@ -73,3 +73,15 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+---
+
+## V26 Architectural Hall & Venue Builder Provenance
+
+1. **MIT Port Attribution (`js/modules/v26-hall-venue-builder.js`):**
+   - **`laanlabs/openPlan3D`** (`https://github.com/laanlabs/openPlan3D@a20649eb96e0217fb88a606c7916bee538ddaf6b`, `MIT`, Copyright (c) 2026 theLodgeStudio) — Selective TypeScript-to-JavaScript port adapted to Y-up metres (`cm -> m`) and pure WebGL2 `Float32Array` buffers (`makeMesh`) for wall T-junction/crossing splitting (`splitWallsAtJunctions26`), planar room/hole detection (`detectRooms26`, `roomHoles26`, `roomInteriorPoint26`), sloped wall profile spans around openings (`wallProfileSpans26`, `openingFrameBoxes26` with `0.005 m` anti-Z-fight reveal, `createSlopedBoxMesh26`), interior scanline area (`interiorRoomArea26`), and 2D CAD wall outlines (`planWallOutlines26`). Zero Three.js dependencies copied.
+   - **`Bakar404/venue-planner`** (`https://github.com/Bakar404/venue-planner@f73f556916ed8169523f767d8069f90b8f391f61`, `MIT`, Copyright (c) 2026 Ahmed Abdelsalam) — Selective port converted from feet to metres (`FT2_TO_M2 = 0.09290304`, `M_PER_FT = 0.3048`) for inward wall offsets (`insetPolygon26`), polygon overlap collision (`polygonsOverlap26`), usable floor area & circulation capacity rating (`analyzeHall26`), exit/overflow conflict checks, spiral placement (`findFreeSpot26`), and `esc`-escaped architectural SVG output (`exportHallSvg26`).
+2. **Clean-Room Independent Implementations (`extraction_set = []`, `0` foreign code bytes copied):**
+   - **`ISHAN2JADHAV/interactive-floor-planner`** (`https://github.com/ISHAN2JADHAV/interactive-floor-planner@d828344328ceac211e9d5a5f7ff82a1e6f96cbd5`, `MIT`, Copyright (c) 2026 FloorPlan Studio Pro Contributors) — Clean-Room mathematical concept reference for perimeter seat distribution (`getSeatPositions26`) and offline regex prompt-to-hall synthesis (`generateHallFromPrompt26`) with strict HTML escaping and polygon collision.
+   - **`aalavandhaann/blueprint-js`** (`https://github.com/aalavandhaann/blueprint-js@f9ab104ead0d7e2d58a919e5d709f428a0c4e789`, `MIT`, substantive commit 2023) — Clean-Room geometric half-space camera cutaway concept (`updateCameraWallCutaway26`, dot product > 0.05) computed directly from `StageEngine` spherical orbit camera vectors.
+   - **`earcutPolygon26` (`js/modules/v26-hall-venue-builder.js`)** — Independent Clean-Room ear-clipping triangulator written from scratch for horizontal floor/ceiling slabs and concave polygon decomposition (zero third-party `earcut` or Three.js packages).
