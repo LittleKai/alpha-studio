@@ -4,7 +4,7 @@ ALPHA Creative LED Studio operates 100% locally/offline without remote telemetry
 
 ## Clean-Room Technique & Mathematical Reference Statement (V20 Stage Upgrade)
 
-During the 2026-11-14 architectural audit (`docs/plans/2026-11-14-master-stage-studio-upgrade-plan.md`), two local reference archives were statically inspected under a strict **Clean-Room boundary (`extraction_set = []`)**:
+During the 2026-11-14 architectural audit (`docs/_archive/scout-reports/plans/2026-11-14-master-stage-studio-upgrade-plan.md`), two local reference archives were statically inspected under a strict **Clean-Room boundary (`extraction_set = []`)**:
 
 - **`saltline_project`** (`manifest sha256:e9facfb0fa6056f8332f24f0fa741fef7ca0eb363442bf7bd7484a3560a43d18`) — static architectural inspection only; **0 bytes of source code, shaders, CSS, or assets were copied**.
 - **`lanternfall`** (`manifest sha256:ef50a958da7a6cc6ba3bb51e5c3f30b084bf5db976a1fa491ad98a626b8468db`, MIT License) — static architectural inspection only; **0 bytes of source code, shaders, audio, or assets were copied**.
