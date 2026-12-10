@@ -475,6 +475,14 @@ export function createSacnUniverseMerger({
       }
       return list;
     },
+    clearUniverse(universe = null) {
+      if (universe === null || universe === undefined) {
+        universes.clear();
+        return;
+      }
+      const u = Math.trunc(Number(universe));
+      if (Number.isInteger(u)) universes.delete(u);
+    },
     dispose() {
       if (sweepTimer) clearInterval(sweepTimer);
       universes.clear();
@@ -639,6 +647,10 @@ function resolvePreferredIpv4(iface) {
   return '127.0.0.1';
 }
 
+export const KEEPALIVE_MS = 1000;
+export const SEND_TICK_MS = 25;
+export const UNIVERSE_WATCH_MS = 2000;
+
 export function createDmxBridgeServer({
   protocol = 'artnet',
   targetHost = '127.0.0.1',
@@ -647,6 +659,9 @@ export function createDmxBridgeServer({
   sessionToken = crypto.randomBytes(16).toString('hex'),
   requireToken = false,
   onPacketSent = null,
+  keepaliveMs = KEEPALIVE_MS,
+  sendTickMs = SEND_TICK_MS,
+  universeWatchMs = UNIVERSE_WATCH_MS,
   rxArtNet = false,
   rxSacn = false,
   rxArtNetPort = 6454,
@@ -662,9 +677,16 @@ export function createDmxBridgeServer({
   let udpBound = false;
   const seqByUniverse = new Map();
   const activeSacnTargets = new Map();
+  const activeTxUniverses = new Map();
   const wsSockets = new Set();
   const wsRxSubs = new Map();
   let packetsSent = 0;
+  let keepalivesSent = 0;
+  let keepaliveTimer = null;
+  let closed = false;
+  const effKeepaliveMs = Number.isFinite(Number(keepaliveMs)) ? Math.max(0, Math.round(Number(keepaliveMs))) : KEEPALIVE_MS;
+  const effSendTickMs = Math.max(10, Math.min(500, Math.round(Number(sendTickMs) || SEND_TICK_MS)));
+  const effUniverseWatchMs = Math.max(200, Math.round(Number(universeWatchMs) || UNIVERSE_WATCH_MS));
 
   let rxArtNetSock = null;
   let rxSacnSock = null;
@@ -912,6 +934,88 @@ export function createDmxBridgeServer({
     });
   }
 
+  function invalidateInputShadow({ universe = null, protocol: protoFilter = null } = {}) {
+    const pNorm = protoFilter ? String(protoFilter).toLowerCase() : null;
+    let uNorm = null;
+    if (universe !== null && universe !== undefined && universe !== '') {
+      if (typeof universe === 'boolean' || typeof universe === 'object' || (typeof universe === 'string' && universe.trim() === '')) {
+        const err = new Error(`Invalid universe for shadow invalidation: ${universe}`);
+        err.status = 400;
+        throw err;
+      }
+      const parsedU = Number(universe);
+      if (!Number.isInteger(parsedU) || parsedU < 0 || parsedU > 63999) {
+        const err = new Error(`Invalid universe for shadow invalidation: ${universe}`);
+        err.status = 400;
+        throw err;
+      }
+      uNorm = parsedU;
+    }
+    let clearedDirty = 0;
+    for (const [key, slot] of rxDirtyFrames.entries()) {
+      const protoMatch = !pNorm || slot.protocol === pNorm;
+      const uniMatch = uNorm === null || slot.universe === uNorm;
+      if (protoMatch && uniMatch) {
+        rxDirtyFrames.delete(key);
+        clearedDirty++;
+      }
+    }
+    if (!pNorm || pNorm === 'sacn') {
+      sacnMerger.clearUniverse(uNorm);
+    }
+    if (rxDirtyFrames.size === 0 && rxFlushTimer) {
+      clearTimeout(rxFlushTimer);
+      rxFlushTimer = null;
+    }
+    return { ok: true, clearedDirty, remainingDirty: rxDirtyFrames.size, activeSacnSources: sacnMerger.getActiveSources().length };
+  }
+
+  function ensureKeepaliveTimer() {
+    if (closed || (effKeepaliveMs <= 0 && effUniverseWatchMs <= 0) || keepaliveTimer) return;
+    const tickMs = effKeepaliveMs > 0
+      ? Math.min(effSendTickMs, Math.max(10, Math.floor(effKeepaliveMs / 2)))
+      : Math.min(effSendTickMs, Math.max(10, Math.floor(effUniverseWatchMs / 4)));
+    keepaliveTimer = setInterval(() => {
+      if (closed || activeTxUniverses.size === 0) return;
+      const now = Date.now();
+      for (const [txKey, entry] of activeTxUniverses.entries()) {
+        // HIGH-2: Expire stale transmit universes after universeWatchMs so crashed clients never freeze fixtures forever
+        if (now - entry.lastUpdatedAt > effUniverseWatchMs) {
+          activeTxUniverses.delete(txKey);
+          if (entry.proto === 'sacn') {
+            activeSacnTargets.delete(`${entry.dstHost}:${entry.dstPort}:${entry.universe}`);
+            terminateSacnUniverse(udp, entry.universe, entry.dstHost, entry.dstPort, seqByUniverse, (meta) => {
+              packetsSent++;
+              onPacketSent?.({ ...meta, packetsSent, expired: true });
+            }).catch(() => {});
+          }
+          continue;
+        }
+        if (effKeepaliveMs <= 0 || entry.inFlight) continue;
+        if (now - entry.lastSentAt < effKeepaliveMs) continue;
+        entry.inFlight = true;
+        const seqNum = nextUniverseSeq(seqByUniverse, `${entry.proto}:${entry.universe}`);
+        const pkt = entry.proto === 'sacn'
+          ? buildSacnE131Packet(entry.universe, entry.channels, seqNum)
+          : buildArtNetPacket(entry.universe, entry.channels, seqNum);
+        entry.lastSentAt = now;
+        sendUdpPacket(pkt, entry.dstPort, entry.dstHost, {
+          protocol: entry.proto,
+          universe: entry.universe,
+          sequence: seqNum,
+          keepalive: true
+        }).then(() => {
+          keepalivesSent++;
+        }).catch(() => {
+          // ignore transient socket error during keepalive tick
+        }).finally(() => {
+          entry.inFlight = false;
+        });
+      }
+    }, tickMs);
+    keepaliveTimer.unref?.();
+  }
+
   async function forwardDmxFrame({ universe = 0, channels = [], proto = protocol, host = targetHost, port = targetPort, artSync = false, action = '' }) {
     const useSacn = String(proto || protocol).toLowerCase() === 'sacn';
     const { dstHost, dstPort } = validateHostAndPort(host, port, useSacn);
@@ -919,6 +1023,7 @@ export function createDmxBridgeServer({
     if (action === 'terminate' && useSacn) {
       const uni = Math.max(1, Math.min(63999, Number(universe) || 1));
       activeSacnTargets.delete(`${dstHost}:${dstPort}:${uni}`);
+      activeTxUniverses.delete(`sacn:${dstHost}:${dstPort}:${uni}`);
       return terminateSacnUniverse(udp, uni, dstHost, dstPort, seqByUniverse, (meta) => {
         packetsSent++;
         onPacketSent?.({ ...meta, packetsSent });
@@ -933,8 +1038,23 @@ export function createDmxBridgeServer({
     if (useSacn) {
       activeSacnTargets.set(`${dstHost}:${dstPort}:${normUni}`, { universe: normUni, host: dstHost, port: dstPort });
     }
+    const txBuf = new Uint8Array(512);
+    const copyLen = Math.min(512, channels?.length || 0);
+    for (let i = 0; i < copyLen; i++) txBuf[i] = Math.max(0, Math.min(255, Number(channels[i]) | 0));
+    const txProto = useSacn ? 'sacn' : 'artnet';
+    activeTxUniverses.set(`${txProto}:${dstHost}:${dstPort}:${normUni}`, {
+      proto: txProto,
+      dstHost,
+      dstPort,
+      universe: normUni,
+      channels: txBuf,
+      lastSentAt: Date.now(),
+      lastUpdatedAt: Date.now(),
+      inFlight: false
+    });
+    ensureKeepaliveTimer();
     const bytes = await sendUdpPacket(pkt, dstPort, dstHost, {
-      protocol: useSacn ? 'sacn' : 'artnet',
+      protocol: txProto,
       universe: normUni,
       sequence: seqNum
     });
@@ -946,6 +1066,9 @@ export function createDmxBridgeServer({
   }
 
   async function terminateAllActiveSacn() {
+    for (const key of activeTxUniverses.keys()) {
+      if (key.startsWith('sacn:')) activeTxUniverses.delete(key);
+    }
     if (!activeSacnTargets.size) return 0;
     const targets = [...activeSacnTargets.values()];
     activeSacnTargets.clear();
@@ -1042,6 +1165,11 @@ export function createDmxBridgeServer({
         targetHost,
         targetPort,
         packetsSent,
+        keepalivesSent,
+        activeTxUniverses: activeTxUniverses.size,
+        keepaliveMs: effKeepaliveMs,
+        sendTickMs: effSendTickMs,
+        universeWatchMs: effUniverseWatchMs,
         tokenRequiredForNullOrigin: true,
         tokenRequiredForRemoteOrigin: true,
         rx: {
@@ -1055,6 +1183,26 @@ export function createDmxBridgeServer({
           activeSources: sacnMerger.getActiveSources().length
         }
       }));
+      return;
+    }
+    if (req.method === 'POST' && reqPath === '/dmx/invalidate-shadow') {
+      try {
+        const hasTransferEncoding = Boolean(req.headers['transfer-encoding']);
+        const clHeader = req.headers['content-length'];
+        const ct = String(req.headers['content-type'] || '').trim();
+        const body = (!hasTransferEncoding && clHeader === '0' && !ct) ? {} : await readJsonBody(req);
+        if (body !== null && (typeof body !== 'object' || Array.isArray(body))) {
+          const err = new Error('Expected JSON object body');
+          err.status = 400;
+          throw err;
+        }
+        const info = invalidateInputShadow({ universe: body?.universe ?? null, protocol: body?.protocol ?? null });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(info));
+      } catch (err) {
+        res.writeHead(err.status || 400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: err.message }));
+      }
       return;
     }
     if (req.method === 'POST' && reqPath === '/dmx/sync') {
@@ -1077,6 +1225,7 @@ export function createDmxBridgeServer({
         const uni = Math.max(1, Math.min(63999, Number(body.universe) || 1));
         const { dstHost, dstPort } = validateHostAndPort(body.host, body.port, true);
         activeSacnTargets.delete(`${dstHost}:${dstPort}:${uni}`);
+        activeTxUniverses.delete(`sacn:${dstHost}:${dstPort}:${uni}`);
         const bytes = await terminateSacnUniverse(udp, uni, dstHost, dstPort, seqByUniverse, (meta) => {
           packetsSent++;
           onPacketSent?.({ ...meta, packetsSent });
@@ -1195,6 +1344,11 @@ export function createDmxBridgeServer({
               });
             } else if (msg?.type === 'unsubscribe_rx') {
               wsRxSubs.delete(socket);
+            } else if (msg?.type === 'invalidate_shadow') {
+              const info = invalidateInputShadow({ universe: msg.universe ?? null, protocol: msg.protocol ?? null });
+              if (!socket.destroyed && socket.writable) {
+                socket.write(encodeWsTextFrame(JSON.stringify({ type: 'shadow_invalidated', ...info })));
+              }
             } else {
               forwardDmxFrame(msg).catch(() => {});
             }
@@ -1212,6 +1366,17 @@ export function createDmxBridgeServer({
     sessionToken,
     forwardDmxFrame,
     terminateAllActiveSacn,
+    invalidateInputShadow,
+    getTxStats() {
+      return {
+        packetsSent,
+        keepalivesSent,
+        activeTxUniverses: activeTxUniverses.size,
+        keepaliveMs: effKeepaliveMs,
+        sendTickMs: effSendTickMs,
+        universeWatchMs: effUniverseWatchMs
+      };
+    },
     ensureArtNetRx,
     ensureSacnRx,
     getRxAddress() {
@@ -1244,6 +1409,12 @@ export function createDmxBridgeServer({
       return server.address();
     },
     async close() {
+      closed = true;
+      if (keepaliveTimer) {
+        clearInterval(keepaliveTimer);
+        keepaliveTimer = null;
+      }
+      activeTxUniverses.clear();
       if (rxFlushTimer) {
         clearTimeout(rxFlushTimer);
         rxFlushTimer = null;
