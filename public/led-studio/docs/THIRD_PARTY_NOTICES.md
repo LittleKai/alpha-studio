@@ -111,3 +111,15 @@ All V28 modules (`js/modules/v28-concert-director.js`, `js/modules/v28-console-p
 2. **LEE Filters Standard Theatrical Gel Table (`LEE_GELS_28`):** Published industry gel catalog codes (`L101–L205`) and nominal sRGB/transmission reference values.
 3. **DMX512-A Patching, Spatial Row Numbering & Video Processor Sizing (`buildUniverseHeatmap28`, `computeSpatialRigNumbers28`, `computeLedWallBom28`):** ANSI E1.11 DMX512-A 512-channel universe grid rules and standard 500×1000mm / 500×500mm P3.91 LED cabinet engineering math.
 
+---
+
+## V29-P0 Engineering, Shaped LED & CAD Measure Provenance
+
+1. **Bundled Permissive OSS (`ISC`):**
+   - **`mapbox/earcut`** (`https://github.com/mapbox/earcut@934e54d8bed85387330b7acaa5d2f5ba30a460a3`, `ISC`, Copyright (c) 2026, Mapbox) — bundled as `js/vendor/earcut.js` (license: `js/vendor/earcut-LICENSE.txt`, SHA-256 pinned in `js/vendor/NOTICE.md`) for polygon + hole triangulation of CNC Fomex bezels around shaped LED walls (`js/modules/v29-led-shaped-wiring.js`).
+2. **Strict Clean-Room Engineering Modules (`extraction_set = []`, `0` foreign GPL/proprietary bytes copied):**
+   - **WebCodecs 4K60 Hardening (`js/modules/atlas-export.js`, `js/modules/export142.js`):** Standard BPP bitrate scaling, H.264 `DECLARED_RATES` level-cap probing, 2 GiB memory backlog guard, and AAC→Opus fallback.
+   - **2D Direct-Stiffness FEM Truss/Tent Solver & Review Governance (`js/modules/v29-structural-fem.js`):** Classical 6-DOF Euler-Bernoulli 2D beam/frame direct-stiffness formulation, Perry-Robertson buckling curve (Eurocode 9 / Al 6082-T6), **TCVN 2737:2023** wind/load combinations, **EN 13814** 21m clear-span advisory, canonical sorted-key `reviewSignature`, and greedy stock truss `fitReport`.
+   - **Shaped LED Cabinet Packing, Homerun/Manual Wiring & IEC Copper Cable Sizer (`js/modules/v29-led-shaped-wiring.js`, `js/core/02-mapping-spatial.js`, `js/core/03-live-atlas-audio.js`, `js/modules/v18-lumistage-commercial.js`):** Clean-room 7×7 sub-cell polygon packing, miter-clamped bevel offset, `evenodd` calibration mask, `homerun`/`manual`/`adaptive_snake` wiring + `P1-BK` redundancy labels, and IEC copper voltage-drop sizing (`ΔU% <= 3.0%`).
+   - **CAD-Grade Persistent 3D Measure Tool (`js/modules/v29-measure-cad.js`, `js/modules/v16-asset-library.js`):** Clean-room 9-tier geometric snap hierarchy, live local-space object anchors, 3-point angle / fixture throw calculation, and 2D callout collision spreading.
+

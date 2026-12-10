@@ -55,3 +55,14 @@ Research source pin for Mediabunny was `aa5923124db643ff865c756a1558c2d1d37ae9bd
 - **Files & SHA-256 Digests**:
   - `js/vendor/meshopt-simplifier.js`: adapted SHA-256 `2f7fa7f43d404a95b643fde101e9cf12469baca8e098466321f7736a1620a65e` (upstream `meshopt_simplifier.js` SHA-256 `d2e80c60a84c700947f97ab4678cc222a5b9ab409a0745eef2dcaa79bb1ef922`)
   - `js/vendor/meshopt-encoder.js`: adapted SHA-256 `b11b563270d3a9540d226ab97a211d6f804bd955685ab4b0c3eb10f622b694e7` (upstream `meshopt_encoder.js` SHA-256 `1838ec71953c9008ad2eb06bb2ab34c588e3403ed7db2206420b72dcdef208cd`)
+
+
+---
+
+## earcut (`mapbox/earcut` Polygon Triangulation)
+
+- **Source**: `https://github.com/mapbox/earcut` at commit `934e54d8bed85387330b7acaa5d2f5ba30a460a3` (`src/earcut.js`, `2026-10-22`), used by `js/modules/v29-led-shaped-wiring.js` for triangulating CNC Fomex bezel rings around shaped/polygon LED walls.
+- **License**: ISC License — Copyright (c) 2026, Mapbox. Full license text in `js/vendor/earcut-LICENSE.txt`.
+- **Adaptation Note**: Wrapped in an IIFE exposing `globalThis.earcut` (`earcut.deviation`, `earcut.flatten`, `earcut.refine`) with a top `/*! @license ISC ... */` banner for zero-bundler classic `<script>` compatibility; all triangulation logic is unmodified.
+- **Files & SHA-256 Digests**:
+  - `js/vendor/earcut.js`: adapted SHA-256 `e591229c9f479a3c6ffe278322ef80e71560b1cd90660cb82f3a7887eafb8380` (upstream `src/earcut.js` SHA-256 `ac5731052a49f961a66d58c4ce5254ae690745bdbb8f65b43d36d9694919ac1a`)
