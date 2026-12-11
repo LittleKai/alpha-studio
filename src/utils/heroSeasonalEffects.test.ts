@@ -1,0 +1,141 @@
+import { describe, expect, it } from 'vitest';
+import {
+    clampMonth,
+    computeCopyZoneOpacityFactor,
+    computeRiverDriftPoint,
+    getHeroSeasonProfile,
+    resolveInitialHeroMonth,
+    stepMonth,
+} from './heroSeasonalEffects';
+
+describe('heroSeasonalEffects', () => {
+    it('defines valid, visually distinct seasonal profiles for every calendar month 1..12', () => {
+        for (let m = 1; m <= 12; m++) {
+            const p = getHeroSeasonProfile(m);
+            expect(p.month).toBe(m);
+            expect(p.primaryCountDesktop).toBeGreaterThan(0);
+            expect(p.primaryCountMobile).toBeGreaterThan(0);
+            expect(p.primaryCountMobile).toBeLessThanOrEqual(p.primaryCountDesktop);
+            expect(p.windStrength).toBeGreaterThan(0);
+            expect(p.windGustStrength).toBeGreaterThanOrEqual(0);
+            expect(p.windGustStrength).toBeLessThanOrEqual(1);
+            expect(p.cloudCover).toBeGreaterThanOrEqual(0);
+            expect(p.cloudCover).toBeLessThanOrEqual(1);
+            expect(p.studioGlowBoost).toBeGreaterThan(0.5);
+            expect(p.atmosphereOpacityLight).toBeGreaterThan(0);
+            expect(p.atmosphereOpacityLight).toBeLessThanOrEqual(0.25);
+        }
+    });
+
+    it('distinguishes light drizzle/showers (Feb/May), heavy monsoon rain (Aug), thick snowfall (Dec) & living river/wind features', () => {
+        const feb = getHeroSeasonProfile(2);
+        const mar = getHeroSeasonProfile(3);
+        const may = getHeroSeasonProfile(5);
+        const jun = getHeroSeasonProfile(6);
+        const jul = getHeroSeasonProfile(7);
+        const aug = getHeroSeasonProfile(8);
+        const sep = getHeroSeasonProfile(9);
+        const nov = getHeroSeasonProfile(11);
+        const dec = getHeroSeasonProfile(12);
+
+        // Light rain (Feb & May) vs Heavy monsoon rain (Aug)
+        expect(feb.primaryKind).toBe('rain');
+        expect(feb.rainIntensity).toBe('light');
+        expect(feb.secondaryKind).toBe('blossom');
+        expect(feb.secondaryCountDesktop).toBeGreaterThanOrEqual(20);
+
+        expect(may.primaryKind).toBe('rain');
+        expect(may.rainIntensity).toBe('light');
+        expect(may.godRayStrengthLight).toBeGreaterThan(0.2);
+
+        expect(aug.primaryKind).toBe('rain');
+        expect(aug.rainIntensity).toBe('heavy');
+        expect(aug.primaryCountDesktop).toBeGreaterThanOrEqual(200);
+        expect(aug.primaryCountDesktop).toBeGreaterThan(feb.primaryCountDesktop * 2);
+        expect(aug.rainRippleStrength).toBeGreaterThan(may.rainRippleStrength);
+        expect(aug.rainSplashStrength).toBeGreaterThan(0.8);
+        expect(aug.cloudCover).toBeGreaterThan(0.9);
+        expect(aug.fishJumpIntervalSec).toBe(0);
+        expect(aug.birdsEnabledLight).toBe(false);
+
+        // Sakura wind + river petals + jumping Koi
+        expect(mar.primaryKind).toBe('sakura');
+        expect(mar.primaryCountDesktop).toBeGreaterThanOrEqual(120);
+        expect(mar.windGustStrength).toBeGreaterThan(0.8);
+        expect(mar.riverDriftKind).toBe('sakura');
+        expect(mar.fishJumpIntervalSec).toBeGreaterThan(0);
+
+        // Summer sun, clouds & Koi
+        expect(jun.godRayStrengthLight).toBeGreaterThan(0.9);
+        expect(jun.butterflyCountLight).toBeGreaterThan(0);
+        expect(jun.fishJumpIntervalSec).toBeGreaterThan(0);
+        expect(jul.cloudCover).toBeGreaterThan(0.75);
+
+        // Mid-Autumn lanterns + Full Moon, Summer Half Moon, Spring/Winter Crescent Moon, Aug hidden
+        expect(getHeroSeasonProfile(3).moonPhaseDark).toBe('crescent');
+        expect(jun.moonPhaseDark).toBe('half');
+        expect(aug.moonPhaseDark).toBe('none');
+        expect(sep.moonPhaseDark).toBe('full');
+        expect(dec.moonPhaseDark).toBe('crescent');
+        expect(sep.skyLanternCountDark).toBeGreaterThanOrEqual(6);
+        expect(sep.moonGlowDark).toBeGreaterThan(0.8);
+        expect(nov.windStrength).toBeGreaterThan(1.4);
+        expect(nov.windGustStrength).toBeGreaterThan(0.9);
+        expect(nov.riverDriftKind).toBe('leaf');
+        expect(nov.riverDriftCountDesktop).toBeGreaterThanOrEqual(24);
+
+        // December dense 2-tier snow + overcast winter clouds + 6 late autumn leaves
+        expect(dec.primaryKind).toBe('snow');
+        expect(dec.icon).toBe('snow');
+        expect(dec.primaryCountDesktop).toBeGreaterThanOrEqual(200);
+        expect(dec.cloudCover).toBeGreaterThan(0.75);
+        expect(dec.secondaryKind).toBe('leaf');
+        expect(dec.secondaryCountDesktop).toBe(6);
+        expect(dec.smokeOpacityBoost).toBeGreaterThan(1.3);
+        expect(dec.studioGlowBoost).toBeGreaterThan(1.2);
+        expect(dec.fishJumpIntervalSec).toBe(0);
+        expect(dec.birdsEnabledLight).toBe(false);
+    });
+
+    it('evaluates smooth river drift spline from waterfall pool under L5 bridge toward foreground pier', () => {
+        const start = computeRiverDriftPoint(0);
+        const underBridge = computeRiverDriftPoint(0.25);
+        const midRiver = computeRiverDriftPoint(0.5);
+        const end = computeRiverDriftPoint(1);
+
+        expect(start.alpha).toBe(0);
+        expect(end.alpha).toBe(0);
+        expect(underBridge.alpha).toBeGreaterThan(0.9);
+        expect(midRiver.alpha).toBeGreaterThan(0.9);
+        expect(midRiver.scale).toBeGreaterThan(start.scale);
+        expect(end.scale).toBeGreaterThan(midRiver.scale);
+        expect(midRiver.y).toBeGreaterThan(underBridge.y);
+        expect(end.x).toBeGreaterThan(underBridge.x);
+    });
+
+    it('wraps month stepping cleanly across year boundaries and clamps invalid values', () => {
+        expect(stepMonth(12, 1)).toBe(1);
+        expect(stepMonth(1, -1)).toBe(12);
+        expect(stepMonth(6, 2)).toBe(8);
+        expect(clampMonth(0)).toBe(1);
+        expect(clampMonth(15)).toBe(12);
+        expect(clampMonth(Number.NaN)).toBe(1);
+    });
+
+    it('resolves initial month from valid ?month=1..12 query and falls back safely on invalid input', () => {
+        const decDate = new Date(2026, 11, 11);
+        expect(resolveInitialHeroMonth('', decDate)).toBe(12);
+        expect(resolveInitialHeroMonth('?month=3', decDate)).toBe(3);
+        expect(resolveInitialHeroMonth('?foo=1&month=8', decDate)).toBe(8);
+        expect(resolveInitialHeroMonth('?month=13', decDate)).toBe(12);
+        expect(resolveInitialHeroMonth('?month=abc', decDate)).toBe(12);
+        expect(resolveInitialHeroMonth('?month=0', decDate)).toBe(12);
+    });
+
+    it('gently softens seasonal particle opacity inside the upper-left copy pocket while keeping weather visible behind text', () => {
+        const inner = computeCopyZoneOpacityFactor(0.15, 0.2);
+        expect(inner).toBeGreaterThanOrEqual(0.5);
+        expect(inner).toBeLessThan(0.65);
+        expect(computeCopyZoneOpacityFactor(0.75, 0.65)).toBeCloseTo(1, 5);
+    });
+});

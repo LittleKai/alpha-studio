@@ -44,6 +44,27 @@ export default {
         step7: "Showtime"
       },
       journeyNote: "Bảy chặng của một sự kiện, kể lại bằng chính hình ảnh do Alpha Studio dựng nên.",
+      season: {
+        switcherLabel: "Chọn tháng hiệu ứng mùa",
+        prevMonth: "Tháng trước",
+        nextMonth: "Tháng sau",
+        currentMonth: "Tháng hiện tại",
+        monthShortPrefix: "Th",
+        monthNames: {
+          1: "Tết đầu xuân",
+          2: "Mưa xuân hoa đào",
+          3: "Xuân anh đào",
+          4: "Mây trắng nắng xuân",
+          5: "Mưa rào đầu hạ",
+          6: "Hạ nắng đom đóm",
+          7: "Mây hạ cuồn cuộn",
+          8: "Mưa ngâu nặng hạt",
+          9: "Thu vàng Trung Thu",
+          10: "Gió thu lá phong",
+          11: "Chính thu gió lốc",
+          12: "Đông tuyết rơi"
+        }
+      },
       workflow: {
         workspace: "AI Core Engine",
         subworkspace: "Trung tâm AI cốt lõi",

@@ -228,7 +228,14 @@ async function runCase(browser, url, theme, width, height) {
         await page.goto(url, { waitUntil: 'networkidle0', timeout: 45000 });
         await page.waitForFunction(() => document.body.dataset.heroReady === '1', { timeout: 25000 });
         await page.evaluate(() => document.fonts?.ready);
-        await new Promise((r) => setTimeout(r, 350));
+        await page.waitForFunction(
+            () => {
+                const c = document.querySelector('[data-hero-section] canvas');
+                return !c || !c.parentElement || getComputedStyle(c.parentElement).opacity === '1';
+            },
+            { timeout: 3000 },
+        ).catch(() => {});
+        await new Promise((r) => setTimeout(r, 200));
 
         const layout = await page.evaluate(() => {
             const resolveRgb = (colorStr) => {

@@ -16,4 +16,4 @@ This project incorporates algorithms and architectural patterns adapted from the
 3. **paolotosolini/nano-banana-3-layer-explode**
    - License: MIT License
    - Adapted components:
-     - Multi-plane 2.5D off-axis perspective lens-shift (`PerspectiveCamera.setViewOffset`, `(D - z) / D` plane sizing, premultiplied `ImageBitmapLoader` edge handling) in `src/utils/heroParallaxMath.ts` and `src/components/landing/HeroLayeredParallaxThree.tsx`.
+     - Multi-plane 2.5D off-axis perspective lens-shift (`PerspectiveCamera.setViewOffset`, `(D - z) / D` plane sizing, straight-alpha `premultiplyAlpha: 'none'` `ImageBitmapLoader` edge handling) in `src/utils/heroParallaxMath.ts` and `src/components/landing/HeroLayeredParallaxThree.tsx`.

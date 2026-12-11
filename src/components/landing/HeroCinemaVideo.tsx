@@ -5,6 +5,7 @@ interface HeroCinemaVideoProps {
     /** Đổi theme phải kèm `key={theme}` ở phía cha để reset scene parallax. */
     theme: 'light' | 'dark';
     stillAlt: string;
+    month: number;
 }
 
 const getInitialReducedMotion = () =>
@@ -12,7 +13,7 @@ const getInitialReducedMotion = () =>
         ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
         : false;
 
-const HeroCinemaVideo: React.FC<HeroCinemaVideoProps> = ({ theme, stillAlt }) => {
+const HeroCinemaVideo: React.FC<HeroCinemaVideoProps> = ({ theme, stillAlt, month }) => {
     const [reduceMotion, setReduceMotion] = useState(getInitialReducedMotion);
 
     useEffect(() => {
@@ -24,13 +25,7 @@ const HeroCinemaVideo: React.FC<HeroCinemaVideoProps> = ({ theme, stillAlt }) =>
         return () => motionQuery.removeEventListener('change', sync);
     }, []);
 
-    return (
-        <HeroLayeredParallaxThree
-            theme={theme}
-            stillAlt={stillAlt}
-            reduceMotion={reduceMotion}
-        />
-    );
+    return <HeroLayeredParallaxThree theme={theme} stillAlt={stillAlt} month={month} reduceMotion={reduceMotion} />;
 };
 
 export default memo(HeroCinemaVideo);

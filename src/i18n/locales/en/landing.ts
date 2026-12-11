@@ -44,6 +44,27 @@ export default {
         step7: "Showtime"
       },
       journeyNote: "Seven stages of an event, told through visuals Alpha Studio produced end to end.",
+      season: {
+        switcherLabel: "Select seasonal month effect",
+        prevMonth: "Previous month",
+        nextMonth: "Next month",
+        currentMonth: "Current month",
+        monthShortPrefix: "",
+        monthNames: {
+          1: "Early Spring",
+          2: "Spring Drizzle",
+          3: "Sakura Breeze",
+          4: "Spring Clouds & Sun",
+          5: "Early Summer Shower",
+          6: "Summer Fireflies",
+          7: "Summer Cumulus",
+          8: "Heavy Monsoon Rain",
+          9: "Mid-Autumn Lanterns",
+          10: "Autumn Wind & Maple",
+          11: "Crimson Maple Gale",
+          12: "Winter Snowfall"
+        }
+      },
       workflow: {
         workspace: "AI Core Engine",
         subworkspace: "AI Core Hub",
