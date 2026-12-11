@@ -66,3 +66,14 @@ Research source pin for Mediabunny was `aa5923124db643ff865c756a1558c2d1d37ae9bd
 - **Adaptation Note**: Wrapped in an IIFE exposing `globalThis.earcut` (`earcut.deviation`, `earcut.flatten`, `earcut.refine`) with a top `/*! @license ISC ... */` banner for zero-bundler classic `<script>` compatibility; all triangulation logic is unmodified.
 - **Files & SHA-256 Digests**:
   - `js/vendor/earcut.js`: adapted SHA-256 `e591229c9f479a3c6ffe278322ef80e71560b1cd90660cb82f3a7887eafb8380` (upstream `src/earcut.js` SHA-256 `ac5731052a49f961a66d58c4ce5254ae690745bdbb8f65b43d36d9694919ac1a`)
+
+---
+
+## driver.js (`nilbuild/driver.js` Core Spotlight Tour Engine)
+
+- **Source**: `https://github.com/nilbuild/driver.js` at commit `7c442ae7e2722585de297ffe97b6e3e99e951b45` (`v1.14.0`, `2026-11-14`, `packages/driver/src/driver.ts`), lazy-loaded on demand by `js/modules/v30-studio-guides.js` for interactive Spotlight Tours.
+- **License**: MIT License — Copyright (c) Kamran Ahmed. Full license text in `js/vendor/driver.js-LICENSE.txt`.
+- **Adaptation Note**: Bundled via `esbuild` into a standalone IIFE exposing `window.driver.js` (`target: es2020`, 0 runtime deps, 0 telemetry) with CSS moved into `css/09-guides-tour.css` for Dark UI studio theming; all upstream tour/overlay/popover/interaction logic is unmodified.
+- **Files & SHA-256 Digests**:
+  - `js/vendor/driver.js.iife.js`: SHA-256 `091bb96dc8e5f00f5c87816e7325f16076836e040e3f6eefb7d2ad84d80d1bf4`
+  - `js/vendor/driver.js-LICENSE.txt`: SHA-256 `f445c969223d27bccd71cb99cf5bc6bf09c44f1c263398961e0ee9f16bf53c2b`

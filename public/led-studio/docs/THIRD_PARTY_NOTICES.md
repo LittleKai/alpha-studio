@@ -123,3 +123,12 @@ All V28 modules (`js/modules/v28-concert-director.js`, `js/modules/v28-console-p
    - **Shaped LED Cabinet Packing, Homerun/Manual Wiring & IEC Copper Cable Sizer (`js/modules/v29-led-shaped-wiring.js`, `js/core/02-mapping-spatial.js`, `js/core/03-live-atlas-audio.js`, `js/modules/v18-lumistage-commercial.js`):** Clean-room 7×7 sub-cell polygon packing, miter-clamped bevel offset, `evenodd` calibration mask, `homerun`/`manual`/`adaptive_snake` wiring + `P1-BK` redundancy labels, and IEC copper voltage-drop sizing (`ΔU% <= 3.0%`).
    - **CAD-Grade Persistent 3D Measure Tool (`js/modules/v29-measure-cad.js`, `js/modules/v16-asset-library.js`):** Clean-room 9-tier geometric snap hierarchy, live local-space object anchors, 3-point angle / fixture throw calculation, and 2D callout collision spreading.
 
+
+---
+
+## V30 In-App Guides, Spotlight Tour & Illustrated Handbook Provenance
+
+1. **Bundled Permissive OSS (`MIT`):**
+   - **`nilbuild/driver.js`** (`https://github.com/nilbuild/driver.js@7c442ae7e2722585de297ffe97b6e3e99e951b45`, `MIT`, v1.14.0) — bundled core runtime (`packages/driver/src/driver.ts` + core/overlay/popover/interaction/tour/dom renderer) as `js/vendor/driver.js.iife.js` (license: `js/vendor/driver.js-LICENSE.txt`, SHA-256 pinned in `js/vendor/NOTICE.md`), lazy-loaded on demand by `js/modules/v30-studio-guides.js` for interactive Dark UI Spotlight Tours over native `<dialog open>` and WebGL2 stage.
+2. **Clean-Room Pattern Reference (`Apache-2.0`, `extraction_set = []`, `0` upstream code bytes copied):**
+   - **`simonw/shot-scraper`** (`https://github.com/simonw/shot-scraper@f14311db6b2176f859205b4ff0adbf59f07bbc9f`, `Apache-2.0`, v1.12, Copyright Simon Willison) — architectural pattern reference for Pydantic `extra="forbid"` YAML shot schema, `--output`/`--no-clobber` filtering, union selector bounding-box + padding calculation, and Windows `Path.as_uri()` guard in `scripts/capture-guide-shots.py` (excluding `sh:`/`python:`/`server:` shell actions and `gh:` remote fetching).
