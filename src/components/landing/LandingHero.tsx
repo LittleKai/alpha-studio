@@ -69,6 +69,23 @@ function SeasonGlyph({ kind, className }: { kind: HeroSeasonIcon; className?: st
     }
 }
 
+function getSeasonGlyphColorClass(kind: HeroSeasonIcon, month: number, isLight: boolean): string {
+    switch (kind) {
+        case 'blossom':
+            if (month === 1) return isLight ? 'text-rose-600' : 'text-rose-400';
+            return isLight ? 'text-pink-600' : 'text-pink-400';
+        case 'sun':
+            return isLight ? 'text-amber-600' : 'text-amber-300';
+        case 'rain':
+            return isLight ? 'text-sky-600' : 'text-sky-300';
+        case 'snow':
+            return isLight ? 'text-cyan-600' : 'text-cyan-200';
+        case 'leaf':
+        default:
+            return isLight ? 'text-orange-600' : 'text-orange-400';
+    }
+}
+
 const ChevronSvg: React.FC<{ dir: 'left' | 'right'; className?: string }> = ({ dir, className }) => (
     <svg
         viewBox="0 0 24 24"
@@ -201,7 +218,10 @@ const LandingHero: React.FC<LandingHeroProps> = () => {
                         onClick={() => setPickerOpen((open) => !open)}
                         className={`h-6 md:h-7 px-2 md:px-2.5 rounded-full inline-flex items-center gap-1.5 text-[11px] md:text-xs font-bold tracking-wide transition-colors cursor-pointer ${btnHoverClass}`}
                     >
-                        <SeasonGlyph kind={seasonProfile.icon} className="w-3.5 h-3.5 shrink-0 text-[var(--hero-accent)]" />
+                        <SeasonGlyph
+                            kind={seasonProfile.icon}
+                            className={`w-3.5 h-3.5 shrink-0 ${getSeasonGlyphColorClass(seasonProfile.icon, selectedMonth, isLight)}`}
+                        />
                         <span>{formatShortMonth(selectedMonth)}</span>
                     </button>
 
@@ -262,7 +282,10 @@ const LandingHero: React.FC<LandingHeroProps> = () => {
                                                 : btnHoverClass
                                         }`}
                                     >
-                                        <SeasonGlyph kind={prof.icon} className="w-3 h-3 shrink-0" />
+                                        <SeasonGlyph
+                                            kind={prof.icon}
+                                            className={`w-3 h-3 shrink-0 ${active ? 'text-current' : getSeasonGlyphColorClass(prof.icon, m, isLight)}`}
+                                        />
                                         <span>{formatShortMonth(m)}</span>
                                     </button>
                                 );
