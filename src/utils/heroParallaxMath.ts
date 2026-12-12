@@ -33,7 +33,7 @@ export const HERO_PARALLAX_CONFIG: HeroParallaxConfig = {
     cameraZ: 5,
     fovDeg: 42,
     frontDepthRatio: 0.32,
-    frontOverscan: 0.11,
+    frontOverscan: 0.09,
     maxShiftNorm: 0.088,
     smoothing: 7.5,
     depths: {
@@ -93,11 +93,17 @@ export interface HeroDioramaUrls {
         redFox: string;
         turtle: string;
         owl: string;
+        mandarinDuck: string;
+        kingfisher: string;
+        tanuki: string;
+        crane: string;
+        snowMonkey: string;
+        otter: string;
     };
 }
 
 export const HERO_MOTION_CONFIG = {
-    baseCoverScale: 1.055,
+    baseCoverScale: 1.0,
     pointerWeightMax: 1.0,
     verticalShiftRatio: 0.65,
 } as const;
@@ -142,6 +148,12 @@ export function getHeroDioramaUrls(
             redFox: '/images/hero-layered/fauna/l-fauna-red-fox.webp',
             turtle: '/images/hero-layered/fauna/l-fauna-turtle.webp',
             owl: '/images/hero-layered/fauna/l-fauna-owl.webp',
+            mandarinDuck: '/images/hero-layered/fauna/l-fauna-mandarin-duck.webp',
+            kingfisher: '/images/hero-layered/fauna/l-fauna-kingfisher.webp',
+            tanuki: '/images/hero-layered/fauna/l-fauna-tanuki.webp',
+            crane: '/images/hero-layered/fauna/l-fauna-crane.webp',
+            snowMonkey: '/images/hero-layered/fauna/l-fauna-snow-monkey.webp',
+            otter: '/images/hero-layered/fauna/l-fauna-otter.webp',
         },
     };
 }

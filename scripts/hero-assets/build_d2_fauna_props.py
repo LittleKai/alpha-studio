@@ -19,6 +19,7 @@ from PIL import Image
 WORKSPACE = Path(__file__).resolve().parents[3]
 DEFAULT_INPUT = WORKSPACE / "_tmp" / "hero-diorama" / "fauna_raw" / "fauna_sheet.png"
 BATCH2_INPUT = WORKSPACE / "_tmp" / "hero-diorama" / "fauna_raw" / "fauna_sheet_batch2.png"
+BATCH3_INPUT = WORKSPACE / "_tmp" / "hero-diorama" / "fauna_raw" / "fauna_sheet_batch3.png"
 OUT_DIR = WORKSPACE / "alpha-studio" / "public" / "images" / "hero-layered" / "fauna"
 QC_DIR = WORKSPACE / "_tmp" / "hero-diorama" / "qc"
 
@@ -38,6 +39,14 @@ FAUNA_BATCHES: Dict[int, List[Tuple[int, int, str]]] = {
         (1, 0, "red-fox"),
         (1, 1, "turtle"),
         (1, 2, "owl"),
+    ],
+    3: [
+        (0, 0, "mandarin-duck"),
+        (0, 1, "kingfisher"),
+        (0, 2, "tanuki"),
+        (1, 0, "crane"),
+        (1, 1, "snow-monkey"),
+        (1, 2, "otter"),
     ],
 }
 
@@ -156,13 +165,19 @@ def detect_grid_splits(sheet_bgr: np.ndarray) -> Tuple[List[int], List[int]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Extract 6 watercolor fauna WebPs from Banana 3 sheet.")
-    parser.add_argument("--batch", type=int, choices=[1, 2], default=1)
+    parser.add_argument("--batch", type=int, choices=[1, 2, 3], default=1)
     parser.add_argument("--input", type=Path, default=None)
     parser.add_argument("--max-edge", type=int, default=256)
     args = parser.parse_args()
 
-    input_path = args.input or (DEFAULT_INPUT if args.batch == 1 else BATCH2_INPUT)
-    qc_out = QC_DIR / ("v6_fauna_cutouts_qc.png" if args.batch == 1 else "v6_fauna_batch2_qc.png")
+    batch_inputs = {1: DEFAULT_INPUT, 2: BATCH2_INPUT, 3: BATCH3_INPUT}
+    batch_qcs = {
+        1: "v6_fauna_cutouts_qc.png",
+        2: "v6_fauna_batch2_qc.png",
+        3: "v6_fauna_batch3_qc.png",
+    }
+    input_path = args.input or batch_inputs[args.batch]
+    qc_out = QC_DIR / batch_qcs[args.batch]
     fauna_slots = FAUNA_BATCHES[args.batch]
 
     sheet = cv2.imread(str(input_path), cv2.IMREAD_COLOR)

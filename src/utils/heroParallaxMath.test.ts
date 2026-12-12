@@ -78,6 +78,16 @@ describe('heroParallaxMath', () => {
         expect(sky.height).toBeCloseTo(fit.planeH, 6);
         expect(desk.z).toBeGreaterThan(0);
         expect(desk.z).toBeLessThan(HERO_PARALLAX_CONFIG.cameraZ * 0.5);
+        expect(HERO_MOTION_CONFIG.baseCoverScale).toBe(1);
+
+        // Overscan half-margin in planeW units on foreground layers must exceed max off-axis corner shift
+        for (const fgDepth of [d.canopy, d.desk]) {
+            const layer = computeLayerTransform(fit.planeW, fit.planeH, fgDepth);
+            const perspectiveScale = (HERO_PARALLAX_CONFIG.cameraZ - layer.z) / HERO_PARALLAX_CONFIG.cameraZ;
+            const overscanHalfMargin = (layer.scale * HERO_MOTION_CONFIG.baseCoverScale - perspectiveScale) * 0.5;
+            const maxLayerShift = HERO_PARALLAX_CONFIG.maxShiftNorm * HERO_PARALLAX_CONFIG.frontDepthRatio * fgDepth;
+            expect(overscanHalfMargin).toBeGreaterThan(maxLayerShift);
+        }
     });
 
     it('locks z=0 world origin to the exact center screen pixel under off-axis lens shift', () => {
@@ -164,6 +174,12 @@ describe('heroParallaxMath', () => {
         expect(darkSm.fauna.heron).toBe('/images/hero-layered/fauna/l-fauna-heron.webp');
         expect(darkSm.fauna.snowFox).toBe('/images/hero-layered/fauna/l-fauna-snow-fox.webp');
         expect(darkSm.fauna.owl).toBe('/images/hero-layered/fauna/l-fauna-owl.webp');
+        expect(lightUrls.fauna.mandarinDuck).toBe('/images/hero-layered/fauna/l-fauna-mandarin-duck.webp');
+        expect(lightUrls.fauna.kingfisher).toBe('/images/hero-layered/fauna/l-fauna-kingfisher.webp');
+        expect(lightUrls.fauna.tanuki).toBe('/images/hero-layered/fauna/l-fauna-tanuki.webp');
+        expect(darkSm.fauna.crane).toBe('/images/hero-layered/fauna/l-fauna-crane.webp');
+        expect(darkSm.fauna.snowMonkey).toBe('/images/hero-layered/fauna/l-fauna-snow-monkey.webp');
+        expect(darkSm.fauna.otter).toBe('/images/hero-layered/fauna/l-fauna-otter.webp');
     });
 
     it('keeps idle camera rock-steady at origin and bounds pointer blend and gentle boat wave motion', () => {

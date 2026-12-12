@@ -15,16 +15,18 @@ import {
 import {
     computeCopyZoneOpacityFactor,
     computeRiverDriftPoint,
+    getHeroFaunaPlacement,
     getHeroSeasonProfile,
     type HeroBirdFlockStyle,
+    type HeroFaunaKey,
+    type HeroFaunaPlacement,
     type HeroMoonPhase,
     type HeroPrimaryParticleKind,
     type HeroRiverDriftKind,
-    type HeroSeasonFaunaFlags,
     type HeroSeasonProfile,
 } from '../../utils/heroSeasonalEffects';
 
-type FaunaKey = keyof HeroSeasonFaunaFlags;
+type FaunaKey = HeroFaunaKey;
 const FAUNA_KEYS: readonly FaunaKey[] = [
     'cat',
     'shiba',
@@ -38,6 +40,12 @@ const FAUNA_KEYS: readonly FaunaKey[] = [
     'redFox',
     'turtle',
     'owl',
+    'mandarinDuck',
+    'kingfisher',
+    'tanuki',
+    'crane',
+    'snowMonkey',
+    'otter',
 ];
 
 function moonPhaseCode(phase: HeroMoonPhase): number {
@@ -477,8 +485,8 @@ void main() {
 
 /**
  * Periodic Minimalist Ink-Wash Bird Flocks in upper-center misty sky gap (clear of left headline!):
- *   Mode 1 (swallows): 3 delicate spring/summer birds gliding freely
- *   Mode 2 (geeseV):   7 migrating wild geese flying in crisp diagonal V-formation (Th10–Th11 autumn)
+ *   Mode 1 (swallows): 5 delicate spring/summer birds gliding freely
+ *   Mode 2 (geeseV):   10 migrating wild geese flying in crisp diagonal V-formation (Th10–Th11 autumn)
  */
 const BIRD_FLOCK_FRAG = /* glsl */ `
 uniform float uTime;
@@ -514,13 +522,15 @@ void main() {
         float b1 = drawBird(vUv, lead, 0.0195, sin(uTime * 5.0), 0.0);
         float b2 = drawBird(vUv, lead + vec2(-0.036, -0.020), 0.0160, sin(uTime * 5.0 + 1.4), 0.0);
         float b3 = drawBird(vUv, lead + vec2(-0.064, 0.015), 0.0135, sin(uTime * 5.0 + 2.9), 0.0);
-        float bird = clamp(b1 + b2 * 0.90 + b3 * 0.78, 0.0, 1.0);
+        float b4 = drawBird(vUv, lead + vec2(-0.095, -0.014), 0.0124, sin(uTime * 5.0 + 0.7), 0.0);
+        float b5 = drawBird(vUv, lead + vec2(-0.118, 0.024), 0.0112, sin(uTime * 5.0 + 2.1), 0.0);
+        float bird = clamp(b1 + b2 * 0.90 + b3 * 0.78 + b4 * 0.68 + b5 * 0.58, 0.0, 1.0);
         if (bird < 0.01) discard;
         gl_FragColor = vec4(0.16, 0.26, 0.36, bird * env * 0.78);
         return;
     }
 
-    // Mode 2: Migrating 7-bird V-formation Wild Geese gliding slowly across upper-center valley sky
+    // Mode 2: Migrating 10-bird V-formation Wild Geese gliding slowly across upper-center valley sky
     float cycle = mod(uTime + 8.0, 26.0);
     if (cycle > 19.0) discard;
     float t = cycle / 19.0;
@@ -535,6 +545,9 @@ void main() {
     flock = max(flock, drawBird(vUv, lead + vec2(-0.052, -0.026), 0.0140, sin(uTime * 3.8 + 2.8), 1.0) * 0.88);
     flock = max(flock, drawBird(vUv, lead + vec2(-0.072, 0.041), 0.0126, sin(uTime * 3.8 + 3.5), 1.0) * 0.80);
     flock = max(flock, drawBird(vUv, lead + vec2(-0.077, -0.036), 0.0122, sin(uTime * 3.8 + 4.1), 1.0) * 0.78);
+    flock = max(flock, drawBird(vUv, lead + vec2(-0.095, 0.052), 0.0114, sin(uTime * 3.8 + 4.8), 1.0) * 0.72);
+    flock = max(flock, drawBird(vUv, lead + vec2(-0.101, -0.045), 0.0110, sin(uTime * 3.8 + 5.3), 1.0) * 0.70);
+    flock = max(flock, drawBird(vUv, lead + vec2(-0.118, 0.062), 0.0102, sin(uTime * 3.8 + 0.4), 1.0) * 0.64);
 
     if (flock < 0.01) discard;
     gl_FragColor = vec4(0.18, 0.22, 0.30, flock * env * 0.82);
@@ -679,8 +692,8 @@ void main() {
             float breath = sin(uTime * 1.2 + uPhase) * 0.008 * uMotionAmp;
             uv.y -= breath * smoothstep(0.22, 0.68, vUv.y);
             uv.x -= breath * 0.45 * smoothstep(0.35, 0.75, 1.0 - vUv.x);
-        } else {
-            // Perched Owl (kind 7): gentle breath + slow head-turn micro-tilt every 7.5s
+        } else if (uMotionKind < 7.5) {
+            // Perched Owl / Kingfisher (kind 7): gentle breath + slow head-turn micro-tilt every 7.5s
             float breath = sin(uTime * 1.35 + uPhase) * 0.009 * uMotionAmp;
             uv.y -= breath * smoothstep(0.18, 0.58, vUv.y);
             float oCyc = mod(uTime + uPhase, 7.5);
@@ -688,14 +701,24 @@ void main() {
                 float turn = sin(oCyc * 4.83) * (1.0 - smoothstep(0.95, 1.3, oCyc)) * smoothstep(0.56, 0.86, vUv.y) * uMotionAmp;
                 uv.x += turn * 0.016;
             }
+        } else {
+            // Waterfowl float (kind 8 - Mandarin duck): calm river bob & gentle sideways drift
+            float bob = sin(uTime * 1.45 + uPhase) * 0.015 * uMotionAmp;
+            float sway = cos(uTime * 0.75 + uPhase) * 0.009 * uMotionAmp;
+            uv.y -= bob;
+            uv.x -= sway;
         }
     }
 
     vec4 tex = texture2D(uMap, clamp(uv, 0.002, 0.998));
 
-    // Soft elliptical ground contact shadow at the feet/belly base (y around 0.075)
+    // Soft elliptical ground contact shadow at feet/belly OR soft water ripple beneath swimming waterfowl
     vec2 sp = vec2((vUv.x - 0.50) / 0.36, (vUv.y - 0.075) / 0.068);
     float shadow = exp(-dot(sp, sp) * 2.1) * mix(0.28, 0.36, uIsDark);
+    if (uMotionKind >= 7.5) {
+        float ring = smoothstep(0.22, 0.04, abs(length(sp) - (0.72 + 0.06 * sin(uTime * 1.6 + uPhase))));
+        shadow = max(shadow * 0.45, ring * 0.24);
+    }
 
     vec3 fgCol = tex.rgb;
     if (uIsDark > 0.5) {
@@ -712,7 +735,10 @@ void main() {
         }
     }
 
-    vec3 shCol = mix(vec3(0.18, 0.14, 0.10), vec3(0.03, 0.05, 0.09), uIsDark);
+    vec3 waterShadow = mix(vec3(0.22, 0.44, 0.48), vec3(0.06, 0.14, 0.22), uIsDark);
+    vec3 shCol = uMotionKind >= 7.5
+        ? waterShadow
+        : mix(vec3(0.18, 0.14, 0.10), vec3(0.03, 0.05, 0.09), uIsDark);
     float baseA = clamp(tex.a + shadow * (1.0 - tex.a), 0.0, 1.0);
     float outA = baseA * uOpacity;
     if (outA < 0.008) discard;
@@ -892,13 +918,27 @@ vec4 evalFishLane(int idx, vec2 uv) {
         cA = vec3(0.86, 0.24, 0.12);
         cB = vec3(0.98, 0.94, 0.86);
         sc = 0.49;
-    } else {
+    } else if (idx == 3) {
         // Coral-amber carp cruising slowly across upper bend below bridge
         pos = vec2(mix(0.58, 0.22, loopT), mix(0.38, 0.72, loopT) + sin(loopT * 4.7 + 0.4) * 0.04);
         vel = vec2(-0.36, 0.34 + cos(loopT * 4.7 + 0.4) * 0.18);
         cA = vec3(0.90, 0.38, 0.16);
         cB = vec3(0.97, 0.74, 0.38);
         sc = 0.42;
+    } else if (idx == 4) {
+        // Ruby-white carp gliding smoothly down lower-right emerald reach
+        pos = vec2(mix(0.34, 0.88, loopT), mix(0.55, 0.18, loopT) + sin(loopT * 5.8 + 1.0) * 0.045);
+        vel = vec2(0.54, -0.37 + cos(loopT * 5.8 + 1.0) * 0.26);
+        cA = vec3(0.84, 0.20, 0.14);
+        cB = vec3(0.98, 0.92, 0.82);
+        sc = 0.44;
+    } else {
+        // Saffron goldfish weaving upstream past central stream shadow
+        pos = vec2(mix(0.76, 0.26, loopT), mix(0.16, 0.62, loopT) + sin(loopT * 6.283 + 3.4) * 0.038);
+        vel = vec2(-0.50, 0.46 + cos(loopT * 6.283 + 3.4) * 0.24);
+        cA = vec3(0.96, 0.56, 0.10);
+        cB = vec3(0.99, 0.88, 0.52);
+        sc = 0.39;
     }
 
     float ang = atan(vel.y, vel.x * 2.30);
@@ -915,7 +955,7 @@ void main() {
 
     vec3 outCol = vec3(0.0);
     float outA = 0.0;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 6; i++) {
         if (float(i) + 0.5 > uCount) break;
         vec4 fCol = evalFishLane(i, vUv);
         if (fCol.a > 0.01) {
@@ -1649,6 +1689,16 @@ function markHeroReady(isActive: () => boolean): void {
     });
 }
 
+async function loadHeroBitmap(url: string): Promise<ImageBitmap> {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Failed to fetch hero asset ${url}: ${res.status}`);
+    const blob = await res.blob();
+    return createImageBitmap(blob, {
+        imageOrientation: 'flipY',
+        premultiplyAlpha: 'none',
+    });
+}
+
 function useMediaQuery(query: string): boolean {
     const [matches, setMatches] = useState(() =>
         typeof window !== 'undefined' ? window.matchMedia(query).matches : false,
@@ -1669,11 +1719,11 @@ function useMediaQuery(query: string): boolean {
 const MAX_PRIMARY_PARTICLES = 240;
 const MAX_SECONDARY_PARTICLES = 28;
 const MAX_RIVER_DRIFT = 28;
-const MAX_MOTES = 56;
+const MAX_MOTES = 88;
 const MAX_LANTERNS = 8;
-const MAX_BUTTERFLIES = 5;
-const MAX_DRAGONFLIES = 4;
-const MAX_BEES = 4;
+const MAX_BUTTERFLIES = 8;
+const MAX_DRAGONFLIES = 6;
+const MAX_BEES = 6;
 
 const TAN_HALF_FOV = Math.tan((HERO_PARALLAX_CONFIG.fovDeg * Math.PI) / 360);
 
@@ -1745,8 +1795,56 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
             if (disposed || !hostRef.current) return;
 
             try {
-                const THREE = await import('three');
-                if (disposed || !hostRef.current) return;
+                const isDark = theme === 'dark';
+                const initialSeason = getHeroSeasonProfile(monthRef.current);
+                const initialFaunaKeys = FAUNA_KEYS.filter((fk) =>
+                    isDark ? initialSeason.faunaDark[fk] : initialSeason.fauna[fk],
+                );
+                const deferredFaunaKeys = FAUNA_KEYS.filter((fk) => !initialFaunaKeys.includes(fk));
+
+                const dioramaUrls = [
+                    urls.sky,
+                    urls.valley,
+                    urls.fxMask,
+                    urls.cliffPine,
+                    urls.ginkgo,
+                    urls.tallPine,
+                    urls.redMaple,
+                    urls.terrace,
+                    urls.studio,
+                    urls.studioGlow,
+                    urls.leftMaple,
+                    urls.leftPine,
+                    urls.bridge,
+                    urls.boatShed,
+                    urls.pier,
+                    urls.boat,
+                    urls.reeds,
+                    urls.canopy,
+                    urls.desk,
+                ];
+                const essentialList = [...dioramaUrls, ...initialFaunaKeys.map((fk) => urls.fauna[fk])];
+                const [THREE, settled] = await Promise.all([
+                    import('three'),
+                    Promise.allSettled(essentialList.map(loadHeroBitmap)),
+                ]);
+
+                const bitmaps: ImageBitmap[] = [];
+                let loadFailed = false;
+                for (const item of settled) {
+                    if (item.status === 'fulfilled') bitmaps.push(item.value);
+                    else loadFailed = true;
+                }
+
+                if (disposed || !hostRef.current || loadFailed || bitmaps.length !== essentialList.length) {
+                    for (const bmp of bitmaps) bmp.close();
+                    if (!disposed) throw new Error('Failed to load Living Diorama WebP assets');
+                    return;
+                }
+                cleanups.push(() => {
+                    for (const bmp of bitmaps) bmp.close();
+                });
+                let activeSeason = getHeroSeasonProfile(monthRef.current);
 
                 const container = hostRef.current;
                 const initW = Math.max(1, container.clientWidth);
@@ -1793,52 +1891,6 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                 cleanups.push(() => canvas.removeEventListener('webglcontextlost', onContextLost));
                 container.appendChild(canvas);
 
-                const loader = new THREE.ImageBitmapLoader();
-                loader.setOptions({
-                    imageOrientation: 'flipY',
-                    premultiplyAlpha: 'none',
-                });
-
-                const dioramaUrls = [
-                    urls.sky,
-                    urls.valley,
-                    urls.fxMask,
-                    urls.cliffPine,
-                    urls.ginkgo,
-                    urls.tallPine,
-                    urls.redMaple,
-                    urls.terrace,
-                    urls.studio,
-                    urls.studioGlow,
-                    urls.leftMaple,
-                    urls.leftPine,
-                    urls.bridge,
-                    urls.boatShed,
-                    urls.pier,
-                    urls.boat,
-                    urls.reeds,
-                    urls.canopy,
-                    urls.desk,
-                ];
-                const assetList = [...dioramaUrls, ...FAUNA_KEYS.map((fk) => urls.fauna[fk])];
-                const settled = await Promise.allSettled(assetList.map((u) => loader.loadAsync(u)));
-
-                const bitmaps: ImageBitmap[] = [];
-                let loadFailed = false;
-                for (const item of settled) {
-                    if (item.status === 'fulfilled') bitmaps.push(item.value);
-                    else loadFailed = true;
-                }
-
-                if (disposed || !hostRef.current || loadFailed || bitmaps.length !== assetList.length) {
-                    for (const bmp of bitmaps) bmp.close();
-                    if (!disposed) throw new Error('Failed to load Living Diorama WebP assets');
-                    return;
-                }
-                cleanups.push(() => {
-                    for (const bmp of bitmaps) bmp.close();
-                });
-
                 const [
                     skyBmp,
                     valleyBmp,
@@ -1864,9 +1916,7 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                 const imageAspect =
                     skyBmp.width > 0 && skyBmp.height > 0 ? skyBmp.width / skyBmp.height : 16 / 9;
                 const bmpAspect = (b: ImageBitmap) => (b.width > 0 && b.height > 0 ? b.width / b.height : 1);
-                const faunaAspects = Object.fromEntries(
-                    FAUNA_KEYS.map((fk, idx) => [fk, bmpAspect(bitmaps[dioramaUrls.length + idx])]),
-                ) as Record<FaunaKey, number>;
+                const faunaAspects = Object.fromEntries(FAUNA_KEYS.map((fk) => [fk, 1])) as Record<FaunaKey, number>;
 
                 const makeTex = (bmp: ImageBitmap, srgb: boolean) => {
                     const tex = new THREE.Texture(bmp);
@@ -1880,6 +1930,10 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     cleanups.push(() => tex.dispose());
                     return tex;
                 };
+
+                const placeholderTex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
+                placeholderTex.needsUpdate = true;
+                cleanups.push(() => placeholderTex.dispose());
 
                 const texSky = makeTex(skyBmp, true);
                 const texValley = makeTex(valleyBmp, true);
@@ -1901,8 +1955,14 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                 const texCanopy = makeTex(canopyBmp, true);
                 const texDesk = makeTex(deskBmp, true);
                 const faunaTextures = Object.fromEntries(
-                    FAUNA_KEYS.map((fk, idx) => [fk, makeTex(bitmaps[dioramaUrls.length + idx], true)]),
+                    FAUNA_KEYS.map((fk) => [fk, placeholderTex as ThreeNS.Texture]),
                 ) as Record<FaunaKey, ThreeNS.Texture>;
+                initialFaunaKeys.forEach((fk, idx) => {
+                    const bmp = bitmaps[dioramaUrls.length + idx];
+                    faunaAspects[fk] = bmpAspect(bmp);
+                    faunaTextures[fk] = makeTex(bmp, true);
+                });
+                const faunaLoaded = new Set<FaunaKey>(initialFaunaKeys);
 
                 const scene = new THREE.Scene();
                 const camera = new THREE.PerspectiveCamera(
@@ -1912,7 +1972,6 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     100,
                 );
                 const geoFull = new THREE.PlaneGeometry(1, 1);
-                const isDark = theme === 'dark';
 
                 const makePlane = (tex: ThreeNS.Texture, order: number, additive = false, opacity = 1) => {
                     const mat = new THREE.MeshBasicMaterial({
@@ -1928,8 +1987,6 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     cleanups.push(() => mat.dispose());
                     return { mesh, mat };
                 };
-
-                let activeSeason = getHeroSeasonProfile(monthRef.current);
 
                 const swayMaterials: ThreeNS.ShaderMaterial[] = [];
                 const makeSwayPlane = (
@@ -2216,25 +2273,25 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                 const pTerrace = makePlane(texTerrace, 9);
                 const pStudio = makePlane(texStudio, 10);
 
-                // Banana 3 hand-painted watercolor seasonal fauna props (true aspect ratio + Light/Dark harmony + shadow)
-                const faunaTargetOpacity = (key: FaunaKey, p: HeroSeasonProfile): number =>
-                    (isDark ? p.faunaDark[key] : p.fauna[key]) ? 1 : 0;
+                // Banana 3 hand-painted watercolor seasonal fauna props (per-month & Day/Night dynamic positioning)
+                const curPlacement = Object.fromEntries(
+                    FAUNA_KEYS.map((fk) => [fk, getHeroFaunaPlacement(fk, activeSeason.month, theme)]),
+                ) as Record<FaunaKey, HeroFaunaPlacement>;
+                const pendingPlacement: Partial<Record<FaunaKey, HeroFaunaPlacement>> = {};
 
-                const makeFaunaProp = (
-                    key: FaunaKey,
-                    order: number,
-                    motionKind: number,
-                    warmRim: number,
-                    phase: number,
-                ) => {
+                const faunaTargetOpacity = (key: FaunaKey, p: HeroSeasonProfile): number =>
+                    faunaLoaded.has(key) && (isDark ? p.faunaDark[key] : p.fauna[key]) ? 1 : 0;
+
+                const makeFaunaProp = (key: FaunaKey, motionKind: number, phase: number) => {
                     const initOp = faunaTargetOpacity(key, activeSeason);
+                    const initSpot = curPlacement[key];
                     const mat = new THREE.ShaderMaterial({
                         uniforms: {
                             uMap: { value: faunaTextures[key] },
                             uTime: { value: 0 },
                             uOpacity: { value: initOp },
                             uIsDark: { value: isDark ? 1.0 : 0.0 },
-                            uWarmRim: { value: warmRim },
+                            uWarmRim: { value: initSpot.warmRim },
                             uMotionAmp: { value: reduceMotion ? 0.0 : 1.0 },
                             uMotionKind: { value: motionKind },
                             uReactPulse: { value: 0.0 },
@@ -2247,25 +2304,31 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                         depthTest: false,
                     });
                     const mesh = new THREE.Mesh(geoFull, mat);
-                    mesh.renderOrder = order;
+                    mesh.renderOrder = initSpot.renderOrder;
                     mesh.visible = initOp > 0.005;
                     cleanups.push(() => mat.dispose());
                     return { mesh, mat };
                 };
 
                 const pFauna: Record<FaunaKey, { mesh: ThreeNS.Mesh; mat: ThreeNS.ShaderMaterial }> = {
-                    cat: makeFaunaProp('cat', 13, 0.0, 0.85, 0.4),
-                    shiba: makeFaunaProp('shiba', 13, 1.0, 0.55, 1.3),
-                    rabbit: makeFaunaProp('rabbit', 14, 1.0, 0.0, 2.7),
-                    squirrel: makeFaunaProp('squirrel', 15, 2.0, 0.0, 0.9),
-                    deer: makeFaunaProp('deer', 4, 3.0, 0.0, 1.9),
-                    heron: makeFaunaProp('heron', 17, 4.0, 0.0, 3.1),
-                    frog: makeFaunaProp('frog', 16, 5.0, 0.0, 1.1),
-                    hedgehog: makeFaunaProp('hedgehog', 15, 1.0, 0.30, 2.2),
-                    snowFox: makeFaunaProp('snowFox', 13, 2.0, 0.45, 1.7),
-                    redFox: makeFaunaProp('redFox', 16, 2.0, 0.0, 2.9),
-                    turtle: makeFaunaProp('turtle', 16, 6.0, 0.0, 0.8),
-                    owl: makeFaunaProp('owl', 13, 7.0, 0.45, 2.4),
+                    cat: makeFaunaProp('cat', 0.0, 0.4),
+                    shiba: makeFaunaProp('shiba', 1.0, 1.3),
+                    rabbit: makeFaunaProp('rabbit', 1.0, 2.7),
+                    squirrel: makeFaunaProp('squirrel', 2.0, 0.9),
+                    deer: makeFaunaProp('deer', 3.0, 1.9),
+                    heron: makeFaunaProp('heron', 4.0, 3.1),
+                    frog: makeFaunaProp('frog', 5.0, 1.1),
+                    hedgehog: makeFaunaProp('hedgehog', 1.0, 2.2),
+                    snowFox: makeFaunaProp('snowFox', 2.0, 1.7),
+                    redFox: makeFaunaProp('redFox', 2.0, 2.9),
+                    turtle: makeFaunaProp('turtle', 6.0, 0.8),
+                    owl: makeFaunaProp('owl', 7.0, 2.4),
+                    mandarinDuck: makeFaunaProp('mandarinDuck', 8.0, 0.6),
+                    kingfisher: makeFaunaProp('kingfisher', 7.0, 1.5),
+                    tanuki: makeFaunaProp('tanuki', 1.0, 2.1),
+                    crane: makeFaunaProp('crane', 4.0, 0.9),
+                    snowMonkey: makeFaunaProp('snowMonkey', 1.0, 1.8),
+                    otter: makeFaunaProp('otter', 1.0, 2.6),
                 };
 
                 const glowBaseOpacity = isDark ? 0.50 : 0.22;
@@ -2339,6 +2402,7 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     meshSwimFish,
                     meshEgret,
                     pFauna.deer.mesh,
+                    pFauna.crane.mesh,
                     waterfallSpray.mesh,
                     pCliffPine.mesh,
                     pTallPine.mesh,
@@ -2358,14 +2422,19 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     pFauna.redFox.mesh,
                     pFauna.rabbit.mesh,
                     pBridge.mesh,
+                    pFauna.snowMonkey.mesh,
                     pFauna.hedgehog.mesh,
                     pFauna.squirrel.mesh,
                     pFauna.turtle.mesh,
                     pFauna.frog.mesh,
+                    pFauna.mandarinDuck.mesh,
+                    pFauna.otter.mesh,
                     pBoatShed.mesh,
                     meshKoiFish,
                     pPier.mesh,
                     pFauna.heron.mesh,
+                    pFauna.tanuki.mesh,
+                    pFauna.kingfisher.mesh,
                     pBoat.mesh,
                     pReeds.mesh,
                     pCanopy.mesh,
@@ -2399,7 +2468,51 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                 let curValleyW = 1;
                 let curValleyH = 1;
                 let curValleyZ = 0;
+                let curStudioW = 1;
+                let curStudioH = 1;
+                let curStudioZ = 0;
+                let curPierW = 1;
+                let curPierH = 1;
+                let curPierZ = 0;
                 let curProjScale = (initH * dpr * 0.5) / TAN_HALF_FOV;
+
+                const placeFaunaByKey = (fk: FaunaKey) => {
+                    const spec = curPlacement[fk];
+                    const refW = spec.ref === 'pier' ? curPierW : spec.ref === 'stu' ? curStudioW : curValleyW;
+                    const refH = spec.ref === 'pier' ? curPierH : spec.ref === 'stu' ? curStudioH : curValleyH;
+                    const refZ = spec.ref === 'pier' ? curPierZ : spec.ref === 'stu' ? curStudioZ : curValleyZ;
+                    const h = refH * spec.heightFrac;
+                    const w = h * faunaAspects[fk];
+                    pFauna[fk].mesh.renderOrder = spec.renderOrder;
+                    pFauna[fk].mat.uniforms.uWarmRim.value = spec.warmRim;
+                    pFauna[fk].mesh.position.set(
+                        (spec.x - 0.5) * refW,
+                        (0.5 - spec.y) * refH + h * 0.44,
+                        refZ + spec.zBias,
+                    );
+                    pFauna[fk].mesh.scale.set(w, h, 1);
+                };
+
+                const loadDeferredFauna = (onLoaded?: (fk: FaunaKey) => void) => {
+                    for (const fk of deferredFaunaKeys) {
+                        loadHeroBitmap(urls.fauna[fk])
+                            .then((bmp) => {
+                                if (disposed) {
+                                    bmp.close();
+                                    return;
+                                }
+                                cleanups.push(() => bmp.close());
+                                faunaLoaded.add(fk);
+                                faunaAspects[fk] = bmpAspect(bmp);
+                                pFauna[fk].mat.uniforms.uMap.value = makeTex(bmp, true);
+                                placeFaunaByKey(fk);
+                                onLoaded?.(fk);
+                            })
+                            .catch(() => {
+                                // Optional off-month sprite: keep scene resilient
+                            });
+                    }
+                };
 
                 const updateBoatTransform = (tSec: number) => {
                     const tfBoat = computeLayerTransform(curPlaneW, curPlaneH, HERO_PARALLAX_CONFIG.depths.boat);
@@ -2444,22 +2557,6 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                         return { tf, w, h };
                     };
 
-                    const placeFauna = (
-                        mesh: ThreeNS.Mesh,
-                        refW: number,
-                        refH: number,
-                        z: number,
-                        imgX: number,
-                        imgY: number,
-                        heightFrac: number,
-                        aspect: number,
-                    ) => {
-                        const h = refH * heightFrac;
-                        const w = h * aspect;
-                        mesh.position.set((imgX - 0.5) * refW, (0.5 - imgY) * refH + h * 0.44, z);
-                        mesh.scale.set(w, h, 1);
-                    };
-
                     // All background, valley, hillside trees & architecture sit rock-steady at depth = 0.00!
                     placePlane(meshSky, D.sky);
                     placePlane(meshBirds, D.sky, 0.0005);
@@ -2481,7 +2578,6 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                         val.tf.z + 0.0032,
                     );
                     meshEgret.scale.set(val.w * 0.32, val.h * 0.18, 1);
-                    placeFauna(pFauna.deer.mesh, val.w, val.h, val.tf.z + 0.0036, 0.268, 0.550, 0.046, faunaAspects.deer);
                     waterfallSpray.mesh.position.set(
                         (0.380 - 0.5) * val.w,
                         (0.5 - 0.570) * val.h,
@@ -2504,11 +2600,10 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     placePlane(pTerrace.mesh, D.terrace, 0.009);
 
                     const stu = placePlane(pStudio.mesh, D.studio, 0.010);
+                    curStudioW = stu.w;
+                    curStudioH = stu.h;
+                    curStudioZ = stu.tf.z;
                     placePlane(pStudioGlow.mesh, D.studio, 0.012);
-                    placeFauna(pFauna.cat.mesh, stu.w, stu.h, stu.tf.z + 0.0130, 0.726, 0.630, 0.0384, faunaAspects.cat);
-                    placeFauna(pFauna.shiba.mesh, stu.w, stu.h, stu.tf.z + 0.0132, 0.606, 0.668, 0.050, faunaAspects.shiba);
-                    placeFauna(pFauna.snowFox.mesh, stu.w, stu.h, stu.tf.z + 0.0133, 0.592, 0.676, 0.046, faunaAspects.snowFox);
-                    placeFauna(pFauna.owl.mesh, stu.w, stu.h, stu.tf.z + 0.0134, 0.580, 0.464, 0.038, faunaAspects.owl);
                     meshEaveLanterns.position.set(
                         (0.665 - 0.5) * stu.w,
                         (0.5 - 0.520) * stu.h,
@@ -2525,18 +2620,17 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
 
                     placePlane(pLeftMaple.mesh, D.leftMaple, 0.013);
                     placePlane(pLeftPine.mesh, D.leftPine, 0.014);
-                    placeFauna(pFauna.redFox.mesh, val.w, val.h, val.tf.z + 0.0156, 0.158, 0.680, 0.044, faunaAspects.redFox);
-                    placeFauna(pFauna.rabbit.mesh, val.w, val.h, val.tf.z + 0.0145, 0.132, 0.720, 0.036, faunaAspects.rabbit);
-                    placeFauna(pFauna.hedgehog.mesh, val.w, val.h, val.tf.z + 0.0152, 0.495, 0.628, 0.028, faunaAspects.hedgehog);
                     placePlane(pBridge.mesh, D.bridge, 0.015);
-                    placeFauna(pFauna.squirrel.mesh, val.w, val.h, val.tf.z + 0.0155, 0.502, 0.742, 0.036, faunaAspects.squirrel);
-                    placeFauna(pFauna.turtle.mesh, val.w, val.h, val.tf.z + 0.0157, 0.295, 0.784, 0.030, faunaAspects.turtle);
-                    placeFauna(pFauna.frog.mesh, val.w, val.h, val.tf.z + 0.0158, 0.586, 0.784, 0.025, faunaAspects.frog);
                     placePlane(pBoatShed.mesh, D.boatShed, 0.016);
 
                     // Foreground-only mouse-parallax layers!
                     const pierPl = placePlane(pPier.mesh, D.pier);
-                    placeFauna(pFauna.heron.mesh, pierPl.w, pierPl.h, pierPl.tf.z + 0.001, 0.654, 0.788, 0.064, faunaAspects.heron);
+                    curPierW = pierPl.w;
+                    curPierH = pierPl.h;
+                    curPierZ = pierPl.tf.z;
+                    for (const fk of FAUNA_KEYS) {
+                        placeFaunaByKey(fk);
+                    }
                     updateBoatTransform(tSec);
 
                     placePlane(pReeds.mesh, D.reeds);
@@ -2611,6 +2705,9 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                         eaveLanternMat.uniforms.uWindStrength.value = profile.windStrength;
                         meshEaveLanterns.visible = profile.eaveLanternsEnabled;
                         for (const fk of FAUNA_KEYS) {
+                            curPlacement[fk] = getHeroFaunaPlacement(fk, profile.month, theme);
+                            delete pendingPlacement[fk];
+                            placeFaunaByKey(fk);
                             const fOp = faunaTargetOpacity(fk, profile);
                             pFauna[fk].mat.uniforms.uOpacity.value = fOp;
                             pFauna[fk].mesh.visible = fOp > 0.005;
@@ -2641,6 +2738,13 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     renderer.render(scene, camera);
                     setReady(true);
                     markHeroReady(() => !disposed && mountedRef.current);
+                    loadDeferredFauna((fk) => {
+                        if (disposed) return;
+                        const fOp = faunaTargetOpacity(fk, activeSeason);
+                        pFauna[fk].mat.uniforms.uOpacity.value = fOp;
+                        pFauna[fk].mesh.visible = fOp > 0.005;
+                        renderer.render(scene, camera);
+                    });
                     return;
                 }
 
@@ -3378,6 +3482,20 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     lerpState.eaveLanternTarget = profile.eaveLanternsEnabled ? 1 : 0;
                     for (const fk of FAUNA_KEYS) {
                         lerpState.faunaTarget[fk] = faunaTargetOpacity(fk, profile);
+                        const nextSpec = getHeroFaunaPlacement(fk, profile.month, theme);
+                        const curSpec = curPlacement[fk];
+                        const moved =
+                            Math.abs(nextSpec.x - curSpec.x) > 1e-4 ||
+                            Math.abs(nextSpec.y - curSpec.y) > 1e-4 ||
+                            nextSpec.ref !== curSpec.ref ||
+                            nextSpec.renderOrder !== curSpec.renderOrder;
+                        if (!firstProfileApplied || !moved || lerpState.faunaCur[fk] <= 0.03) {
+                            curPlacement[fk] = nextSpec;
+                            delete pendingPlacement[fk];
+                            placeFaunaByKey(fk);
+                        } else {
+                            pendingPlacement[fk] = nextSpec;
+                        }
                     }
 
                     if (!firstProfileApplied) {
@@ -3535,7 +3653,14 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                         lerpState.moonGlowCur += (lerpState.moonGlowTarget - lerpState.moonGlowCur) * crossK;
                         lerpState.eaveLanternCur += (lerpState.eaveLanternTarget - lerpState.eaveLanternCur) * crossK;
                         for (const fk of FAUNA_KEYS) {
-                            lerpState.faunaCur[fk] += (lerpState.faunaTarget[fk] - lerpState.faunaCur[fk]) * crossK;
+                            const pending = pendingPlacement[fk];
+                            const effTarget = pending ? 0 : lerpState.faunaTarget[fk];
+                            lerpState.faunaCur[fk] += (effTarget - lerpState.faunaCur[fk]) * crossK;
+                            if (pending && lerpState.faunaCur[fk] <= 0.04) {
+                                curPlacement[fk] = pending;
+                                delete pendingPlacement[fk];
+                                placeFaunaByKey(fk);
+                            }
                             const v = lerpState.faunaCur[fk];
                             pFauna[fk].mat.uniforms.uOpacity.value = v;
                             pFauna[fk].mesh.visible = v > 0.005;
@@ -3563,7 +3688,12 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     if (pointerActive && dt > 0) {
                         const px = pointerNormX * 0.5 + 0.5;
                         const py = pointerNormY * 0.5 + 0.5;
-                        if (lerpState.faunaCur.cat > 0.5 && Math.hypot(px - 0.726, py - 0.615) < 0.055 && catReactCooldown <= 0) {
+                        const catSpot = curPlacement.cat;
+                        if (
+                            lerpState.faunaCur.cat > 0.5 &&
+                            Math.hypot(px - catSpot.x, py - (catSpot.y - 0.015)) < 0.055 &&
+                            catReactCooldown <= 0
+                        ) {
                             catReactPulse = 1.0;
                             catReactCooldown = 3.5;
                         }
@@ -3883,6 +4013,11 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                 syncLoop();
                 setReady(true);
                 markHeroReady(() => !disposed && mountedRef.current);
+                loadDeferredFauna((fk) => {
+                    if (!disposed) {
+                        lerpState.faunaTarget[fk] = faunaTargetOpacity(fk, activeSeason);
+                    }
+                });
             } catch {
                 cleanup();
                 if (!disposed) setFailed(true);
@@ -3904,19 +4039,17 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
 
     return (
         <div className="absolute inset-0 z-0 overflow-hidden select-none pointer-events-none bg-[var(--bg-primary)]">
-            <img
-                ref={imgRef}
-                src={urls.poster}
-                alt={stillAlt}
-                fetchPriority="high"
-                onLoad={() => {
-                    if (failed) markHeroReady(() => mountedRef.current);
-                }}
-                onError={() => {
-                    if (failed) markHeroReady(() => mountedRef.current);
-                }}
-                className="absolute inset-0 w-full h-full object-cover"
-            />
+            {failed && (
+                <img
+                    ref={imgRef}
+                    src={urls.poster}
+                    alt={stillAlt}
+                    fetchPriority="high"
+                    onLoad={() => markHeroReady(() => mountedRef.current)}
+                    onError={() => markHeroReady(() => mountedRef.current)}
+                    className="absolute inset-0 w-full h-full object-cover"
+                />
+            )}
             {!failed && (
                 <div
                     ref={hostRef}
@@ -3924,7 +4057,7 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     className="absolute inset-0"
                     style={{
                         opacity: ready ? 1 : 0,
-                        transition: reduceMotion ? 'none' : 'opacity 220ms cubic-bezier(0.16, 1, 0.3, 1)',
+                        transition: reduceMotion ? 'none' : 'opacity 160ms cubic-bezier(0.16, 1, 0.3, 1)',
                     }}
                 />
             )}

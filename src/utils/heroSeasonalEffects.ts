@@ -20,6 +20,12 @@ export interface HeroSeasonFaunaFlags {
     redFox: boolean;
     turtle: boolean;
     owl: boolean;
+    mandarinDuck: boolean;
+    kingfisher: boolean;
+    tanuki: boolean;
+    crane: boolean;
+    snowMonkey: boolean;
+    otter: boolean;
 }
 
 export interface HeroSeasonProfile {
@@ -222,8 +228,8 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         secondaryKind: 'none',
         secondaryCountDesktop: 0,
         secondaryCountMobile: 0,
-        moteCountDesktop: 38,
-        moteCountMobile: 18,
+        moteCountDesktop: 48,
+        moteCountMobile: 24,
         moteOpacityLight: 0.36,
         moteOpacityDark: 0.60,
         windStrength: 0.94,
@@ -251,12 +257,12 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         birdsEnabledLight: true,
         birdFlockStyle: 'swallows',
         egretEnabledLight: false,
-        swimmingFishCount: 4,
+        swimmingFishCount: 6,
         eaveLanternsEnabled: true,
         beeCountLight: 0,
         dragonflyCountLight: 0,
-        fauna: { cat: false, shiba: true, rabbit: true, squirrel: false, deer: false, heron: true, frog: false, hedgehog: false, snowFox: false, redFox: false, turtle: false, owl: true },
-        faunaDark: { cat: false, shiba: true, rabbit: true, squirrel: false, deer: false, heron: false, frog: false, hedgehog: false, snowFox: false, redFox: false, turtle: false, owl: true },
+        fauna: { cat: false, shiba: true, rabbit: true, squirrel: false, deer: false, heron: true, frog: false, hedgehog: false, snowFox: false, redFox: false, turtle: false, owl: true, mandarinDuck: true, kingfisher: false, tanuki: false, crane: true, snowMonkey: false, otter: false },
+        faunaDark: { cat: false, shiba: true, rabbit: true, squirrel: false, deer: false, heron: false, frog: false, hedgehog: false, snowFox: false, redFox: false, turtle: false, owl: true, mandarinDuck: false, kingfisher: false, tanuki: true, crane: true, snowMonkey: false, otter: false },
         mistOpacityBoost: 0.95,
         smokeOpacityBoost: 1.05,
         studioGlowBoost: 1.12,
@@ -309,12 +315,12 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         birdsEnabledLight: true,
         birdFlockStyle: 'swallows',
         egretEnabledLight: false,
-        swimmingFishCount: 3,
+        swimmingFishCount: 5,
         eaveLanternsEnabled: false,
         beeCountLight: 0,
         dragonflyCountLight: 0,
-        fauna: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: true, frog: true, hedgehog: false, snowFox: false, redFox: false, turtle: false, owl: false },
-        faunaDark: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: true, hedgehog: false, snowFox: false, redFox: false, turtle: false, owl: true },
+        fauna: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: true, frog: true, hedgehog: false, snowFox: false, redFox: false, turtle: false, owl: false, mandarinDuck: false, kingfisher: false, tanuki: false, crane: true, snowMonkey: true, otter: true },
+        faunaDark: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: true, hedgehog: false, snowFox: false, redFox: false, turtle: false, owl: true, mandarinDuck: false, kingfisher: false, tanuki: false, crane: true, snowMonkey: false, otter: true },
         mistOpacityBoost: 1.28,
         smokeOpacityBoost: 1.06,
         studioGlowBoost: 1.14,
@@ -338,8 +344,8 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         secondaryKind: 'none',
         secondaryCountDesktop: 0,
         secondaryCountMobile: 0,
-        moteCountDesktop: 34,
-        moteCountMobile: 16,
+        moteCountDesktop: 44,
+        moteCountMobile: 22,
         moteOpacityLight: 0.30,
         moteOpacityDark: 0.54,
         windStrength: 1.16,
@@ -354,7 +360,7 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         riverDriftKind: 'sakura',
         riverDriftCountDesktop: 18,
         riverDriftCountMobile: 10,
-        fishJumpIntervalSec: 15,
+        fishJumpIntervalSec: 11,
         atmosphereColorLight: '#fbcfe8',
         atmosphereOpacityLight: 0.14,
         atmosphereColorDark: '#4c1d95',
@@ -363,16 +369,16 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         skyLanternCountDark: 0,
         moonPhaseDark: 'crescent',
         moonGlowDark: 0.80,
-        butterflyCountLight: 2,
+        butterflyCountLight: 3,
         birdsEnabledLight: true,
         birdFlockStyle: 'swallows',
         egretEnabledLight: false,
         swimmingFishCount: 0,
         eaveLanternsEnabled: false,
-        beeCountLight: 3,
+        beeCountLight: 5,
         dragonflyCountLight: 0,
-        fauna: { cat: true, shiba: false, rabbit: true, squirrel: false, deer: true, heron: false, frog: false, hedgehog: true, snowFox: false, redFox: false, turtle: false, owl: false },
-        faunaDark: { cat: true, shiba: false, rabbit: true, squirrel: false, deer: false, heron: false, frog: false, hedgehog: true, snowFox: false, redFox: false, turtle: false, owl: true },
+        fauna: { cat: true, shiba: false, rabbit: true, squirrel: false, deer: true, heron: false, frog: false, hedgehog: true, snowFox: false, redFox: false, turtle: false, owl: false, mandarinDuck: true, kingfisher: true, tanuki: false, crane: false, snowMonkey: false, otter: false },
+        faunaDark: { cat: true, shiba: false, rabbit: true, squirrel: false, deer: false, heron: false, frog: false, hedgehog: true, snowFox: false, redFox: false, turtle: false, owl: true, mandarinDuck: false, kingfisher: false, tanuki: true, crane: false, snowMonkey: false, otter: false },
         mistOpacityBoost: 1.0,
         smokeOpacityBoost: 0.90,
         studioGlowBoost: 1.02,
@@ -396,8 +402,8 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         secondaryKind: 'none',
         secondaryCountDesktop: 0,
         secondaryCountMobile: 0,
-        moteCountDesktop: 44,
-        moteCountMobile: 22,
+        moteCountDesktop: 64,
+        moteCountMobile: 32,
         moteOpacityLight: 0.44,
         moteOpacityDark: 0.68,
         windStrength: 0.86,
@@ -412,7 +418,7 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         riverDriftKind: 'sakura',
         riverDriftCountDesktop: 6,
         riverDriftCountMobile: 4,
-        fishJumpIntervalSec: 14,
+        fishJumpIntervalSec: 10,
         atmosphereColorLight: '#fef3c7',
         atmosphereOpacityLight: 0.13,
         atmosphereColorDark: '#0c4a6e',
@@ -421,16 +427,16 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         skyLanternCountDark: 0,
         moonPhaseDark: 'crescent',
         moonGlowDark: 0.78,
-        butterflyCountLight: 3,
+        butterflyCountLight: 5,
         birdsEnabledLight: true,
         birdFlockStyle: 'swallows',
         egretEnabledLight: true,
-        swimmingFishCount: 2,
+        swimmingFishCount: 3,
         eaveLanternsEnabled: false,
-        beeCountLight: 4,
+        beeCountLight: 6,
         dragonflyCountLight: 0,
-        fauna: { cat: true, shiba: false, rabbit: false, squirrel: false, deer: true, heron: true, frog: false, hedgehog: false, snowFox: false, redFox: false, turtle: true, owl: false },
-        faunaDark: { cat: true, shiba: false, rabbit: false, squirrel: false, deer: true, heron: false, frog: true, hedgehog: false, snowFox: false, redFox: false, turtle: false, owl: true },
+        fauna: { cat: true, shiba: false, rabbit: false, squirrel: false, deer: true, heron: true, frog: false, hedgehog: false, snowFox: false, redFox: false, turtle: true, owl: false, mandarinDuck: true, kingfisher: true, tanuki: false, crane: false, snowMonkey: false, otter: false },
+        faunaDark: { cat: true, shiba: false, rabbit: false, squirrel: false, deer: true, heron: false, frog: true, hedgehog: false, snowFox: false, redFox: false, turtle: false, owl: true, mandarinDuck: false, kingfisher: false, tanuki: false, crane: false, snowMonkey: false, otter: true },
         mistOpacityBoost: 0.88,
         smokeOpacityBoost: 0.82,
         studioGlowBoost: 0.96,
@@ -454,8 +460,8 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         secondaryKind: 'none',
         secondaryCountDesktop: 0,
         secondaryCountMobile: 0,
-        moteCountDesktop: 30,
-        moteCountMobile: 16,
+        moteCountDesktop: 42,
+        moteCountMobile: 22,
         moteOpacityLight: 0.28,
         moteOpacityDark: 0.54,
         windStrength: 1.04,
@@ -470,7 +476,7 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         riverDriftKind: 'leaf',
         riverDriftCountDesktop: 6,
         riverDriftCountMobile: 4,
-        fishJumpIntervalSec: 13,
+        fishJumpIntervalSec: 9.5,
         atmosphereColorLight: '#bae6fd',
         atmosphereOpacityLight: 0.15,
         atmosphereColorDark: '#0c4a6e',
@@ -479,16 +485,16 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         skyLanternCountDark: 0,
         moonPhaseDark: 'half',
         moonGlowDark: 0.82,
-        butterflyCountLight: 2,
+        butterflyCountLight: 3,
         birdsEnabledLight: true,
         birdFlockStyle: 'swallows',
         egretEnabledLight: true,
         swimmingFishCount: 0,
         eaveLanternsEnabled: false,
         beeCountLight: 0,
-        dragonflyCountLight: 2,
-        fauna: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: true, frog: true, hedgehog: false, snowFox: false, redFox: false, turtle: true, owl: false },
-        faunaDark: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: true, hedgehog: true, snowFox: false, redFox: false, turtle: false, owl: true },
+        dragonflyCountLight: 3,
+        fauna: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: true, frog: true, hedgehog: false, snowFox: false, redFox: false, turtle: true, owl: false, mandarinDuck: false, kingfisher: true, tanuki: false, crane: false, snowMonkey: false, otter: true },
+        faunaDark: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: true, hedgehog: true, snowFox: false, redFox: false, turtle: false, owl: true, mandarinDuck: false, kingfisher: false, tanuki: false, crane: false, snowMonkey: false, otter: true },
         mistOpacityBoost: 1.24,
         smokeOpacityBoost: 0.82,
         studioGlowBoost: 1.06,
@@ -512,8 +518,8 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         secondaryKind: 'none',
         secondaryCountDesktop: 0,
         secondaryCountMobile: 0,
-        moteCountDesktop: 56,
-        moteCountMobile: 30,
+        moteCountDesktop: 84,
+        moteCountMobile: 44,
         moteOpacityLight: 0.48,
         moteOpacityDark: 0.94,
         windStrength: 0.74,
@@ -528,7 +534,7 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         riverDriftKind: 'none',
         riverDriftCountDesktop: 0,
         riverDriftCountMobile: 0,
-        fishJumpIntervalSec: 11,
+        fishJumpIntervalSec: 8,
         atmosphereColorLight: '#fcd34d',
         atmosphereOpacityLight: 0.16,
         atmosphereColorDark: '#064e3b',
@@ -537,16 +543,16 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         skyLanternCountDark: 0,
         moonPhaseDark: 'half',
         moonGlowDark: 0.88,
-        butterflyCountLight: 5,
+        butterflyCountLight: 8,
         birdsEnabledLight: true,
         birdFlockStyle: 'swallows',
         egretEnabledLight: true,
         swimmingFishCount: 0,
         eaveLanternsEnabled: false,
         beeCountLight: 0,
-        dragonflyCountLight: 4,
-        fauna: { cat: true, shiba: false, rabbit: false, squirrel: false, deer: false, heron: true, frog: true, hedgehog: false, snowFox: false, redFox: false, turtle: true, owl: false },
-        faunaDark: { cat: true, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: true, hedgehog: true, snowFox: false, redFox: false, turtle: false, owl: true },
+        dragonflyCountLight: 6,
+        fauna: { cat: true, shiba: false, rabbit: false, squirrel: false, deer: false, heron: true, frog: true, hedgehog: false, snowFox: false, redFox: false, turtle: true, owl: false, mandarinDuck: false, kingfisher: true, tanuki: false, crane: false, snowMonkey: false, otter: true },
+        faunaDark: { cat: true, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: true, hedgehog: true, snowFox: false, redFox: false, turtle: false, owl: true, mandarinDuck: false, kingfisher: false, tanuki: true, crane: false, snowMonkey: false, otter: true },
         mistOpacityBoost: 0.72,
         smokeOpacityBoost: 0.72,
         studioGlowBoost: 0.96,
@@ -570,8 +576,8 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         secondaryKind: 'none',
         secondaryCountDesktop: 0,
         secondaryCountMobile: 0,
-        moteCountDesktop: 56,
-        moteCountMobile: 28,
+        moteCountDesktop: 80,
+        moteCountMobile: 40,
         moteOpacityLight: 0.45,
         moteOpacityDark: 0.90,
         windStrength: 0.88,
@@ -586,7 +592,7 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         riverDriftKind: 'leaf',
         riverDriftCountDesktop: 5,
         riverDriftCountMobile: 3,
-        fishJumpIntervalSec: 12,
+        fishJumpIntervalSec: 9,
         atmosphereColorLight: '#fde68a',
         atmosphereOpacityLight: 0.14,
         atmosphereColorDark: '#083344',
@@ -595,16 +601,16 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         skyLanternCountDark: 0,
         moonPhaseDark: 'half',
         moonGlowDark: 0.84,
-        butterflyCountLight: 4,
+        butterflyCountLight: 6,
         birdsEnabledLight: true,
         birdFlockStyle: 'swallows',
         egretEnabledLight: false,
         swimmingFishCount: 0,
         eaveLanternsEnabled: false,
         beeCountLight: 0,
-        dragonflyCountLight: 3,
-        fauna: { cat: true, shiba: false, rabbit: false, squirrel: false, deer: true, heron: false, frog: false, hedgehog: true, snowFox: false, redFox: false, turtle: true, owl: false },
-        faunaDark: { cat: true, shiba: false, rabbit: false, squirrel: false, deer: true, heron: false, frog: true, hedgehog: true, snowFox: false, redFox: false, turtle: false, owl: false },
+        dragonflyCountLight: 5,
+        fauna: { cat: true, shiba: false, rabbit: false, squirrel: false, deer: true, heron: false, frog: false, hedgehog: true, snowFox: false, redFox: false, turtle: true, owl: false, mandarinDuck: false, kingfisher: true, tanuki: false, crane: false, snowMonkey: false, otter: true },
+        faunaDark: { cat: true, shiba: false, rabbit: false, squirrel: false, deer: true, heron: false, frog: true, hedgehog: true, snowFox: false, redFox: false, turtle: false, owl: false, mandarinDuck: false, kingfisher: false, tanuki: true, crane: false, snowMonkey: false, otter: true },
         mistOpacityBoost: 0.92,
         smokeOpacityBoost: 0.76,
         studioGlowBoost: 1.0,
@@ -661,8 +667,8 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         eaveLanternsEnabled: false,
         beeCountLight: 0,
         dragonflyCountLight: 0,
-        fauna: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: true, hedgehog: false, snowFox: false, redFox: false, turtle: false, owl: false },
-        faunaDark: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: true, hedgehog: false, snowFox: false, redFox: false, turtle: false, owl: true },
+        fauna: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: true, hedgehog: false, snowFox: false, redFox: false, turtle: false, owl: false, mandarinDuck: false, kingfisher: false, tanuki: false, crane: false, snowMonkey: false, otter: true },
+        faunaDark: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: true, hedgehog: false, snowFox: false, redFox: false, turtle: false, owl: true, mandarinDuck: false, kingfisher: false, tanuki: false, crane: false, snowMonkey: false, otter: true },
         mistOpacityBoost: 1.60,
         smokeOpacityBoost: 0.85,
         studioGlowBoost: 1.22,
@@ -686,8 +692,8 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         secondaryKind: 'none',
         secondaryCountDesktop: 0,
         secondaryCountMobile: 0,
-        moteCountDesktop: 36,
-        moteCountMobile: 18,
+        moteCountDesktop: 52,
+        moteCountMobile: 26,
         moteOpacityLight: 0.34,
         moteOpacityDark: 0.64,
         windStrength: 1.08,
@@ -702,7 +708,7 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         riverDriftKind: 'leaf',
         riverDriftCountDesktop: 13,
         riverDriftCountMobile: 7,
-        fishJumpIntervalSec: 15,
+        fishJumpIntervalSec: 11,
         atmosphereColorLight: '#f59e0b',
         atmosphereOpacityLight: 0.14,
         atmosphereColorDark: '#451a03',
@@ -719,8 +725,8 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         eaveLanternsEnabled: true,
         beeCountLight: 0,
         dragonflyCountLight: 0,
-        fauna: { cat: true, shiba: false, rabbit: false, squirrel: true, deer: false, heron: false, frog: false, hedgehog: false, snowFox: false, redFox: true, turtle: false, owl: true },
-        faunaDark: { cat: true, shiba: false, rabbit: true, squirrel: false, deer: false, heron: false, frog: false, hedgehog: false, snowFox: false, redFox: true, turtle: false, owl: true },
+        fauna: { cat: true, shiba: false, rabbit: false, squirrel: true, deer: false, heron: false, frog: false, hedgehog: false, snowFox: false, redFox: true, turtle: false, owl: true, mandarinDuck: true, kingfisher: false, tanuki: true, crane: false, snowMonkey: false, otter: false },
+        faunaDark: { cat: true, shiba: false, rabbit: true, squirrel: false, deer: false, heron: false, frog: false, hedgehog: false, snowFox: false, redFox: true, turtle: false, owl: true, mandarinDuck: false, kingfisher: false, tanuki: true, crane: false, snowMonkey: false, otter: true },
         mistOpacityBoost: 1.0,
         smokeOpacityBoost: 1.02,
         studioGlowBoost: 1.12,
@@ -744,8 +750,8 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         secondaryKind: 'none',
         secondaryCountDesktop: 0,
         secondaryCountMobile: 0,
-        moteCountDesktop: 34,
-        moteCountMobile: 18,
+        moteCountDesktop: 48,
+        moteCountMobile: 24,
         moteOpacityLight: 0.32,
         moteOpacityDark: 0.60,
         windStrength: 1.28,
@@ -760,7 +766,7 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         riverDriftKind: 'leaf',
         riverDriftCountDesktop: 18,
         riverDriftCountMobile: 10,
-        fishJumpIntervalSec: 16,
+        fishJumpIntervalSec: 12,
         atmosphereColorLight: '#ea580c',
         atmosphereOpacityLight: 0.12,
         atmosphereColorDark: '#431407',
@@ -777,8 +783,8 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         eaveLanternsEnabled: false,
         beeCountLight: 0,
         dragonflyCountLight: 0,
-        fauna: { cat: true, shiba: true, rabbit: false, squirrel: true, deer: false, heron: false, frog: false, hedgehog: false, snowFox: false, redFox: true, turtle: false, owl: false },
-        faunaDark: { cat: true, shiba: true, rabbit: false, squirrel: false, deer: false, heron: false, frog: false, hedgehog: false, snowFox: false, redFox: true, turtle: false, owl: true },
+        fauna: { cat: true, shiba: true, rabbit: false, squirrel: true, deer: false, heron: false, frog: false, hedgehog: false, snowFox: false, redFox: true, turtle: false, owl: false, mandarinDuck: true, kingfisher: false, tanuki: true, crane: false, snowMonkey: false, otter: false },
+        faunaDark: { cat: true, shiba: true, rabbit: false, squirrel: false, deer: false, heron: false, frog: false, hedgehog: false, snowFox: false, redFox: true, turtle: false, owl: true, mandarinDuck: false, kingfisher: false, tanuki: true, crane: false, snowMonkey: false, otter: false },
         mistOpacityBoost: 1.06,
         smokeOpacityBoost: 1.08,
         studioGlowBoost: 1.10,
@@ -802,8 +808,8 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         secondaryKind: 'none',
         secondaryCountDesktop: 0,
         secondaryCountMobile: 0,
-        moteCountDesktop: 32,
-        moteCountMobile: 18,
+        moteCountDesktop: 42,
+        moteCountMobile: 22,
         moteOpacityLight: 0.28,
         moteOpacityDark: 0.56,
         windStrength: 1.54,
@@ -831,12 +837,12 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         birdsEnabledLight: true,
         birdFlockStyle: 'geeseV',
         egretEnabledLight: false,
-        swimmingFishCount: 3,
+        swimmingFishCount: 5,
         eaveLanternsEnabled: false,
         beeCountLight: 0,
         dragonflyCountLight: 0,
-        fauna: { cat: false, shiba: false, rabbit: false, squirrel: true, deer: false, heron: false, frog: false, hedgehog: true, snowFox: false, redFox: true, turtle: false, owl: true },
-        faunaDark: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: false, hedgehog: true, snowFox: false, redFox: true, turtle: false, owl: true },
+        fauna: { cat: false, shiba: false, rabbit: false, squirrel: true, deer: false, heron: false, frog: false, hedgehog: true, snowFox: false, redFox: true, turtle: false, owl: true, mandarinDuck: false, kingfisher: false, tanuki: false, crane: true, snowMonkey: true, otter: false },
+        faunaDark: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: false, hedgehog: true, snowFox: false, redFox: true, turtle: false, owl: true, mandarinDuck: false, kingfisher: false, tanuki: true, crane: false, snowMonkey: true, otter: false },
         mistOpacityBoost: 1.18,
         smokeOpacityBoost: 1.18,
         studioGlowBoost: 1.14,
@@ -894,8 +900,8 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
         eaveLanternsEnabled: false,
         beeCountLight: 0,
         dragonflyCountLight: 0,
-        fauna: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: false, hedgehog: false, snowFox: true, redFox: false, turtle: false, owl: true },
-        faunaDark: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: false, hedgehog: false, snowFox: true, redFox: true, turtle: false, owl: true },
+        fauna: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: false, hedgehog: false, snowFox: true, redFox: false, turtle: false, owl: true, mandarinDuck: false, kingfisher: false, tanuki: true, crane: true, snowMonkey: true, otter: false },
+        faunaDark: { cat: false, shiba: false, rabbit: false, squirrel: false, deer: false, heron: false, frog: false, hedgehog: false, snowFox: true, redFox: true, turtle: false, owl: true, mandarinDuck: false, kingfisher: false, tanuki: true, crane: false, snowMonkey: true, otter: false },
         mistOpacityBoost: 1.38,
         smokeOpacityBoost: 1.42,
         studioGlowBoost: 1.28,
@@ -904,4 +910,196 @@ const SEASON_PROFILES: Record<number, HeroSeasonProfile> = {
 
 export function getHeroSeasonProfile(month: number): HeroSeasonProfile {
     return SEASON_PROFILES[clampMonth(month)];
+}
+
+export type HeroFaunaKey = keyof HeroSeasonFaunaFlags;
+export type HeroFaunaPlacementRef = 'val' | 'stu' | 'pier';
+
+export interface HeroFaunaPlacement {
+    ref: HeroFaunaPlacementRef;
+    x: number;
+    y: number;
+    heightFrac: number;
+    zBias: number;
+    renderOrder: number;
+    warmRim: number;
+}
+
+const spot = (
+    ref: HeroFaunaPlacementRef,
+    x: number,
+    y: number,
+    heightFrac: number,
+    zBias: number,
+    renderOrder: number,
+    warmRim = 0,
+): HeroFaunaPlacement => ({ ref, x, y, heightFrac, zBias, renderOrder, warmRim });
+
+/**
+ * Resolve natural, collision-free fauna spot varying dynamically by month AND Light/Dark time-of-day.
+ */
+export function getHeroFaunaPlacement(
+    key: HeroFaunaKey,
+    month: number,
+    theme: 'light' | 'dark',
+): HeroFaunaPlacement {
+    const m = clampMonth(month);
+    const isDark = theme === 'dark';
+
+    switch (key) {
+        case 'cat':
+            if (isDark) {
+                return m === 3 || m === 6 || m === 9
+                    ? spot('stu', 0.684, 0.628, 0.0384, 0.0130, 13, 0.92)
+                    : spot('stu', 0.726, 0.630, 0.0384, 0.0130, 13, 0.88);
+            }
+            if (m === 4 || m === 10) return spot('stu', 0.684, 0.628, 0.0384, 0.0130, 13, 0.85);
+            if (m === 6 || m === 7) return spot('stu', 0.768, 0.626, 0.0384, 0.0130, 13, 0.85);
+            return spot('stu', 0.726, 0.630, 0.0384, 0.0130, 13, 0.85);
+
+        case 'shiba':
+            if (isDark) {
+                return m === 1
+                    ? spot('stu', 0.642, 0.664, 0.050, 0.0132, 13, 0.68)
+                    : spot('stu', 0.606, 0.668, 0.050, 0.0132, 13, 0.55);
+            }
+            return m === 10
+                ? spot('val', 0.556, 0.668, 0.050, 0.0156, 16, 0.35)
+                : spot('stu', 0.606, 0.668, 0.050, 0.0132, 13, 0.55);
+
+        case 'owl':
+            if (isDark) {
+                if (m === 2 || m === 4 || m === 8) {
+                    return spot('val', 0.833, 0.723, 0.038, 0.0166, 17, 0.25);
+                }
+                if (m === 6 || m === 10 || m === 12) {
+                    return spot('stu', 0.778, 0.440, 0.038, 0.0134, 13, 0.35);
+                }
+                return spot('stu', 0.556, 0.474, 0.038, 0.0134, 13, 0.55);
+            }
+            return m === 9 || m === 12
+                ? spot('stu', 0.778, 0.440, 0.038, 0.0134, 13, 0.35)
+                : spot('stu', 0.580, 0.464, 0.038, 0.0134, 13, 0.45);
+
+        case 'snowFox':
+            return isDark
+                ? spot('stu', 0.648, 0.662, 0.046, 0.0133, 13, 0.65)
+                : spot('val', 0.592, 0.676, 0.046, 0.0156, 16, 0.45);
+
+        case 'tanuki':
+            if (isDark) {
+                return m === 3 || m === 7 || m === 10 || m === 11
+                    ? spot('stu', 0.768, 0.682, 0.048, 0.0135, 13, 0.50)
+                    : spot('val', 0.865, 0.688, 0.048, 0.0165, 17, 0.35);
+            }
+            return m === 10
+                ? spot('stu', 0.768, 0.682, 0.048, 0.0135, 13, 0.45)
+                : spot('val', 0.865, 0.688, 0.048, 0.0165, 17, 0.35);
+
+        case 'kingfisher':
+            if (m === 4 || m === 7) return spot('val', 0.398, 0.636, 0.028, 0.0156, 16, 0);
+            if (m === 5) return spot('pier', 0.692, 0.878, 0.030, 0.0012, 17, 0);
+            return spot('val', 0.833, 0.723, 0.030, 0.0166, 17, 0);
+
+        case 'otter':
+            if (isDark) {
+                return m === 2 || m === 5 || m === 7 || m === 9
+                    ? spot('pier', 0.672, 0.808, 0.038, 0.0011, 17, 0)
+                    : spot('val', 0.246, 0.798, 0.036, 0.0161, 16, 0);
+            }
+            return m === 5 || m === 7
+                ? spot('val', 0.562, 0.752, 0.036, 0.0161, 16, 0)
+                : spot('val', 0.246, 0.798, 0.036, 0.0161, 16, 0);
+
+        case 'mandarinDuck':
+            if (m === 3 || m === 10) return spot('val', 0.438, 0.822, 0.034, 0.0159, 16, 0);
+            if (m === 4) return spot('val', 0.565, 0.870, 0.035, 0.0159, 16, 0);
+            return spot('val', 0.408, 0.748, 0.032, 0.0159, 16, 0);
+
+        case 'crane':
+            if (isDark) {
+                return m === 1
+                    ? spot('val', 0.238, 0.574, 0.056, 0.0038, 4, 0)
+                    : spot('val', 0.312, 0.568, 0.056, 0.0038, 4, 0);
+            }
+            return m === 2 || m === 12
+                ? spot('val', 0.238, 0.574, 0.056, 0.0038, 4, 0)
+                : spot('val', 0.312, 0.568, 0.056, 0.0038, 4, 0);
+
+        case 'deer':
+            if (isDark) {
+                return m === 7
+                    ? spot('val', 0.220, 0.542, 0.044, 0.0036, 4, 0)
+                    : spot('val', 0.268, 0.550, 0.046, 0.0036, 4, 0);
+            }
+            return m === 4
+                ? spot('val', 0.220, 0.542, 0.044, 0.0036, 4, 0)
+                : spot('val', 0.268, 0.550, 0.046, 0.0036, 4, 0);
+
+        case 'snowMonkey':
+            if (isDark) {
+                return m === 12
+                    ? spot('val', 0.532, 0.678, 0.044, 0.0154, 16, 0.35)
+                    : spot('val', 0.445, 0.630, 0.044, 0.0154, 16, 0);
+            }
+            return m === 11
+                ? spot('val', 0.532, 0.678, 0.044, 0.0154, 16, 0.25)
+                : spot('val', 0.445, 0.630, 0.044, 0.0154, 16, 0);
+
+        case 'redFox':
+            if (isDark) {
+                return m === 9 || m === 12
+                    ? spot('val', 0.214, 0.672, 0.044, 0.0156, 16, 0)
+                    : spot('val', 0.158, 0.680, 0.044, 0.0156, 16, 0);
+            }
+            return m === 10
+                ? spot('val', 0.214, 0.672, 0.044, 0.0156, 16, 0)
+                : spot('val', 0.158, 0.680, 0.044, 0.0156, 16, 0);
+
+        case 'rabbit':
+            if (isDark) {
+                return m === 3
+                    ? spot('val', 0.194, 0.718, 0.036, 0.0155, 16, 0)
+                    : spot('val', 0.132, 0.720, 0.036, 0.0155, 16, 0);
+            }
+            return m === 3
+                ? spot('val', 0.194, 0.718, 0.036, 0.0155, 16, 0)
+                : spot('val', 0.132, 0.720, 0.036, 0.0155, 16, 0);
+
+        case 'squirrel':
+            return m === 9
+                ? spot('val', 0.352, 0.628, 0.034, 0.0155, 16, 0)
+                : spot('val', 0.502, 0.742, 0.036, 0.0155, 16, 0);
+
+        case 'hedgehog':
+            if (isDark) {
+                return m === 3 || m === 6 || m === 11
+                    ? spot('val', 0.568, 0.678, 0.028, 0.0152, 16, 0.45)
+                    : spot('val', 0.495, 0.628, 0.028, 0.0152, 15, 0.30);
+            }
+            return m === 7
+                ? spot('val', 0.568, 0.678, 0.028, 0.0152, 16, 0.35)
+                : spot('val', 0.495, 0.628, 0.028, 0.0152, 15, 0.30);
+
+        case 'turtle':
+            return m === 4 || m === 6
+                ? spot('val', 0.512, 0.748, 0.030, 0.0157, 16, 0)
+                : spot('val', 0.295, 0.784, 0.030, 0.0157, 16, 0);
+
+        case 'frog':
+            if (isDark) {
+                return m === 2 || m === 5 || m === 7
+                    ? spot('val', 0.452, 0.728, 0.025, 0.0158, 16, 0)
+                    : spot('val', 0.586, 0.784, 0.025, 0.0158, 16, 0);
+            }
+            return m === 5
+                ? spot('val', 0.452, 0.728, 0.025, 0.0158, 16, 0)
+                : spot('val', 0.586, 0.784, 0.025, 0.0158, 16, 0);
+
+        case 'heron':
+        default:
+            return m === 2 || m === 5
+                ? spot('pier', 0.736, 0.812, 0.064, 0.001, 17, 0)
+                : spot('pier', 0.654, 0.788, 0.064, 0.001, 17, 0);
+    }
 }

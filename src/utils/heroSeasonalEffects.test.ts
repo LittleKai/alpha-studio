@@ -3,9 +3,11 @@ import {
     clampMonth,
     computeCopyZoneOpacityFactor,
     computeRiverDriftPoint,
+    getHeroFaunaPlacement,
     getHeroSeasonProfile,
     resolveInitialHeroMonth,
     stepMonth,
+    type HeroFaunaKey,
 } from './heroSeasonalEffects';
 
 describe('heroSeasonalEffects', () => {
@@ -151,15 +153,15 @@ describe('heroSeasonalEffects', () => {
         }
 
         // Underwater swimming carp/goldfish active in mild non-Koi months + Apr, silent in Aug storm & Dec snow
-        expect(getHeroSeasonProfile(1).swimmingFishCount).toBe(4);
-        expect(getHeroSeasonProfile(2).swimmingFishCount).toBe(3);
-        expect(getHeroSeasonProfile(4).swimmingFishCount).toBe(2);
-        expect(getHeroSeasonProfile(11).swimmingFishCount).toBe(3);
+        expect(getHeroSeasonProfile(1).swimmingFishCount).toBe(6);
+        expect(getHeroSeasonProfile(2).swimmingFishCount).toBe(5);
+        expect(getHeroSeasonProfile(4).swimmingFishCount).toBe(3);
+        expect(getHeroSeasonProfile(11).swimmingFishCount).toBe(5);
         expect(getHeroSeasonProfile(8).swimmingFishCount).toBe(0);
         expect(getHeroSeasonProfile(12).swimmingFishCount).toBe(0);
     });
 
-    it('rotates all 12 static watercolor fauna seasonally, hiding the cat in rainy/cold months and capping active fauna <= 4', () => {
+    it('rotates all 18 static watercolor fauna seasonally, hiding the cat in rainy/cold months and capping active fauna <= 6', () => {
         const rainyOrColdMonths = new Set([1, 2, 5, 8, 11, 12]);
         const warmDryMonths = new Set([3, 4, 6, 7, 9, 10]);
         const seen = new Set<string>();
@@ -168,12 +170,12 @@ describe('heroSeasonalEffects', () => {
             const p = getHeroSeasonProfile(m);
             const activeEntries = Object.entries(p.fauna).filter(([, on]) => on);
             for (const [k] of activeEntries) seen.add(k);
-            expect(activeEntries.length).toBeLessThanOrEqual(4);
+            expect(activeEntries.length).toBeLessThanOrEqual(6);
             if (m === 8) {
-                expect(activeEntries.map(([k]) => k)).toEqual(['frog']);
+                expect(activeEntries.map(([k]) => k)).toEqual(['frog', 'otter']);
             }
             if (m === 12) {
-                expect(activeEntries.map(([k]) => k)).toEqual(['snowFox', 'owl']);
+                expect(activeEntries.map(([k]) => k)).toEqual(['snowFox', 'owl', 'tanuki', 'crane', 'snowMonkey']);
             }
             if (rainyOrColdMonths.has(m)) {
                 expect(p.fauna.cat).toBe(false);
@@ -184,10 +186,47 @@ describe('heroSeasonalEffects', () => {
                 expect(p.faunaDark.cat).toBe(true);
             }
             const darkActive = Object.entries(p.faunaDark).filter(([, on]) => on).length;
-            expect(darkActive).toBeGreaterThanOrEqual(2);
-            expect(darkActive).toBeLessThanOrEqual(4);
+            expect(darkActive).toBeGreaterThanOrEqual(3);
+            expect(darkActive).toBeLessThanOrEqual(6);
             expect(p.faunaDark.shiba && p.faunaDark.snowFox).toBe(false);
         }
-        expect(seen.size).toBe(12);
+        expect(seen.size).toBe(18);
+    });
+
+    it('varies fauna positions by month and day/night without overlap or Copy-Pocket intrusion', () => {
+        const coordsByFauna = new Map<HeroFaunaKey, Set<string>>();
+
+        for (let m = 1; m <= 12; m++) {
+            const p = getHeroSeasonProfile(m);
+            for (const theme of ['light', 'dark'] as const) {
+                const flags = theme === 'dark' ? p.faunaDark : p.fauna;
+                const active = (Object.keys(flags) as HeroFaunaKey[])
+                    .filter((fk) => flags[fk])
+                    .map((fk) => ({ fk, pos: getHeroFaunaPlacement(fk, m, theme) }));
+
+                for (const { fk, pos } of active) {
+                    // Keep upper-left headline/subtitle Copy Pocket clean
+                    expect(pos.x < 0.42 && pos.y < 0.46).toBe(false);
+                    if (!coordsByFauna.has(fk)) coordsByFauna.set(fk, new Set());
+                    coordsByFauna.get(fk)!.add(`${pos.x.toFixed(3)},${pos.y.toFixed(3)}`);
+                }
+
+                // Pairwise Euclidean separation >= 0.055 so no active creatures collide
+                for (let i = 0; i < active.length; i++) {
+                    for (let j = i + 1; j < active.length; j++) {
+                        const a = active[i];
+                        const b = active[j];
+                        const dist = Math.hypot(a.pos.x - b.pos.x, a.pos.y - b.pos.y);
+                        expect(dist, `${theme} M${m}: ${a.fk} vs ${b.fk}`).toBeGreaterThanOrEqual(0.055);
+                    }
+                }
+            }
+        }
+
+        // Every one of the 18 fauna changes position across its active months/themes
+        expect(coordsByFauna.size).toBe(18);
+        for (const [fk, coords] of coordsByFauna) {
+            expect(coords.size, `${fk} should move dynamically`).toBeGreaterThanOrEqual(2);
+        }
     });
 });
