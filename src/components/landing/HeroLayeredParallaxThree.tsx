@@ -16,16 +16,40 @@ import {
     computeCopyZoneOpacityFactor,
     computeRiverDriftPoint,
     getHeroSeasonProfile,
+    type HeroBirdFlockStyle,
     type HeroMoonPhase,
     type HeroPrimaryParticleKind,
     type HeroRiverDriftKind,
+    type HeroSeasonFaunaFlags,
     type HeroSeasonProfile,
 } from '../../utils/heroSeasonalEffects';
+
+type FaunaKey = keyof HeroSeasonFaunaFlags;
+const FAUNA_KEYS: readonly FaunaKey[] = [
+    'cat',
+    'shiba',
+    'rabbit',
+    'squirrel',
+    'deer',
+    'heron',
+    'frog',
+    'hedgehog',
+    'snowFox',
+    'redFox',
+    'turtle',
+    'owl',
+];
 
 function moonPhaseCode(phase: HeroMoonPhase): number {
     if (phase === 'crescent') return 1;
     if (phase === 'half') return 2;
     if (phase === 'full') return 3;
+    return 0;
+}
+
+function birdFlockModeCode(style: HeroBirdFlockStyle): number {
+    if (style === 'swallows') return 1;
+    if (style === 'geeseV') return 2;
     return 0;
 }
 
@@ -452,44 +476,458 @@ void main() {
 `;
 
 /**
- * Periodic Minimalist Ink-Wash Flock of 3 Distant Birds gliding smoothly across the
- * upper-center misty sky gap (between headline and waterfall cliff — 100% clear of copy!).
+ * Periodic Minimalist Ink-Wash Bird Flocks in upper-center misty sky gap (clear of left headline!):
+ *   Mode 1 (swallows): 3 delicate spring/summer birds gliding freely
+ *   Mode 2 (geeseV):   7 migrating wild geese flying in crisp diagonal V-formation (Th10–Th11 autumn)
  */
 const BIRD_FLOCK_FRAG = /* glsl */ `
+uniform float uTime;
+uniform float uFlockMode;
+varying vec2 vUv;
+
+float drawBird(vec2 uv, vec2 pos, float scale, float flap, float stretchNeck) {
+    vec2 p = (uv - pos) * vec2(1.777, 1.0) / scale;
+    if (abs(p.x) > 1.65 || abs(p.y) > 1.05) return 0.0;
+    float ax = abs(p.x);
+    float wingY = sin(ax * 2.2) * (0.28 + flap * 0.42) - ax * ax * 0.15;
+    float thick = mix(0.135, 0.042, clamp(ax, 0.0, 1.0));
+    float wing = smoothstep(thick, thick * 0.28, abs(p.y - wingY)) * smoothstep(1.22, 0.72, ax);
+    float body = smoothstep(0.17, 0.05, length(p * vec2(1.45, 2.05)));
+    float neck = 0.0;
+    if (stretchNeck > 0.5) {
+        vec2 np = p - vec2(0.32, 0.04);
+        neck = smoothstep(0.058, 0.018, abs(np.y)) * smoothstep(0.42, 0.08, abs(np.x - 0.14));
+    }
+    return max(max(wing, body), neck);
+}
+
+void main() {
+    if (uFlockMode < 0.5) discard;
+
+    if (uFlockMode < 1.5) {
+        // Mode 1: Peaceful 3-bird swallow glide
+        float cycle = mod(uTime + 5.5, 22.0);
+        if (cycle > 14.5) discard;
+        float t = cycle / 14.5;
+        float env = smoothstep(0.0, 0.14, t) * (1.0 - smoothstep(0.84, 1.0, t));
+        vec2 lead = vec2(mix(0.28, 0.56, t), mix(0.80, 0.93, t) + sin(t * 3.14159) * 0.028);
+        float b1 = drawBird(vUv, lead, 0.0195, sin(uTime * 5.0), 0.0);
+        float b2 = drawBird(vUv, lead + vec2(-0.036, -0.020), 0.0160, sin(uTime * 5.0 + 1.4), 0.0);
+        float b3 = drawBird(vUv, lead + vec2(-0.064, 0.015), 0.0135, sin(uTime * 5.0 + 2.9), 0.0);
+        float bird = clamp(b1 + b2 * 0.90 + b3 * 0.78, 0.0, 1.0);
+        if (bird < 0.01) discard;
+        gl_FragColor = vec4(0.16, 0.26, 0.36, bird * env * 0.78);
+        return;
+    }
+
+    // Mode 2: Migrating 7-bird V-formation Wild Geese gliding slowly across upper-center valley sky
+    float cycle = mod(uTime + 8.0, 26.0);
+    if (cycle > 19.0) discard;
+    float t = cycle / 19.0;
+    float env = smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(0.85, 1.0, t));
+    vec2 lead = vec2(mix(0.27, 0.61, t), mix(0.79, 0.92, t) + sin(t * 3.14159) * 0.022);
+
+    float flock = 0.0;
+    flock = max(flock, drawBird(vUv, lead, 0.0175, sin(uTime * 3.8), 1.0));
+    flock = max(flock, drawBird(vUv, lead + vec2(-0.024, 0.015), 0.0158, sin(uTime * 3.8 + 0.9), 1.0) * 0.94);
+    flock = max(flock, drawBird(vUv, lead + vec2(-0.026, -0.014), 0.0156, sin(uTime * 3.8 + 1.5), 1.0) * 0.94);
+    flock = max(flock, drawBird(vUv, lead + vec2(-0.048, 0.029), 0.0142, sin(uTime * 3.8 + 2.2), 1.0) * 0.88);
+    flock = max(flock, drawBird(vUv, lead + vec2(-0.052, -0.026), 0.0140, sin(uTime * 3.8 + 2.8), 1.0) * 0.88);
+    flock = max(flock, drawBird(vUv, lead + vec2(-0.072, 0.041), 0.0126, sin(uTime * 3.8 + 3.5), 1.0) * 0.80);
+    flock = max(flock, drawBird(vUv, lead + vec2(-0.077, -0.036), 0.0122, sin(uTime * 3.8 + 4.1), 1.0) * 0.78);
+
+    if (flock < 0.01) discard;
+    gl_FragColor = vec4(0.18, 0.22, 0.30, flock * env * 0.82);
+}
+`;
+
+/**
+ * Solitary Slow-Flapping Snow-White Egret gliding gracefully over the sage-green terraced fields
+ * in Spring/Early Summer (Th4–Th6, Light mode, localized quad clear of headline & CTA).
+ */
+const EGRET_FRAG = /* glsl */ `
 uniform float uTime;
 uniform float uEnabled;
 varying vec2 vUv;
 
-float drawBird(vec2 uv, vec2 pos, float scale, float flap) {
-    vec2 p = (uv - pos) * vec2(1.777, 1.0) / scale;
-    if (abs(p.x) > 1.35 || abs(p.y) > 0.9) return 0.0;
-    float ax = abs(p.x);
-    // Graceful curved swallow/crane wings flapping smoothly
-    float wingY = sin(ax * 2.2) * (0.28 + flap * 0.40) - ax * ax * 0.15;
-    float thick = mix(0.135, 0.042, clamp(ax, 0.0, 1.0));
-    float wing = smoothstep(thick, thick * 0.28, abs(p.y - wingY)) * smoothstep(1.18, 0.72, ax);
-    float body = smoothstep(0.17, 0.05, length(p * vec2(1.5, 2.1)));
-    return max(wing, body);
+void main() {
+    if (uEnabled < 0.5) discard;
+    float cycle = mod(uTime + 5.5, 24.0);
+    if (cycle > 16.0) discard;
+    float t = cycle / 16.0;
+    float env = smoothstep(0.0, 0.14, t) * (1.0 - smoothstep(0.84, 1.0, t));
+
+    vec2 pos = vec2(mix(0.08, 0.92, t), 0.56 + sin(t * 6.28318) * 0.08);
+    // Localized quad aspect = (0.30 * 1.777) / 0.16 = 3.33
+    vec2 p = (vUv - pos) * vec2(3.33, 1.0) / 0.32;
+    if (abs(p.x) > 1.75 || abs(p.y) > 1.25) discard;
+
+    float flap = sin(uTime * 2.8);
+    // Sleek almond body
+    float body = smoothstep(0.20, 0.04, length((p - vec2(-0.06, -0.02)) * vec2(0.85, 2.2)));
+    // Curved S-neck reaching forward right (+x) + tapered head
+    float neckY = 0.04 + smoothstep(0.08, 0.42, p.x) * 0.08;
+    float neck = smoothstep(0.070, 0.016, abs(p.y - neckY)) * smoothstep(-0.02, 0.12, p.x) * (1.0 - smoothstep(0.38, 0.48, p.x));
+    float head = smoothstep(0.090, 0.025, length((p - vec2(0.45, 0.12)) * vec2(0.95, 1.35)));
+    // Golden-ochre pointed beak
+    float beak = smoothstep(0.042, 0.010, abs(p.y - (0.12 - max(0.0, p.x - 0.50) * 0.10)))
+               * smoothstep(0.48, 0.52, p.x) * (1.0 - smoothstep(0.70, 0.78, p.x));
+    // Trailing delicate legs stretching horizontally back (-x)
+    float leg = smoothstep(0.032, 0.008, abs(p.y + 0.06 + (p.x + 0.25) * 0.05))
+              * smoothstep(-0.84, -0.74, p.x) * (1.0 - smoothstep(-0.24, -0.18, p.x));
+
+    // Graceful broad arched heron wings (far upper wing + closer lower/sweeping wing)
+    float wu1 = smoothstep(-0.26, 0.22, p.x) * (1.0 - smoothstep(0.22, 0.66, p.x));
+    float wArc1 = 0.04 + (0.28 + flap * 0.42) * sin(clamp((p.x + 0.28) / 0.90, 0.0, 1.0) * 3.14159);
+    float wing1 = smoothstep(0.165, 0.035, abs(p.y - wArc1)) * wu1;
+
+    float wArc2 = -0.02 + (-0.16 + flap * 0.34) * sin(clamp((p.x + 0.36) / 0.88, 0.0, 1.0) * 3.14159);
+    float wing2 = smoothstep(0.145, 0.030, abs(p.y - wArc2)) * smoothstep(-0.38, 0.10, p.x) * (1.0 - smoothstep(0.18, 0.54, p.x));
+
+    float whiteSil = clamp(max(max(body, max(neck, head)), max(wing1, wing2)), 0.0, 1.0);
+    float outline = clamp(
+        smoothstep(0.50, 0.12, whiteSil) * smoothstep(0.03, 0.32, whiteSil),
+        0.0,
+        1.0
+    );
+    float darkDetail = max(beak, leg);
+    float totalA = clamp(max(whiteSil, max(darkDetail, outline * 0.92)), 0.0, 1.0) * env * 0.98;
+    if (totalA < 0.01) discard;
+
+    // Snow-white plumage with cool slate-blue underwing shading + crisp sumi-e ink outline so it reads vividly over morning mist!
+    vec3 col = mix(vec3(0.50, 0.62, 0.74), vec3(1.0, 1.0, 0.98), clamp(body + wing1 * 0.90 + head + neck, 0.0, 1.0));
+    col = mix(col, vec3(0.16, 0.23, 0.32), outline * 0.88);
+    col = mix(col, mix(vec3(0.24, 0.23, 0.22), vec3(0.86, 0.56, 0.12), beak), darkDetail / max(0.01, totalA));
+    gl_FragColor = vec4(col, totalA);
+    #include <colorspace_fragment>
+}
+`;
+
+/**
+ * Banana 3 Watercolor Static Fauna Prop Shader:
+ *   - Draws soft elliptical ground contact shadow beneath paws/feet so every animal sits naturally on surfaces
+ *   - Applies seasonal crossfade opacity & subtle life-like breathing/ear/tail/head micro-motion (0 when reduceMotion)
+ *   - Harmonizes Light/Dark lighting cleanly (dimmed cool twilight tint on Dark + warm studio window rim on porch cat!)
+ */
+const FAUNA_PROP_FRAG = /* glsl */ `
+uniform sampler2D uMap;
+uniform float uTime;
+uniform float uOpacity;
+uniform float uIsDark;
+uniform float uWarmRim;
+uniform float uMotionAmp;
+uniform float uMotionKind;
+uniform float uReactPulse;
+uniform float uPhase;
+varying vec2 vUv;
+
+void main() {
+    if (uOpacity < 0.005) discard;
+    vec2 uv = vUv;
+
+    if (uMotionAmp > 0.01) {
+        if (uMotionKind < 0.5) {
+            // Cat (kind 0): gentle torso breathing (~16 bpm) + periodic 8.5s tail-tip twitch + pointer hover reaction
+            float breath = sin(uTime * 1.65 + uPhase) * 0.014 * uMotionAmp;
+            float torsoMask = smoothstep(0.24, 0.58, vUv.y) * (1.0 - smoothstep(0.56, 0.78, vUv.x));
+            uv.y -= breath * torsoMask;
+
+            float tCyc = mod(uTime + 2.4, 8.5);
+            float autoTwitch = tCyc < 1.15
+                ? sin(tCyc * 10.9) * exp(-tCyc * 2.2) * (1.0 - smoothstep(0.90, 1.15, tCyc))
+                : 0.0;
+            float hoverTwitch = uReactPulse * sin(uTime * 15.0) * 1.35;
+            float tailZone = smoothstep(0.56, 0.74, vUv.x) * (1.0 - smoothstep(0.42, 0.58, vUv.y));
+            float tw = (autoTwitch + hoverTwitch) * tailZone * uMotionAmp;
+            uv.y += tw * 0.022;
+            uv.x -= tw * 0.010;
+        } else if (uMotionKind < 1.5) {
+            // Shiba / Rabbit (kind 1): soft breathing + subtle periodic ear tilt
+            float breath = sin(uTime * 1.9 + uPhase) * 0.011 * uMotionAmp;
+            uv.y -= breath * smoothstep(0.20, 0.52, vUv.y) * (1.0 - smoothstep(0.75, 0.92, vUv.y));
+            float eCyc = mod(uTime + uPhase, 7.2);
+            if (eCyc < 0.85) {
+                float earW = sin(eCyc * 14.5) * exp(-eCyc * 2.4) * smoothstep(0.68, 0.86, vUv.y) * uMotionAmp;
+                uv.x += earW * 0.014;
+            }
+        } else if (uMotionKind < 2.5) {
+            // Squirrel (kind 2): crisp periodic bushy tail quiver every 6.5s
+            float sCyc = mod(uTime + 1.8, 6.5);
+            if (sCyc < 0.9) {
+                float q = sin(sCyc * 22.0) * (1.0 - smoothstep(0.6, 0.9, sCyc)) * smoothstep(0.54, 0.74, vUv.x) * uMotionAmp;
+                uv.y += q * 0.018;
+                uv.x += q * 0.008;
+            }
+        } else if (uMotionKind < 3.5) {
+            // Distant Nara Deer (kind 3): calm slow neck & head graze/nod
+            float nod = sin(uTime * 0.75 + uPhase) * 0.016 * uMotionAmp;
+            uv.y -= nod * smoothstep(0.52, 0.85, vUv.y) * smoothstep(0.45, 0.72, vUv.x);
+        } else if (uMotionKind < 4.5) {
+            // Perched Heron (kind 4): delicate neck poise sway
+            float sway = sin(uTime * 1.15 + uPhase) * 0.013 * uMotionAmp;
+            uv.x -= sway * smoothstep(0.48, 0.88, vUv.y);
+        } else if (uMotionKind < 5.5) {
+            // Frog (kind 5): gentle throat croak pulse every 5.5s
+            float fCyc = mod(uTime + uPhase, 5.5);
+            if (fCyc < 1.0) {
+                float croak = sin(fCyc * 9.42) * exp(-fCyc * 1.4) * smoothstep(0.28, 0.68, vUv.y) * smoothstep(0.22, 0.55, 1.0 - vUv.x) * uMotionAmp;
+                uv.x += croak * 0.018;
+                uv.y -= croak * 0.012;
+            }
+        } else if (uMotionKind < 6.5) {
+            // Pond Turtle (kind 6): slow calm head & shell micro-breath
+            float breath = sin(uTime * 1.2 + uPhase) * 0.008 * uMotionAmp;
+            uv.y -= breath * smoothstep(0.22, 0.68, vUv.y);
+            uv.x -= breath * 0.45 * smoothstep(0.35, 0.75, 1.0 - vUv.x);
+        } else {
+            // Perched Owl (kind 7): gentle breath + slow head-turn micro-tilt every 7.5s
+            float breath = sin(uTime * 1.35 + uPhase) * 0.009 * uMotionAmp;
+            uv.y -= breath * smoothstep(0.18, 0.58, vUv.y);
+            float oCyc = mod(uTime + uPhase, 7.5);
+            if (oCyc < 1.3) {
+                float turn = sin(oCyc * 4.83) * (1.0 - smoothstep(0.95, 1.3, oCyc)) * smoothstep(0.56, 0.86, vUv.y) * uMotionAmp;
+                uv.x += turn * 0.016;
+            }
+        }
+    }
+
+    vec4 tex = texture2D(uMap, clamp(uv, 0.002, 0.998));
+
+    // Soft elliptical ground contact shadow at the feet/belly base (y around 0.075)
+    vec2 sp = vec2((vUv.x - 0.50) / 0.36, (vUv.y - 0.075) / 0.068);
+    float shadow = exp(-dot(sp, sp) * 2.1) * mix(0.28, 0.36, uIsDark);
+
+    vec3 fgCol = tex.rgb;
+    if (uIsDark > 0.5) {
+        float moonRim = smoothstep(0.42, 0.90, vUv.y);
+        vec3 moonTint = fgCol * vec3(0.62, 0.72, 0.88) + vec3(0.55, 0.72, 0.94) * moonRim * 0.14;
+        if (uWarmRim > 0.01) {
+            // Warm studio window light keeps nocturnal studio-adjacent fauna cozy and clear at night
+            float warmGlow = smoothstep(0.30, 0.88, vUv.y) * (0.45 + 0.55 * (1.0 - abs(vUv.x - 0.45)));
+            vec3 studioLit = fgCol * vec3(0.84, 0.74, 0.60) + vec3(0.95, 0.60, 0.22) * warmGlow * 0.22 * uWarmRim;
+            fgCol = mix(moonTint, studioLit, clamp(uWarmRim / 0.85, 0.0, 1.0));
+        } else {
+            // Harmonize outdoor nocturnal fauna with cool moonlit rim
+            fgCol = moonTint;
+        }
+    }
+
+    vec3 shCol = mix(vec3(0.18, 0.14, 0.10), vec3(0.03, 0.05, 0.09), uIsDark);
+    float baseA = clamp(tex.a + shadow * (1.0 - tex.a), 0.0, 1.0);
+    float outA = baseA * uOpacity;
+    if (outA < 0.008) discard;
+    vec3 outRgb = mix(shCol, fgCol, tex.a / max(0.001, baseA));
+    gl_FragColor = vec4(outRgb, outA);
+    #include <colorspace_fragment>
+}
+`;
+
+/**
+ * Traditional Ribbed Red Paper Lanterns hanging from L3 Studio front eaves (Th1 Tết & Th9 Trung Thu):
+ * Swings smoothly in sync with unified wind + adds hover breeze boost + warm crimson-amber glow on Dark night veranda!
+ */
+const EAVE_LANTERN_FRAG = /* glsl */ `
+uniform float uTime;
+uniform float uOpacity;
+uniform float uWindStrength;
+uniform float uIsDark;
+uniform float uMotionScale;
+uniform float uHoverBoost;
+varying vec2 vUv;
+
+vec4 drawLantern(vec2 uv, vec2 hookPos, float phase) {
+    // Aspect ratio of eave mesh (0.25 * 1.777) / 0.12 = 3.702
+    vec2 dp = vec2((uv.x - hookPos.x) * 3.702, uv.y - hookPos.y);
+    if (abs(dp.x) > 0.34 || dp.y > 0.06 || dp.y < -0.58) return vec4(0.0);
+
+    float swing = (-0.065 * uWindStrength + sin(uTime * (2.05 + uHoverBoost * 1.1) + phase) * (0.048 + 0.032 * uWindStrength + uHoverBoost * 0.085)) * uMotionScale;
+    float cs = cos(swing);
+    float sn = sin(swing);
+    vec2 p = vec2(dp.x * cs - dp.y * sn, dp.x * sn + dp.y * cs);
+
+    // Thin dark cord from hook (0,0) down to top cap (-0.11)
+    float cord = smoothstep(0.012, 0.004, abs(p.x)) * step(-0.11, p.y) * step(p.y, 0.0);
+
+    // Rounded pleated oval red washi lantern body centered at y = -0.23
+    vec2 lp = (p - vec2(0.0, -0.23)) / vec2(0.095, 0.125);
+    float lr = length(lp);
+    float body = smoothstep(1.04, 0.90, lr);
+    float outline = smoothstep(0.11, 0.03, abs(lr - 1.0)) * 0.72;
+    float ribs = 0.88 + 0.12 * cos(lp.x * 16.0);
+
+    // Dark lacquered wooden top & bottom caps
+    float topCap = smoothstep(0.028, 0.012, abs(p.y + 0.112)) * smoothstep(0.052, 0.036, abs(p.x));
+    float botCap = smoothstep(0.025, 0.010, abs(p.y + 0.348)) * smoothstep(0.048, 0.032, abs(p.x));
+    float caps = max(topCap, botCap);
+
+    // Swaying crimson silk tassel beneath bottom cap with subtle phase lag
+    float tSwing = swing * 1.35 + sin(uTime * 2.4 + phase + 0.9) * 0.04 * uMotionScale;
+    float tx = p.x - (p.y + 0.35) * sin(tSwing);
+    float tasselW = mix(0.016, 0.030, clamp((-0.36 - p.y) / 0.14, 0.0, 1.0));
+    float tassel = smoothstep(tasselW + 0.008, tasselW * 0.4, abs(tx)) * step(-0.49, p.y) * step(p.y, -0.355);
+
+    // Warm candlelight core + soft crimson-amber glow halo (vivid at night, delicate tint in daylight)
+    float innerCore = smoothstep(0.85, 0.0, lr);
+    vec3 crimsonLight = mix(vec3(0.82, 0.12, 0.14), vec3(0.98, 0.56, 0.22), innerCore * 0.55) * ribs;
+    vec3 crimsonDark = mix(vec3(0.92, 0.16, 0.16), vec3(1.0, 0.80, 0.38), innerCore * 0.88) * ribs;
+    vec3 bodyCol = mix(crimsonLight, crimsonDark, uIsDark);
+    bodyCol = mix(bodyCol, vec3(0.18, 0.11, 0.08), outline * mix(0.65, 0.38, uIsDark));
+
+    float halo = exp(-lr * lr * 1.25) * mix(0.14, 0.62, uIsDark);
+    vec3 haloCol = mix(vec3(0.96, 0.32, 0.16), vec3(1.0, 0.46, 0.18), innerCore);
+
+    float solidA = clamp(max(max(body, caps), max(tassel, cord)), 0.0, 1.0);
+    vec3 solidCol = bodyCol;
+    solidCol = mix(solidCol, vec3(0.76, 0.10, 0.12), tassel * (1.0 - body));
+    solidCol = mix(solidCol, vec3(0.16, 0.10, 0.07), max(caps, cord * (1.0 - body)));
+
+    float outA = clamp(solidA + halo * (1.0 - solidA), 0.0, 1.0);
+    vec3 outCol = mix(haloCol, solidCol, solidA / max(0.001, outA));
+    return vec4(outCol, outA);
 }
 
 void main() {
-    if (uEnabled < 0.5) discard;
-    // 22s peaceful cycle: 14.5s gentle glide across the open upper-center misty sky gap + 7.5s calm pause
-    float cycle = mod(uTime + 5.5, 22.0);
-    if (cycle > 14.5) discard;
-    float t = cycle / 14.5;
-    float env = smoothstep(0.0, 0.14, t) * (1.0 - smoothstep(0.84, 1.0, t));
+    if (uOpacity < 0.005) discard;
+    vec4 l1 = drawLantern(vUv, vec2(0.152, 0.805), 0.3);
+    vec4 l2 = drawLantern(vUv, vec2(0.822, 0.835), 1.9);
+    float combA = clamp(l1.a + l2.a * (1.0 - l1.a), 0.0, 1.0);
+    float a = combA * uOpacity;
+    if (a < 0.008) discard;
+    vec3 col = mix(l2.rgb, l1.rgb, l1.a / max(0.001, combA));
+    gl_FragColor = vec4(col, a);
+    #include <colorspace_fragment>
+}
+`;
 
-    // Curved arc gliding across the true open sky gap (x: 0.28 -> 0.56, y: 0.80 -> 0.94 UV),
-    // cleanly right of the headline and naturally tucking behind the distant mountain ridge!
-    vec2 lead = vec2(mix(0.28, 0.56, t), mix(0.80, 0.93, t) + sin(t * 3.14159) * 0.028);
-    float b1 = drawBird(vUv, lead, 0.0195, sin(uTime * 5.0));
-    float b2 = drawBird(vUv, lead + vec2(-0.036, -0.020), 0.0160, sin(uTime * 5.0 + 1.4));
-    float b3 = drawBird(vUv, lead + vec2(-0.064, 0.015), 0.0135, sin(uTime * 5.0 + 2.9));
+/**
+ * Top-Down Underwater Swimming Carp & Goldfish gliding gently beneath the stream surface & L5 wooden bridge!
+ * Strictly clipped against L1 waterMask so fish never leave unobstructed river water.
+ */
+const SWIMMING_FISH_FRAG = /* glsl */ `
+uniform sampler2D uFxMask;
+uniform float uTime;
+uniform float uCount;
+uniform float uIsDark;
+varying vec2 vUv;
 
-    float bird = clamp(b1 + b2 * 0.90 + b3 * 0.78, 0.0, 1.0);
-    if (bird < 0.01) discard;
-    gl_FragColor = vec4(0.16, 0.26, 0.36, bird * env * 0.78);
+vec4 drawSwimFish(vec2 uv, vec2 pos, float ang, float scale, float wigglePhase, vec3 colA, vec3 colB) {
+    // River quad spans x:0.44*W, y:0.34*H -> visual aspect = (0.44 * 1.777) / 0.34 = 2.30
+    vec2 rel = (uv - pos) * vec2(2.30, 1.0);
+    float ca = cos(-ang);
+    float sa = sin(-ang);
+    vec2 p = vec2(rel.x * ca - rel.y * sa, rel.x * sa + rel.y * ca) / scale;
+    if (abs(p.x) > 0.24 || abs(p.y) > 0.14) return vec4(0.0);
+
+    // Graceful underwater S-wave tail propulsion
+    float swim = sin(p.x * 18.0 - uTime * 5.2 + wigglePhase) * 0.011 * clamp((0.05 - p.x) * 7.5, 0.0, 1.0);
+    p.y -= swim;
+
+    float body = 0.0;
+    if (p.x > -0.075 && p.x < 0.085) {
+        float u = (p.x + 0.075) / 0.160;
+        float halfW = 0.025 * sin(pow(u, 0.72) * 3.14159);
+        body = smoothstep(0.004, -0.002, abs(p.y) - halfW);
+    }
+
+    float tail = 0.0;
+    if (p.x <= -0.062 && p.x > -0.145) {
+        float tu = (-0.062 - p.x) / 0.083;
+        float spread = 0.005 + tu * 0.032;
+        float notch = tu * 0.011;
+        float ay = abs(p.y);
+        tail = smoothstep(spread + 0.004, spread - 0.002, ay)
+             * smoothstep(notch - 0.003, notch + 0.004, ay)
+             * smoothstep(1.0, 0.70, tu) * 0.78;
+    }
+
+    // Tiny soft pectoral side fins
+    vec2 pf = vec2(p.x - 0.018, abs(p.y) - 0.022);
+    float fins = smoothstep(0.018, 0.005, length(pf * vec2(1.0, 1.8))) * 0.65;
+
+    float shape = clamp(max(body, max(tail, fins)), 0.0, 1.0);
+    if (shape < 0.01) return vec4(0.0);
+
+    float pat = smoothstep(0.036, 0.010, length((p - vec2(0.035, 0.005)) * vec2(1.0, 1.4)))
+              + smoothstep(0.038, 0.010, length((p - vec2(-0.020, -0.004)) * vec2(0.9, 1.3)));
+    vec3 fishCol = mix(colB, colA, clamp(pat, 0.0, 1.0));
+    fishCol = mix(fishCol * 1.06, fishCol, body);
+    // Gentle teal water refraction over submerged fish + delicate sepia outline for Daylight clarity
+    vec3 waterTint = mix(vec3(0.30, 0.54, 0.56), vec3(0.10, 0.24, 0.34), uIsDark);
+    fishCol = mix(fishCol, waterTint, mix(0.18, 0.30, uIsDark));
+    float contour = smoothstep(0.45, 0.18, body) * smoothstep(0.05, 0.28, body);
+    fishCol = mix(fishCol, vec3(0.16, 0.22, 0.24), contour * 0.45);
+
+    float ripple = smoothstep(0.025, 0.005, abs(length(p * vec2(0.75, 1.8)) - 0.085)) * 0.20;
+    return vec4(fishCol, clamp(shape * mix(0.76, 0.58, uIsDark) + ripple, 0.0, 0.84));
+}
+
+vec4 evalFishLane(int idx, vec2 uv) {
+    float f = float(idx);
+    float loopT = fract(uTime * (0.042 + f * 0.006) + f * 0.27);
+    float s = smoothstep(0.0, 0.14, loopT) * (1.0 - smoothstep(0.86, 1.0, loopT));
+    vec2 pos;
+    vec2 vel;
+    vec3 cA;
+    vec3 cB;
+    float sc = 0.50;
+
+    if (idx == 0) {
+        // Vermilion-orange carp drifting downstream past open mid-stream
+        pos = vec2(mix(0.16, 0.72, loopT), mix(0.68, 0.28, loopT) + sin(loopT * 6.283) * 0.055);
+        vel = vec2(0.56, -0.40 + cos(loopT * 6.283) * 0.34);
+        cA = vec3(0.88, 0.31, 0.11);
+        cB = vec3(0.96, 0.62, 0.28);
+        sc = 0.52;
+    } else if (idx == 1) {
+        // Golden goldfish swimming gently upstream toward bridge arch shadow
+        pos = vec2(mix(0.82, 0.18, loopT), mix(0.20, 0.66, loopT) + sin(loopT * 5.2 + 1.2) * 0.045);
+        vel = vec2(-0.64, 0.46 + cos(loopT * 5.2 + 1.2) * 0.24);
+        cA = vec3(0.95, 0.64, 0.12);
+        cB = vec3(0.99, 0.86, 0.42);
+        sc = 0.46;
+    } else if (idx == 2) {
+        // Kohaku orange-white carp meandering near lower-mid river bend
+        pos = vec2(mix(0.28, 0.84, loopT), mix(0.42, 0.14, loopT) + sin(loopT * 6.283 + 2.1) * 0.05);
+        vel = vec2(0.56, -0.28 + cos(loopT * 6.283 + 2.1) * 0.31);
+        cA = vec3(0.86, 0.24, 0.12);
+        cB = vec3(0.98, 0.94, 0.86);
+        sc = 0.49;
+    } else {
+        // Coral-amber carp cruising slowly across upper bend below bridge
+        pos = vec2(mix(0.58, 0.22, loopT), mix(0.38, 0.72, loopT) + sin(loopT * 4.7 + 0.4) * 0.04);
+        vel = vec2(-0.36, 0.34 + cos(loopT * 4.7 + 0.4) * 0.18);
+        cA = vec3(0.90, 0.38, 0.16);
+        cB = vec3(0.97, 0.74, 0.38);
+        sc = 0.42;
+    }
+
+    float ang = atan(vel.y, vel.x * 2.30);
+    vec4 res = drawSwimFish(uv, pos, ang, sc, f * 2.3, cA, cB);
+    res.a *= s;
+    return res;
+}
+
+void main() {
+    if (uCount < 0.5) discard;
+    vec2 valleyUv = vec2(0.24 + vUv.x * 0.44, 0.04 + vUv.y * 0.34);
+    float waterMask = smoothstep(0.08, 0.45, texture2D(uFxMask, valleyUv).r);
+    if (waterMask < 0.02) discard;
+
+    vec3 outCol = vec3(0.0);
+    float outA = 0.0;
+    for (int i = 0; i < 4; i++) {
+        if (float(i) + 0.5 > uCount) break;
+        vec4 fCol = evalFishLane(i, vUv);
+        if (fCol.a > 0.01) {
+            float nextA = clamp(fCol.a + outA * (1.0 - fCol.a), 0.0, 1.0);
+            outCol = mix(outCol, fCol.rgb, fCol.a / max(0.001, nextA));
+            outA = nextA;
+        }
+    }
+    outA *= waterMask;
+    if (outA < 0.01) discard;
+    gl_FragColor = vec4(outCol, outA);
+    #include <colorspace_fragment>
 }
 `;
 
@@ -1112,6 +1550,95 @@ function createSkyLanternTexture(THREE: typeof ThreeNS): ThreeNS.CanvasTexture {
     return tex;
 }
 
+/** Iridescent watercolor summer dragonfly sprite with 4 bold translucent ink-veined wings (Light Th5..7) */
+function createDragonflyTexture(THREE: typeof ThreeNS): ThreeNS.CanvasTexture {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+        ctx.translate(32, 32);
+        const drawWing = (cx: number, cy: number, rx: number, ry: number, rot: number) => {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rot);
+            ctx.fillStyle = 'rgba(210, 245, 255, 0.86)';
+            ctx.strokeStyle = 'rgba(30, 58, 72, 0.78)';
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        };
+        drawWing(-16, -6, 15, 4.6, -0.22);
+        drawWing(16, -6, 15, 4.6, 0.22);
+        drawWing(-14, 5, 13, 4.0, 0.28);
+        drawWing(14, 5, 13, 4.0, -0.28);
+
+        // Bold emerald-sapphire slender abdomen & thorax + crisp dark ink outline
+        ctx.fillStyle = '#0369a1';
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.86)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.ellipse(0, 10, 2.8, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath();
+        ctx.ellipse(0, -7, 4.2, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-2.6, -13, 2.4, 0, Math.PI * 2);
+        ctx.arc(2.6, -13, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+}
+
+/** Cozy golden-amber spring bee with bold sepia ink stripes & translucent fluttering wings (Light Th3..4) */
+function createBeeTexture(THREE: typeof ThreeNS): ThreeNS.CanvasTexture {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+        ctx.translate(32, 34);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.72)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.ellipse(-12, -10, 11, 7.0, -0.5, 0, Math.PI * 2);
+        ctx.ellipse(12, -10, 11, 7.0, 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.strokeStyle = 'rgba(54, 20, 4, 0.88)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 10, 13.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#3b1502';
+        ctx.fillRect(-8.5, -3, 17, 4.2);
+        ctx.fillRect(-7.5, 5.5, 15, 3.8);
+        ctx.beginPath();
+        ctx.arc(0, -11, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+}
+
 function markHeroReady(isActive: () => boolean): void {
     requestAnimationFrame(() => {
         if (!isActive()) return;
@@ -1145,6 +1672,8 @@ const MAX_RIVER_DRIFT = 28;
 const MAX_MOTES = 56;
 const MAX_LANTERNS = 8;
 const MAX_BUTTERFLIES = 5;
+const MAX_DRAGONFLIES = 4;
+const MAX_BEES = 4;
 
 const TAN_HALF_FOV = Math.tan((HERO_PARALLAX_CONFIG.fovDeg * Math.PI) / 360);
 
@@ -1270,7 +1799,7 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     premultiplyAlpha: 'none',
                 });
 
-                const assetList = [
+                const dioramaUrls = [
                     urls.sky,
                     urls.valley,
                     urls.fxMask,
@@ -1291,6 +1820,7 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     urls.canopy,
                     urls.desk,
                 ];
+                const assetList = [...dioramaUrls, ...FAUNA_KEYS.map((fk) => urls.fauna[fk])];
                 const settled = await Promise.allSettled(assetList.map((u) => loader.loadAsync(u)));
 
                 const bitmaps: ImageBitmap[] = [];
@@ -1302,7 +1832,7 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
 
                 if (disposed || !hostRef.current || loadFailed || bitmaps.length !== assetList.length) {
                     for (const bmp of bitmaps) bmp.close();
-                    if (!disposed) throw new Error('Failed to load 17-layer Living Diorama WebP assets');
+                    if (!disposed) throw new Error('Failed to load Living Diorama WebP assets');
                     return;
                 }
                 cleanups.push(() => {
@@ -1333,6 +1863,10 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
 
                 const imageAspect =
                     skyBmp.width > 0 && skyBmp.height > 0 ? skyBmp.width / skyBmp.height : 16 / 9;
+                const bmpAspect = (b: ImageBitmap) => (b.width > 0 && b.height > 0 ? b.width / b.height : 1);
+                const faunaAspects = Object.fromEntries(
+                    FAUNA_KEYS.map((fk, idx) => [fk, bmpAspect(bitmaps[dioramaUrls.length + idx])]),
+                ) as Record<FaunaKey, number>;
 
                 const makeTex = (bmp: ImageBitmap, srgb: boolean) => {
                     const tex = new THREE.Texture(bmp);
@@ -1366,6 +1900,9 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                 const texReeds = makeTex(reedsBmp, true);
                 const texCanopy = makeTex(canopyBmp, true);
                 const texDesk = makeTex(deskBmp, true);
+                const faunaTextures = Object.fromEntries(
+                    FAUNA_KEYS.map((fk, idx) => [fk, makeTex(bitmaps[dioramaUrls.length + idx], true)]),
+                ) as Record<FaunaKey, ThreeNS.Texture>;
 
                 const scene = new THREE.Scene();
                 const camera = new THREE.PerspectiveCamera(
@@ -1451,11 +1988,13 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                 const meshSky = new THREE.Mesh(geoFull, skyMat);
                 meshSky.renderOrder = 0;
 
-                // ─── Periodic Ink-Wash Flock of 3 Distant Birds (Light mode, behind L1 hillside, clear of headline!)
+                // ─── Periodic Ink-Wash Bird Flocks (Swallows Th1..7/Th9 OR V-Formation Geese Th10..11, Light mode)
                 const birdMat = new THREE.ShaderMaterial({
                     uniforms: {
                         uTime: { value: 0 },
-                        uEnabled: { value: !isDark && !reduceMotion && activeSeason.birdsEnabledLight ? 1.0 : 0.0 },
+                        uFlockMode: {
+                            value: !isDark && !reduceMotion ? birdFlockModeCode(activeSeason.birdFlockStyle) : 0.0,
+                        },
                     },
                     vertexShader: FULL_VERT,
                     fragmentShader: BIRD_FLOCK_FRAG,
@@ -1516,6 +2055,40 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                 });
                 const meshValley = new THREE.Mesh(geoFull, valleyMat);
                 meshValley.renderOrder = 3;
+
+                // ─── Underwater Swimming Carp & Goldfish (renderOrder 4: strictly river-clipped & under L5 bridge!)
+                const swimFishMat = new THREE.ShaderMaterial({
+                    uniforms: {
+                        uFxMask: { value: texFxMask },
+                        uTime: { value: 0 },
+                        uCount: { value: reduceMotion ? 0 : activeSeason.swimmingFishCount },
+                        uIsDark: { value: isDark ? 1.0 : 0.0 },
+                    },
+                    vertexShader: FULL_VERT,
+                    fragmentShader: SWIMMING_FISH_FRAG,
+                    transparent: true,
+                    depthWrite: false,
+                    depthTest: false,
+                });
+                const meshSwimFish = new THREE.Mesh(geoFull, swimFishMat);
+                meshSwimFish.renderOrder = 4;
+                meshSwimFish.visible = !reduceMotion && activeSeason.swimmingFishCount > 0;
+
+                // ─── Solitary Slow-Flapping White Egret gliding over green terraces (Th4..6, Light mode, renderOrder 4)
+                const egretMat = new THREE.ShaderMaterial({
+                    uniforms: {
+                        uTime: { value: 0 },
+                        uEnabled: { value: !isDark && !reduceMotion && activeSeason.egretEnabledLight ? 1.0 : 0.0 },
+                    },
+                    vertexShader: FULL_VERT,
+                    fragmentShader: EGRET_FRAG,
+                    transparent: true,
+                    depthWrite: false,
+                    depthTest: false,
+                });
+                const meshEgret = new THREE.Mesh(geoFull, egretMat);
+                meshEgret.renderOrder = 4;
+                meshEgret.visible = !isDark && !reduceMotion && activeSeason.egretEnabledLight;
 
                 // ─── Localized Orange-White Watercolor Koi Fish Jumping Out of Open River Bend (renderOrder 16)
                 const koiFishMat = new THREE.ShaderMaterial({
@@ -1642,9 +2215,83 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                 });
                 const pTerrace = makePlane(texTerrace, 9);
                 const pStudio = makePlane(texStudio, 10);
+
+                // Banana 3 hand-painted watercolor seasonal fauna props (true aspect ratio + Light/Dark harmony + shadow)
+                const faunaTargetOpacity = (key: FaunaKey, p: HeroSeasonProfile): number =>
+                    (isDark ? p.faunaDark[key] : p.fauna[key]) ? 1 : 0;
+
+                const makeFaunaProp = (
+                    key: FaunaKey,
+                    order: number,
+                    motionKind: number,
+                    warmRim: number,
+                    phase: number,
+                ) => {
+                    const initOp = faunaTargetOpacity(key, activeSeason);
+                    const mat = new THREE.ShaderMaterial({
+                        uniforms: {
+                            uMap: { value: faunaTextures[key] },
+                            uTime: { value: 0 },
+                            uOpacity: { value: initOp },
+                            uIsDark: { value: isDark ? 1.0 : 0.0 },
+                            uWarmRim: { value: warmRim },
+                            uMotionAmp: { value: reduceMotion ? 0.0 : 1.0 },
+                            uMotionKind: { value: motionKind },
+                            uReactPulse: { value: 0.0 },
+                            uPhase: { value: phase },
+                        },
+                        vertexShader: FULL_VERT,
+                        fragmentShader: FAUNA_PROP_FRAG,
+                        transparent: true,
+                        depthWrite: false,
+                        depthTest: false,
+                    });
+                    const mesh = new THREE.Mesh(geoFull, mat);
+                    mesh.renderOrder = order;
+                    mesh.visible = initOp > 0.005;
+                    cleanups.push(() => mat.dispose());
+                    return { mesh, mat };
+                };
+
+                const pFauna: Record<FaunaKey, { mesh: ThreeNS.Mesh; mat: ThreeNS.ShaderMaterial }> = {
+                    cat: makeFaunaProp('cat', 13, 0.0, 0.85, 0.4),
+                    shiba: makeFaunaProp('shiba', 13, 1.0, 0.55, 1.3),
+                    rabbit: makeFaunaProp('rabbit', 14, 1.0, 0.0, 2.7),
+                    squirrel: makeFaunaProp('squirrel', 15, 2.0, 0.0, 0.9),
+                    deer: makeFaunaProp('deer', 4, 3.0, 0.0, 1.9),
+                    heron: makeFaunaProp('heron', 17, 4.0, 0.0, 3.1),
+                    frog: makeFaunaProp('frog', 16, 5.0, 0.0, 1.1),
+                    hedgehog: makeFaunaProp('hedgehog', 15, 1.0, 0.30, 2.2),
+                    snowFox: makeFaunaProp('snowFox', 13, 2.0, 0.45, 1.7),
+                    redFox: makeFaunaProp('redFox', 16, 2.0, 0.0, 2.9),
+                    turtle: makeFaunaProp('turtle', 16, 6.0, 0.0, 0.8),
+                    owl: makeFaunaProp('owl', 13, 7.0, 0.45, 2.4),
+                };
+
                 const glowBaseOpacity = isDark ? 0.50 : 0.22;
                 const pStudioGlow = makePlane(texStudioGlow, 12, true, glowBaseOpacity * activeSeason.studioGlowBoost);
-                const pLeftMaple = makeSwayPlane(texLeftMaple, 13, {
+
+                // Swinging red paper lanterns hanging from studio eaves (Th1 Tết & Th9 Trung Thu)
+                const initLanternOp = activeSeason.eaveLanternsEnabled ? 1.0 : 0.0;
+                const eaveLanternMat = new THREE.ShaderMaterial({
+                    uniforms: {
+                        uTime: { value: 0 },
+                        uOpacity: { value: initLanternOp },
+                        uWindStrength: { value: activeSeason.windStrength },
+                        uIsDark: { value: isDark ? 1.0 : 0.0 },
+                        uMotionScale: { value: reduceMotion ? 0.0 : 1.0 },
+                        uHoverBoost: { value: 0.0 },
+                    },
+                    vertexShader: FULL_VERT,
+                    fragmentShader: EAVE_LANTERN_FRAG,
+                    transparent: true,
+                    depthWrite: false,
+                    depthTest: false,
+                });
+                const meshEaveLanterns = new THREE.Mesh(geoFull, eaveLanternMat);
+                meshEaveLanterns.renderOrder = 12;
+                meshEaveLanterns.visible = initLanternOp > 0.005;
+                const pLeftMaple = makeSwayPlane(texLeftMaple, 14, {
                     pivotY: 0.43,
                     crownH: 0.26,
                     bendAmp: 0.0042,
@@ -1689,6 +2336,9 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     meshBirds,
                     meshMist,
                     meshValley,
+                    meshSwimFish,
+                    meshEgret,
+                    pFauna.deer.mesh,
                     waterfallSpray.mesh,
                     pCliffPine.mesh,
                     pTallPine.mesh,
@@ -1696,14 +2346,26 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     pRedMaple.mesh,
                     pTerrace.mesh,
                     pStudio.mesh,
+                    pFauna.cat.mesh,
+                    pFauna.shiba.mesh,
+                    pFauna.snowFox.mesh,
+                    pFauna.owl.mesh,
                     chimneySmoke.mesh,
                     pStudioGlow.mesh,
+                    meshEaveLanterns,
                     pLeftMaple.mesh,
                     pLeftPine.mesh,
+                    pFauna.redFox.mesh,
+                    pFauna.rabbit.mesh,
                     pBridge.mesh,
+                    pFauna.hedgehog.mesh,
+                    pFauna.squirrel.mesh,
+                    pFauna.turtle.mesh,
+                    pFauna.frog.mesh,
                     pBoatShed.mesh,
                     meshKoiFish,
                     pPier.mesh,
+                    pFauna.heron.mesh,
                     pBoat.mesh,
                     pReeds.mesh,
                     pCanopy.mesh,
@@ -1719,6 +2381,9 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     birdMat.dispose();
                     mistMat.dispose();
                     valleyMat.dispose();
+                    swimFishMat.dispose();
+                    egretMat.dispose();
+                    eaveLanternMat.dispose();
                     koiFishMat.dispose();
                     atmoMat.dispose();
                     godRayMat.dispose();
@@ -1779,6 +2444,22 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                         return { tf, w, h };
                     };
 
+                    const placeFauna = (
+                        mesh: ThreeNS.Mesh,
+                        refW: number,
+                        refH: number,
+                        z: number,
+                        imgX: number,
+                        imgY: number,
+                        heightFrac: number,
+                        aspect: number,
+                    ) => {
+                        const h = refH * heightFrac;
+                        const w = h * aspect;
+                        mesh.position.set((imgX - 0.5) * refW, (0.5 - imgY) * refH + h * 0.44, z);
+                        mesh.scale.set(w, h, 1);
+                    };
+
                     // All background, valley, hillside trees & architecture sit rock-steady at depth = 0.00!
                     placePlane(meshSky, D.sky);
                     placePlane(meshBirds, D.sky, 0.0005);
@@ -1788,6 +2469,19 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     curValleyW = val.w;
                     curValleyH = val.h;
                     curValleyZ = val.tf.z;
+                    meshSwimFish.position.set(
+                        (0.460 - 0.5) * val.w,
+                        (0.5 - 0.790) * val.h,
+                        val.tf.z + 0.0025,
+                    );
+                    meshSwimFish.scale.set(val.w * 0.44, val.h * 0.34, 1);
+                    meshEgret.position.set(
+                        (0.420 - 0.5) * val.w,
+                        (0.5 - 0.385) * val.h,
+                        val.tf.z + 0.0032,
+                    );
+                    meshEgret.scale.set(val.w * 0.32, val.h * 0.18, 1);
+                    placeFauna(pFauna.deer.mesh, val.w, val.h, val.tf.z + 0.0036, 0.268, 0.550, 0.046, faunaAspects.deer);
                     waterfallSpray.mesh.position.set(
                         (0.380 - 0.5) * val.w,
                         (0.5 - 0.570) * val.h,
@@ -1811,6 +2505,16 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
 
                     const stu = placePlane(pStudio.mesh, D.studio, 0.010);
                     placePlane(pStudioGlow.mesh, D.studio, 0.012);
+                    placeFauna(pFauna.cat.mesh, stu.w, stu.h, stu.tf.z + 0.0130, 0.726, 0.630, 0.0384, faunaAspects.cat);
+                    placeFauna(pFauna.shiba.mesh, stu.w, stu.h, stu.tf.z + 0.0132, 0.606, 0.668, 0.050, faunaAspects.shiba);
+                    placeFauna(pFauna.snowFox.mesh, stu.w, stu.h, stu.tf.z + 0.0133, 0.592, 0.676, 0.046, faunaAspects.snowFox);
+                    placeFauna(pFauna.owl.mesh, stu.w, stu.h, stu.tf.z + 0.0134, 0.580, 0.464, 0.038, faunaAspects.owl);
+                    meshEaveLanterns.position.set(
+                        (0.665 - 0.5) * stu.w,
+                        (0.5 - 0.520) * stu.h,
+                        stu.tf.z + 0.0125,
+                    );
+                    meshEaveLanterns.scale.set(stu.w * 0.25, stu.h * 0.12, 1);
                     chimneySmoke.mesh.position.set(
                         (0.710 - 0.5) * stu.w,
                         (0.5 - 0.228) * stu.h,
@@ -1821,11 +2525,18 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
 
                     placePlane(pLeftMaple.mesh, D.leftMaple, 0.013);
                     placePlane(pLeftPine.mesh, D.leftPine, 0.014);
+                    placeFauna(pFauna.redFox.mesh, val.w, val.h, val.tf.z + 0.0156, 0.158, 0.680, 0.044, faunaAspects.redFox);
+                    placeFauna(pFauna.rabbit.mesh, val.w, val.h, val.tf.z + 0.0145, 0.132, 0.720, 0.036, faunaAspects.rabbit);
+                    placeFauna(pFauna.hedgehog.mesh, val.w, val.h, val.tf.z + 0.0152, 0.495, 0.628, 0.028, faunaAspects.hedgehog);
                     placePlane(pBridge.mesh, D.bridge, 0.015);
+                    placeFauna(pFauna.squirrel.mesh, val.w, val.h, val.tf.z + 0.0155, 0.502, 0.742, 0.036, faunaAspects.squirrel);
+                    placeFauna(pFauna.turtle.mesh, val.w, val.h, val.tf.z + 0.0157, 0.295, 0.784, 0.030, faunaAspects.turtle);
+                    placeFauna(pFauna.frog.mesh, val.w, val.h, val.tf.z + 0.0158, 0.586, 0.784, 0.025, faunaAspects.frog);
                     placePlane(pBoatShed.mesh, D.boatShed, 0.016);
 
                     // Foreground-only mouse-parallax layers!
-                    placePlane(pPier.mesh, D.pier);
+                    const pierPl = placePlane(pPier.mesh, D.pier);
+                    placeFauna(pFauna.heron.mesh, pierPl.w, pierPl.h, pierPl.tf.z + 0.001, 0.654, 0.788, 0.064, faunaAspects.heron);
                     updateBoatTransform(tSec);
 
                     placePlane(pReeds.mesh, D.reeds);
@@ -1880,6 +2591,8 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     teacupSteam.mesh.visible = false;
                     meshGodRays.visible = false;
                     meshBirds.visible = false;
+                    meshEgret.visible = false;
+                    meshSwimFish.visible = false;
                     meshWindGust.visible = false;
                     meshKoiFish.visible = false;
                     applySeasonRef.current = (profile: HeroSeasonProfile) => {
@@ -1894,6 +2607,14 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                         );
                         pStudioGlow.mat.opacity = glowBaseOpacity * profile.studioGlowBoost;
                         valleyMat.uniforms.uStudioGlowBoost.value = profile.studioGlowBoost;
+                        eaveLanternMat.uniforms.uOpacity.value = profile.eaveLanternsEnabled ? 1.0 : 0.0;
+                        eaveLanternMat.uniforms.uWindStrength.value = profile.windStrength;
+                        meshEaveLanterns.visible = profile.eaveLanternsEnabled;
+                        for (const fk of FAUNA_KEYS) {
+                            const fOp = faunaTargetOpacity(fk, profile);
+                            pFauna[fk].mat.uniforms.uOpacity.value = fOp;
+                            pFauna[fk].mesh.visible = fOp > 0.005;
+                        }
                         atmoMat.uniforms.uTintColor.value.set(
                             isDark ? profile.atmosphereColorDark : profile.atmosphereColorLight,
                         );
@@ -1939,11 +2660,15 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                 };
                 const lanternTex = createSkyLanternTexture(THREE);
                 const butterflyTex = createButterflyTexture(THREE);
+                const dfTex = createDragonflyTexture(THREE);
+                const beeTex = createBeeTexture(THREE);
                 const moteTex = spriteTextures.pollen;
                 cleanups.push(() => {
                     for (const tex of Object.values(spriteTextures)) tex.dispose();
                     lanternTex.dispose();
                     butterflyTex.dispose();
+                    dfTex.dispose();
+                    beeTex.dispose();
                 });
 
                 // 1) Primary seasonal particle pool — GPU ShaderMaterial (1 draw call for up to 240 tumbling/depth-sized particles!)
@@ -2149,10 +2874,14 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     riverMat.dispose();
                 });
 
-                // 3) Ambient Sun Motes (Light) / Summer & Night Fireflies (Dark)
+                // 3) Ambient Sun Motes (Light) / Independent Blinking Nocturnal Fireflies (Dark)
                 const motePos = new Float32Array(MAX_MOTES * 3);
                 const moteCol = new Float32Array(MAX_MOTES * 3);
-                const moteSeed = new Float32Array(MAX_MOTES * 4);
+                const moteSize = new Float32Array(MAX_MOTES);
+                const moteRot = new Float32Array(MAX_MOTES);
+                const moteTilt = new Float32Array(MAX_MOTES);
+                const moteAlpha = new Float32Array(MAX_MOTES);
+                const moteSeed = new Float32Array(MAX_MOTES * 5); // [phase, spdY, sway, blinkFreq, sizeMul]
                 const lightMoteA = new THREE.Color('#f59e0b');
                 const lightMoteB = new THREE.Color('#fef08a');
                 const darkMoteAmber = new THREE.Color('#fde047');
@@ -2168,12 +2897,18 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                           : 0.44 * curViewH;
                     motePos[i * 3 + 2] = 0.18 + seedAt(i, 3) * 0.75;
                 };
+                const baseMoteSize = isDark ? (useSmall ? 0.056 : 0.048) : useSmall ? 0.040 : 0.032;
                 for (let i = 0; i < MAX_MOTES; i++) {
                     resetMote(i, true);
-                    moteSeed[i * 4] = seedAt(i, 4) * Math.PI * 2;
-                    moteSeed[i * 4 + 1] = 0.025 + seedAt(i, 5) * 0.032;
-                    moteSeed[i * 4 + 2] = 0.012 + seedAt(i, 6) * 0.022;
-                    moteSeed[i * 4 + 3] = 0.7 + seedAt(i, 7) * 1.1;
+                    moteSeed[i * 5] = seedAt(i, 4) * Math.PI * 2;
+                    moteSeed[i * 5 + 1] = 0.025 + seedAt(i, 5) * 0.032;
+                    moteSeed[i * 5 + 2] = 0.012 + seedAt(i, 6) * 0.022;
+                    moteSeed[i * 5 + 3] = 0.75 + seedAt(i, 7) * 1.45;
+                    moteSeed[i * 5 + 4] = 0.75 + seedAt(i, 9) * 0.55;
+                    moteSize[i] = baseMoteSize * moteSeed[i * 5 + 4];
+                    moteRot[i] = 0;
+                    moteTilt[i] = 1;
+                    moteAlpha[i] = 1;
                     if (isDark) {
                         tmpCol.copy(seedAt(i, 8) < 0.34 ? darkMoteCyan : darkMoteAmber);
                     } else {
@@ -2185,19 +2920,29 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                 }
                 const moteGeo = new THREE.BufferGeometry();
                 const motePosAttr = new THREE.BufferAttribute(motePos, 3);
+                const moteAlphaAttr = new THREE.BufferAttribute(moteAlpha, 1);
                 motePosAttr.setUsage(THREE.DynamicDrawUsage);
+                moteAlphaAttr.setUsage(THREE.DynamicDrawUsage);
                 moteGeo.setAttribute('position', motePosAttr);
                 moteGeo.setAttribute('color', new THREE.BufferAttribute(moteCol, 3));
-                const moteMat = new THREE.PointsMaterial({
-                    map: moteTex,
-                    size: isDark ? (useSmall ? 0.062 : 0.052) : useSmall ? 0.044 : 0.036,
+                moteGeo.setAttribute('aSize', new THREE.BufferAttribute(moteSize, 1));
+                moteGeo.setAttribute('aRot', new THREE.BufferAttribute(moteRot, 1));
+                moteGeo.setAttribute('aTilt', new THREE.BufferAttribute(moteTilt, 1));
+                moteGeo.setAttribute('aAlpha', moteAlphaAttr);
+                const moteMat = new THREE.ShaderMaterial({
+                    uniforms: {
+                        uMap: { value: moteTex },
+                        uOpacity: { value: isDark ? activeSeason.moteOpacityDark : activeSeason.moteOpacityLight },
+                        uProjScale: { value: curProjScale },
+                        uTumble: { value: 0.0 },
+                    },
+                    vertexShader: PARTICLE_VERT,
+                    fragmentShader: PARTICLE_FRAG,
                     vertexColors: true,
                     transparent: true,
-                    opacity: isDark ? activeSeason.moteOpacityDark : activeSeason.moteOpacityLight,
                     blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
                     depthTest: false,
                     depthWrite: false,
-                    sizeAttenuation: true,
                 });
                 const motePoints = new THREE.Points(moteGeo, moteMat);
                 motePoints.renderOrder = 24;
@@ -2207,6 +2952,133 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     scene.remove(motePoints);
                     moteGeo.dispose();
                     moteMat.dispose();
+                });
+
+                // 3b) Summer Hover-and-Dart Dragonflies over River & Wooden Bridge (Light Th5..7)
+                const dfPos = new Float32Array(MAX_DRAGONFLIES * 3);
+                const dfCol = new Float32Array(MAX_DRAGONFLIES * 3);
+                const dfSize = new Float32Array(MAX_DRAGONFLIES);
+                const dfRot = new Float32Array(MAX_DRAGONFLIES);
+                const dfTilt = new Float32Array(MAX_DRAGONFLIES);
+                const dfAlpha = new Float32Array(MAX_DRAGONFLIES);
+                const dfPerchA = new Float32Array(MAX_DRAGONFLIES * 2);
+                const dfPerchB = new Float32Array(MAX_DRAGONFLIES * 2);
+                const dfPhase = new Float32Array(MAX_DRAGONFLIES);
+                for (let i = 0; i < MAX_DRAGONFLIES; i++) {
+                    const ax = (-0.24 + seedAt(i, 91) * 0.44) * curViewW;
+                    const ay = (-0.34 + seedAt(i, 92) * 0.22) * curViewH;
+                    const bx = ax + (seedAt(i, 93) - 0.5) * 0.22 * curViewW;
+                    const by = ay + (seedAt(i, 94) - 0.5) * 0.12 * curViewH;
+                    dfPerchA[i * 2] = ax;
+                    dfPerchA[i * 2 + 1] = ay;
+                    dfPerchB[i * 2] = bx;
+                    dfPerchB[i * 2 + 1] = by;
+                    dfPhase[i] = seedAt(i, 95) * 5.6;
+                    dfPos[i * 3] = ax;
+                    dfPos[i * 3 + 1] = ay;
+                    dfPos[i * 3 + 2] = 0.28 + seedAt(i, 96) * 0.30;
+                    dfSize[i] = (useSmall ? 0.125 : 0.112) * (0.85 + seedAt(i, 97) * 0.30);
+                    dfRot[i] = -0.35 + seedAt(i, 98) * 0.70;
+                    dfTilt[i] = 1;
+                    dfAlpha[i] = 1;
+                    dfCol[i * 3] = 1;
+                    dfCol[i * 3 + 1] = 1;
+                    dfCol[i * 3 + 2] = 1;
+                }
+                const dfGeo = new THREE.BufferGeometry();
+                const dfPosAttr = new THREE.BufferAttribute(dfPos, 3);
+                const dfRotAttr = new THREE.BufferAttribute(dfRot, 1);
+                const dfTiltAttr = new THREE.BufferAttribute(dfTilt, 1);
+                dfPosAttr.setUsage(THREE.DynamicDrawUsage);
+                dfRotAttr.setUsage(THREE.DynamicDrawUsage);
+                dfTiltAttr.setUsage(THREE.DynamicDrawUsage);
+                dfGeo.setAttribute('position', dfPosAttr);
+                dfGeo.setAttribute('color', new THREE.BufferAttribute(dfCol, 3));
+                dfGeo.setAttribute('aSize', new THREE.BufferAttribute(dfSize, 1));
+                dfGeo.setAttribute('aRot', dfRotAttr);
+                dfGeo.setAttribute('aTilt', dfTiltAttr);
+                dfGeo.setAttribute('aAlpha', new THREE.BufferAttribute(dfAlpha, 1));
+                const dfMat = new THREE.ShaderMaterial({
+                    uniforms: {
+                        uMap: { value: dfTex },
+                        uOpacity: { value: 0.92 },
+                        uProjScale: { value: curProjScale },
+                        uTumble: { value: 1.0 },
+                    },
+                    vertexShader: PARTICLE_VERT,
+                    fragmentShader: PARTICLE_FRAG,
+                    vertexColors: true,
+                    transparent: true,
+                    depthTest: false,
+                    depthWrite: false,
+                });
+                const dfPoints = new THREE.Points(dfGeo, dfMat);
+                dfPoints.renderOrder = 24;
+                dfPoints.frustumCulled = false;
+                scene.add(dfPoints);
+                cleanups.push(() => {
+                    scene.remove(dfPoints);
+                    dfGeo.dispose();
+                    dfMat.dispose();
+                });
+
+                // 3c) Busy Spring Bees orbiting lower trail & garden flower shrubs (Light Th3..4, 100% clear of left headline!)
+                const beePos = new Float32Array(MAX_BEES * 3);
+                const beeCol = new Float32Array(MAX_BEES * 3);
+                const beeSize = new Float32Array(MAX_BEES);
+                const beeRot = new Float32Array(MAX_BEES);
+                const beeTilt = new Float32Array(MAX_BEES);
+                const beeAlpha = new Float32Array(MAX_BEES);
+                const beeBase = new Float32Array(MAX_BEES * 3);
+                for (let i = 0; i < MAX_BEES; i++) {
+                    const isLeftFlower = i % 2 === 0;
+                    beeBase[i * 3] = (isLeftFlower ? -0.34 + seedAt(i, 101) * 0.14 : 0.03 + seedAt(i, 101) * 0.14) * curViewW;
+                    beeBase[i * 3 + 1] = (isLeftFlower ? -0.22 + seedAt(i, 102) * 0.10 : -0.22 + seedAt(i, 102) * 0.08) * curViewH;
+                    beeBase[i * 3 + 2] = seedAt(i, 103) * Math.PI * 2;
+                    beePos[i * 3] = beeBase[i * 3];
+                    beePos[i * 3 + 1] = beeBase[i * 3 + 1];
+                    beePos[i * 3 + 2] = 0.25 + seedAt(i, 104) * 0.28;
+                    beeSize[i] = (useSmall ? 0.092 : 0.082) * (0.85 + seedAt(i, 105) * 0.28);
+                    beeRot[i] = 0;
+                    beeTilt[i] = 1;
+                    beeAlpha[i] = 1;
+                    beeCol[i * 3] = 1;
+                    beeCol[i * 3 + 1] = 1;
+                    beeCol[i * 3 + 2] = 1;
+                }
+                const beeGeo = new THREE.BufferGeometry();
+                const beePosAttr = new THREE.BufferAttribute(beePos, 3);
+                const beeRotAttr = new THREE.BufferAttribute(beeRot, 1);
+                beePosAttr.setUsage(THREE.DynamicDrawUsage);
+                beeRotAttr.setUsage(THREE.DynamicDrawUsage);
+                beeGeo.setAttribute('position', beePosAttr);
+                beeGeo.setAttribute('color', new THREE.BufferAttribute(beeCol, 3));
+                beeGeo.setAttribute('aSize', new THREE.BufferAttribute(beeSize, 1));
+                beeGeo.setAttribute('aRot', beeRotAttr);
+                beeGeo.setAttribute('aTilt', new THREE.BufferAttribute(beeTilt, 1));
+                beeGeo.setAttribute('aAlpha', new THREE.BufferAttribute(beeAlpha, 1));
+                const beeMat = new THREE.ShaderMaterial({
+                    uniforms: {
+                        uMap: { value: beeTex },
+                        uOpacity: { value: 0.92 },
+                        uProjScale: { value: curProjScale },
+                        uTumble: { value: 0.0 },
+                    },
+                    vertexShader: PARTICLE_VERT,
+                    fragmentShader: PARTICLE_FRAG,
+                    vertexColors: true,
+                    transparent: true,
+                    depthTest: false,
+                    depthWrite: false,
+                });
+                const beePoints = new THREE.Points(beeGeo, beeMat);
+                beePoints.renderOrder = 24;
+                beePoints.frustumCulled = false;
+                scene.add(beePoints);
+                cleanups.push(() => {
+                    scene.remove(beePoints);
+                    beeGeo.dispose();
+                    beeMat.dispose();
                 });
 
                 // 4) Summer Hovering Watercolor Butterflies near stream & wooden bridge (Light mode months 3..7)
@@ -2290,6 +3162,8 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                 let activeMoteCount = 0;
                 let activeLanCount = 0;
                 let activeBfCount = 0;
+                let activeDfCount = 0;
+                let activeBeeCount = 0;
 
                 const riverPaletteForKind = (kind: HeroRiverDriftKind): ThreeNS.Color[] => {
                     if (kind === 'blossom') {
@@ -2315,6 +3189,47 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     if (profile.primaryKind === 'pollen') return 0.62;
                     return 0.66;
                 };
+
+                // Smooth 0.6s crossfade state across month switches + pointer micro-interaction state
+                const lerpState = {
+                    atmoColCur: new THREE.Color(
+                        isDark ? activeSeason.atmosphereColorDark : activeSeason.atmosphereColorLight,
+                    ),
+                    atmoColTarget: new THREE.Color(
+                        isDark ? activeSeason.atmosphereColorDark : activeSeason.atmosphereColorLight,
+                    ),
+                    atmoOpCur: isDark ? activeSeason.atmosphereOpacityDark : activeSeason.atmosphereOpacityLight,
+                    atmoOpTarget: isDark ? activeSeason.atmosphereOpacityDark : activeSeason.atmosphereOpacityLight,
+                    mistOpCur: mistBaseOpacity * activeSeason.mistOpacityBoost,
+                    mistOpTarget: mistBaseOpacity * activeSeason.mistOpacityBoost,
+                    cloudCoverCur: activeSeason.cloudCover,
+                    cloudCoverTarget: activeSeason.cloudCover,
+                    cloudColCur: new THREE.Color(
+                        isDark ? activeSeason.cloudColorDark : activeSeason.cloudColorLight,
+                    ),
+                    cloudColTarget: new THREE.Color(
+                        isDark ? activeSeason.cloudColorDark : activeSeason.cloudColorLight,
+                    ),
+                    cloudShadowCur: new THREE.Color(isDark ? '#0b192c' : activeSeason.cloudShadowLight),
+                    cloudShadowTarget: new THREE.Color(isDark ? '#0b192c' : activeSeason.cloudShadowLight),
+                    godRayCur: isDark ? 0 : activeSeason.godRayStrengthLight,
+                    godRayTarget: isDark ? 0 : activeSeason.godRayStrengthLight,
+                    windGustCur: activeSeason.windGustStrength,
+                    windGustTarget: activeSeason.windGustStrength,
+                    studioGlowCur: activeSeason.studioGlowBoost,
+                    studioGlowTarget: activeSeason.studioGlowBoost,
+                    moonGlowCur: isDark ? activeSeason.moonGlowDark : 0,
+                    moonGlowTarget: isDark ? activeSeason.moonGlowDark : 0,
+                    eaveLanternCur: activeSeason.eaveLanternsEnabled ? 1 : 0,
+                    eaveLanternTarget: activeSeason.eaveLanternsEnabled ? 1 : 0,
+                    faunaCur: Object.fromEntries(
+                        FAUNA_KEYS.map((fk) => [fk, faunaTargetOpacity(fk, activeSeason)]),
+                    ) as Record<FaunaKey, number>,
+                    faunaTarget: Object.fromEntries(
+                        FAUNA_KEYS.map((fk) => [fk, faunaTargetOpacity(fk, activeSeason)]),
+                    ) as Record<FaunaKey, number>,
+                };
+                let firstProfileApplied = false;
 
                 const applySeasonProfile = (profile: HeroSeasonProfile) => {
                     activeSeason = profile;
@@ -2342,6 +3257,8 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     );
                     activeLanCount = isDark ? Math.min(MAX_LANTERNS, profile.skyLanternCountDark) : 0;
                     activeBfCount = !isDark ? Math.min(MAX_BUTTERFLIES, profile.butterflyCountLight) : 0;
+                    activeDfCount = !isDark ? Math.min(MAX_DRAGONFLIES, profile.dragonflyCountLight) : 0;
+                    activeBeeCount = !isDark ? Math.min(MAX_BEES, profile.beeCountLight) : 0;
 
                     const basePriSize =
                         (useSmall ? profile.primarySizeMobile : profile.primarySizeDesktop) * sizeScaleForKind(profile);
@@ -2408,9 +3325,19 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     }
 
                     moteGeo.setDrawRange(0, activeMoteCount);
+                    moteMat.uniforms.uOpacity.value = isDark ? profile.moteOpacityDark : profile.moteOpacityLight;
+                    moteMat.uniforms.uProjScale.value = curProjScale;
 
                     bfGeo.setDrawRange(0, activeBfCount);
                     bfPoints.visible = activeBfCount > 0;
+
+                    dfGeo.setDrawRange(0, activeDfCount);
+                    dfMat.uniforms.uProjScale.value = curProjScale;
+                    dfPoints.visible = activeDfCount > 0;
+
+                    beeGeo.setDrawRange(0, activeBeeCount);
+                    beeMat.uniforms.uProjScale.value = curProjScale;
+                    beePoints.visible = activeBeeCount > 0;
 
                     lanGeo.setDrawRange(0, activeLanCount);
                     lanPoints.visible = activeLanCount > 0;
@@ -2418,39 +3345,75 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     for (const sm of swayMaterials) {
                         sm.uniforms.uWindStrength.value = profile.windStrength;
                     }
-                    birdMat.uniforms.uEnabled.value = !isDark && profile.birdsEnabledLight ? 1.0 : 0.0;
+                    birdMat.uniforms.uFlockMode.value = !isDark ? birdFlockModeCode(profile.birdFlockStyle) : 0.0;
+                    egretMat.uniforms.uEnabled.value = !isDark && profile.egretEnabledLight ? 1.0 : 0.0;
+                    meshEgret.visible = !isDark && profile.egretEnabledLight;
+                    swimFishMat.uniforms.uCount.value = profile.swimmingFishCount;
+                    meshSwimFish.visible = profile.swimmingFishCount > 0;
+                    eaveLanternMat.uniforms.uWindStrength.value = profile.windStrength;
                     valleyMat.uniforms.uWindStrength.value = profile.windStrength;
                     valleyMat.uniforms.uRainRipples.value = profile.rainRippleStrength;
                     valleyMat.uniforms.uRainSplash.value = profile.rainSplashStrength;
-                    valleyMat.uniforms.uStudioGlowBoost.value = profile.studioGlowBoost;
-                    mistMat.uniforms.uOpacity.value = mistBaseOpacity * profile.mistOpacityBoost;
-                    mistMat.uniforms.uCloudCover.value = profile.cloudCover;
-                    mistMat.uniforms.uCloudColor.value.set(
-                        isDark ? profile.cloudColorDark : profile.cloudColorLight,
-                    );
-                    mistMat.uniforms.uCloudShadow.value.set(isDark ? '#0b192c' : profile.cloudShadowLight);
                     mistMat.uniforms.uWindStrength.value = profile.windStrength;
-
-                    windGustMat.uniforms.uGustStrength.value = profile.windGustStrength;
-                    meshWindGust.visible = profile.windGustStrength > 0.01;
-
                     koiFishMat.uniforms.uInterval.value = profile.fishJumpIntervalSec;
                     meshKoiFish.visible = profile.fishJumpIntervalSec > 0.5;
-
                     chimneySmoke.mat.uniforms.uOpacity.value = chimneySmoke.baseOpacity * profile.smokeOpacityBoost;
                     chimneySmoke.mesh.rotation.z = -0.34 - profile.windStrength * 0.06;
                     teacupSteam.mat.uniforms.uOpacity.value = teacupSteam.baseOpacity * profile.smokeOpacityBoost;
-                    godRayMat.uniforms.uStrength.value = isDark ? 0 : profile.godRayStrengthLight;
-                    meshGodRays.visible = !isDark && profile.godRayStrengthLight > 0.005;
+                    skyMat.uniforms.uMoonPhase.value = isDark ? moonPhaseCode(profile.moonPhaseDark) : 0;
 
-                    atmoMat.uniforms.uTintColor.value.set(
+                    // Continuous crossfade targets (snapped immediately on initial setup, smooth ~0.6s transition later)
+                    lerpState.atmoColTarget.set(
                         isDark ? profile.atmosphereColorDark : profile.atmosphereColorLight,
                     );
-                    atmoMat.uniforms.uTintOpacity.value = isDark
-                        ? profile.atmosphereOpacityDark
-                        : profile.atmosphereOpacityLight;
-                    skyMat.uniforms.uMoonPhase.value = isDark ? moonPhaseCode(profile.moonPhaseDark) : 0;
-                    skyMat.uniforms.uMoonGlow.value = isDark ? profile.moonGlowDark : 0;
+                    lerpState.atmoOpTarget = isDark ? profile.atmosphereOpacityDark : profile.atmosphereOpacityLight;
+                    lerpState.mistOpTarget = mistBaseOpacity * profile.mistOpacityBoost;
+                    lerpState.cloudCoverTarget = profile.cloudCover;
+                    lerpState.cloudColTarget.set(isDark ? profile.cloudColorDark : profile.cloudColorLight);
+                    lerpState.cloudShadowTarget.set(isDark ? '#0b192c' : profile.cloudShadowLight);
+                    lerpState.godRayTarget = isDark ? 0 : profile.godRayStrengthLight;
+                    lerpState.windGustTarget = profile.windGustStrength;
+                    lerpState.studioGlowTarget = profile.studioGlowBoost;
+                    lerpState.moonGlowTarget = isDark ? profile.moonGlowDark : 0;
+                    lerpState.eaveLanternTarget = profile.eaveLanternsEnabled ? 1 : 0;
+                    for (const fk of FAUNA_KEYS) {
+                        lerpState.faunaTarget[fk] = faunaTargetOpacity(fk, profile);
+                    }
+
+                    if (!firstProfileApplied) {
+                        firstProfileApplied = true;
+                        lerpState.atmoColCur.copy(lerpState.atmoColTarget);
+                        lerpState.atmoOpCur = lerpState.atmoOpTarget;
+                        lerpState.mistOpCur = lerpState.mistOpTarget;
+                        lerpState.cloudCoverCur = lerpState.cloudCoverTarget;
+                        lerpState.cloudColCur.copy(lerpState.cloudColTarget);
+                        lerpState.cloudShadowCur.copy(lerpState.cloudShadowTarget);
+                        lerpState.godRayCur = lerpState.godRayTarget;
+                        lerpState.windGustCur = lerpState.windGustTarget;
+                        lerpState.studioGlowCur = lerpState.studioGlowTarget;
+                        lerpState.moonGlowCur = lerpState.moonGlowTarget;
+                        lerpState.eaveLanternCur = lerpState.eaveLanternTarget;
+                        for (const fk of FAUNA_KEYS) {
+                            const v = lerpState.faunaTarget[fk];
+                            lerpState.faunaCur[fk] = v;
+                            pFauna[fk].mat.uniforms.uOpacity.value = v;
+                            pFauna[fk].mesh.visible = v > 0.005;
+                        }
+                        atmoMat.uniforms.uTintColor.value.copy(lerpState.atmoColCur);
+                        atmoMat.uniforms.uTintOpacity.value = lerpState.atmoOpCur;
+                        mistMat.uniforms.uOpacity.value = lerpState.mistOpCur;
+                        mistMat.uniforms.uCloudCover.value = lerpState.cloudCoverCur;
+                        mistMat.uniforms.uCloudColor.value.copy(lerpState.cloudColCur);
+                        mistMat.uniforms.uCloudShadow.value.copy(lerpState.cloudShadowCur);
+                        godRayMat.uniforms.uStrength.value = lerpState.godRayCur;
+                        meshGodRays.visible = !isDark && lerpState.godRayCur > 0.005;
+                        windGustMat.uniforms.uGustStrength.value = lerpState.windGustCur;
+                        meshWindGust.visible = lerpState.windGustCur > 0.01;
+                        valleyMat.uniforms.uStudioGlowBoost.value = lerpState.studioGlowCur;
+                        skyMat.uniforms.uMoonGlow.value = lerpState.moonGlowCur;
+                        eaveLanternMat.uniforms.uOpacity.value = lerpState.eaveLanternCur;
+                        meshEaveLanterns.visible = lerpState.eaveLanternCur > 0.005;
+                    }
                 };
 
                 applySeasonProfile(activeSeason);
@@ -2469,6 +3432,9 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     priMat.uniforms.uProjScale.value = curProjScale;
                     secMat.uniforms.uProjScale.value = curProjScale;
                     riverMat.uniforms.uProjScale.value = curProjScale;
+                    moteMat.uniforms.uProjScale.value = curProjScale;
+                    dfMat.uniforms.uProjScale.value = curProjScale;
+                    beeMat.uniforms.uProjScale.value = curProjScale;
                     if (prevW > 0 && prevH > 0) {
                         const sx = curViewW / prevW;
                         const sy = curViewH / prevH;
@@ -2490,6 +3456,20 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                             bfPos[i * 3] *= sx;
                             bfPos[i * 3 + 1] *= sy;
                         }
+                        for (let i = 0; i < MAX_DRAGONFLIES; i++) {
+                            dfPerchA[i * 2] *= sx;
+                            dfPerchA[i * 2 + 1] *= sy;
+                            dfPerchB[i * 2] *= sx;
+                            dfPerchB[i * 2 + 1] *= sy;
+                            dfPos[i * 3] *= sx;
+                            dfPos[i * 3 + 1] *= sy;
+                        }
+                        for (let i = 0; i < MAX_BEES; i++) {
+                            beeBase[i * 3] *= sx;
+                            beeBase[i * 3 + 1] *= sy;
+                            beePos[i * 3] *= sx;
+                            beePos[i * 3 + 1] *= sy;
+                        }
                         for (let i = 0; i < MAX_LANTERNS; i++) {
                             lanPos[i * 3] *= sx;
                             lanPos[i * 3 + 1] *= sy;
@@ -2498,6 +3478,8 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                         secPosAttr.needsUpdate = true;
                         motePosAttr.needsUpdate = true;
                         bfPosAttr.needsUpdate = true;
+                        dfPosAttr.needsUpdate = true;
+                        beePosAttr.needsUpdate = true;
                         lanPosAttr.needsUpdate = true;
                     }
                     syncCamera();
@@ -2512,6 +3494,9 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                 let pointerNormY = 0;
                 let pointerWeight = 0;
                 let pointerActive = false;
+                let catReactPulse = 0;
+                let catReactCooldown = 0;
+                let lanternHoverBoost = 0;
 
                 renderer.render(scene, camera);
 
@@ -2535,11 +3520,77 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                     normY = smoothParallaxStep(normY, blended.y, dt);
                     syncCamera();
 
-                    // 2) Update all living shaders (sky, birds, clouds/mist, valley water/waterfall, Koi fish, wind gusts, 8 swaying flora planes)
+                    // 1b) Smooth 0.6s seasonal crossfade interpolation across month changes
+                    const crossK = dt > 0 ? 1 - Math.exp(-5.5 * dt) : 0;
+                    if (crossK > 0) {
+                        lerpState.atmoColCur.lerp(lerpState.atmoColTarget, crossK);
+                        lerpState.atmoOpCur += (lerpState.atmoOpTarget - lerpState.atmoOpCur) * crossK;
+                        lerpState.mistOpCur += (lerpState.mistOpTarget - lerpState.mistOpCur) * crossK;
+                        lerpState.cloudCoverCur += (lerpState.cloudCoverTarget - lerpState.cloudCoverCur) * crossK;
+                        lerpState.cloudColCur.lerp(lerpState.cloudColTarget, crossK);
+                        lerpState.cloudShadowCur.lerp(lerpState.cloudShadowTarget, crossK);
+                        lerpState.godRayCur += (lerpState.godRayTarget - lerpState.godRayCur) * crossK;
+                        lerpState.windGustCur += (lerpState.windGustTarget - lerpState.windGustCur) * crossK;
+                        lerpState.studioGlowCur += (lerpState.studioGlowTarget - lerpState.studioGlowCur) * crossK;
+                        lerpState.moonGlowCur += (lerpState.moonGlowTarget - lerpState.moonGlowCur) * crossK;
+                        lerpState.eaveLanternCur += (lerpState.eaveLanternTarget - lerpState.eaveLanternCur) * crossK;
+                        for (const fk of FAUNA_KEYS) {
+                            lerpState.faunaCur[fk] += (lerpState.faunaTarget[fk] - lerpState.faunaCur[fk]) * crossK;
+                            const v = lerpState.faunaCur[fk];
+                            pFauna[fk].mat.uniforms.uOpacity.value = v;
+                            pFauna[fk].mesh.visible = v > 0.005;
+                        }
+                        atmoMat.uniforms.uTintColor.value.copy(lerpState.atmoColCur);
+                        atmoMat.uniforms.uTintOpacity.value = lerpState.atmoOpCur;
+                        mistMat.uniforms.uOpacity.value = lerpState.mistOpCur;
+                        mistMat.uniforms.uCloudCover.value = lerpState.cloudCoverCur;
+                        mistMat.uniforms.uCloudColor.value.copy(lerpState.cloudColCur);
+                        mistMat.uniforms.uCloudShadow.value.copy(lerpState.cloudShadowCur);
+                        godRayMat.uniforms.uStrength.value = lerpState.godRayCur;
+                        meshGodRays.visible = !isDark && lerpState.godRayCur > 0.005;
+                        windGustMat.uniforms.uGustStrength.value = lerpState.windGustCur;
+                        meshWindGust.visible = lerpState.windGustCur > 0.01;
+                        valleyMat.uniforms.uStudioGlowBoost.value = lerpState.studioGlowCur;
+                        skyMat.uniforms.uMoonGlow.value = lerpState.moonGlowCur;
+                        eaveLanternMat.uniforms.uOpacity.value = lerpState.eaveLanternCur;
+                        meshEaveLanterns.visible = lerpState.eaveLanternCur > 0.005;
+                    }
+
+                    // 1c) Subtle pointer hover Easter egg: gentle cat tail flick + eave lantern swing breeze
+                    catReactCooldown = Math.max(0, catReactCooldown - dt);
+                    catReactPulse = Math.max(0, catReactPulse - dt * 0.85);
+                    let targetHoverLantern = 0;
+                    if (pointerActive && dt > 0) {
+                        const px = pointerNormX * 0.5 + 0.5;
+                        const py = pointerNormY * 0.5 + 0.5;
+                        if (lerpState.faunaCur.cat > 0.5 && Math.hypot(px - 0.726, py - 0.615) < 0.055 && catReactCooldown <= 0) {
+                            catReactPulse = 1.0;
+                            catReactCooldown = 3.5;
+                        }
+                        if (
+                            lerpState.eaveLanternCur > 0.5 &&
+                            (Math.hypot(px - 0.578, py - 0.51) < 0.06 || Math.hypot(px - 0.745, py - 0.51) < 0.06)
+                        ) {
+                            targetHoverLantern = 1.0;
+                        }
+                    }
+                    lanternHoverBoost += (targetHoverLantern - lanternHoverBoost) * (dt > 0 ? 1 - Math.exp(-6.0 * dt) : 0);
+
+                    // 2) Update all living shaders (sky, birds, egret, swimFish, 6 static fauna props, eaveLanterns, clouds/mist, valley, Koi, gusts, 8 flora planes)
                     skyMat.uniforms.uTime.value = elapsedSec;
                     birdMat.uniforms.uTime.value = elapsedSec;
+                    egretMat.uniforms.uTime.value = elapsedSec;
                     valleyMat.uniforms.uTime.value = elapsedSec;
+                    swimFishMat.uniforms.uTime.value = elapsedSec;
                     mistMat.uniforms.uTime.value = elapsedSec;
+                    for (const fk of FAUNA_KEYS) {
+                        if (pFauna[fk].mesh.visible) {
+                            pFauna[fk].mat.uniforms.uTime.value = elapsedSec;
+                        }
+                    }
+                    pFauna.cat.mat.uniforms.uReactPulse.value = catReactPulse;
+                    eaveLanternMat.uniforms.uTime.value = elapsedSec;
+                    eaveLanternMat.uniforms.uHoverBoost.value = lanternHoverBoost;
                     koiFishMat.uniforms.uTime.value = elapsedSec;
                     godRayMat.uniforms.uTime.value = elapsedSec;
                     windGustMat.uniforms.uTime.value = elapsedSec;
@@ -2549,9 +3600,9 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
 
                     // Synchronize subtle breeze gust pulse with illustrated curling wind ribbons!
                     const gustPulse =
-                        activeSeason.windGustStrength > 0.01
+                        lerpState.windGustCur > 0.01
                             ? Math.max(0, Math.sin(((elapsedSec + 1.4) / 8.2) * Math.PI * 2)) *
-                              activeSeason.windGustStrength *
+                              lerpState.windGustCur *
                               0.32
                             : 0;
                     const liveWind = activeSeason.windStrength + gustPulse;
@@ -2560,9 +3611,10 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                         sm.uniforms.uWindStrength.value = liveWind;
                     }
                     valleyMat.uniforms.uWindStrength.value = liveWind;
+                    eaveLanternMat.uniforms.uWindStrength.value = liveWind;
                     pStudioGlow.mat.opacity =
                         glowBaseOpacity *
-                        activeSeason.studioGlowBoost *
+                        lerpState.studioGlowCur *
                         (0.86 + 0.14 * Math.sin(elapsedSec * 1.25));
 
                     updateBoatTransform(elapsedSec);
@@ -2674,26 +3726,29 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                         riverAlphaAttr.needsUpdate = true;
                     }
 
-                    // 5) Step sun motes / nocturnal fireflies
+                    // 5) Step sun motes / independent twinkling nocturnal fireflies
                     for (let i = 0; i < activeMoteCount; i++) {
-                        const phase = moteSeed[i * 4];
-                        const spdY = moteSeed[i * 4 + 1];
-                        const sway = moteSeed[i * 4 + 2];
+                        const phase = moteSeed[i * 5];
+                        const spdY = moteSeed[i * 5 + 1];
+                        const sway = moteSeed[i * 5 + 2];
+                        const blinkFreq = moteSeed[i * 5 + 3];
                         if (isDark) {
                             motePos[i * 3] += Math.sin(elapsedSec * 0.8 + phase) * sway * dt;
                             motePos[i * 3 + 1] += spdY * dt;
                             if (motePos[i * 3 + 1] > 0.46 * curViewH) resetMote(i, false);
+                            const pulse = 0.5 + 0.5 * Math.sin(elapsedSec * blinkFreq + phase * 1.7);
+                            moteAlpha[i] = 0.14 + 0.86 * Math.pow(pulse, 3.2);
                         } else {
                             motePos[i * 3] += (sway * 0.35 + Math.sin(elapsedSec * 0.55 + phase) * sway * 0.3) * dt;
                             motePos[i * 3 + 1] -= spdY * 0.5 * dt;
                             if (motePos[i * 3 + 1] < -0.48 * curViewH || motePos[i * 3] > 0.54 * curViewW) {
                                 resetMote(i, false);
                             }
+                            moteAlpha[i] = 0.72 + 0.28 * Math.sin(elapsedSec * 1.3 + phase);
                         }
                     }
                     motePosAttr.needsUpdate = true;
-                    const baseMoteOp = isDark ? activeSeason.moteOpacityDark : activeSeason.moteOpacityLight;
-                    moteMat.opacity = baseMoteOp * (0.84 + 0.16 * Math.sin(elapsedSec * 1.35));
+                    moteAlphaAttr.needsUpdate = true;
 
                     // 6) Step summer fluttering butterflies hovering over river & bridge (Light mode)
                     if (activeBfCount > 0) {
@@ -2706,6 +3761,54 @@ const HeroLayeredParallaxThree: React.FC<HeroLayeredParallaxThreeProps> = ({
                                 Math.sin(elapsedSec * 6.5 + ph) * 0.004 * curViewH;
                         }
                         bfPosAttr.needsUpdate = true;
+                    }
+
+                    // 6b) Step hover-and-dart summer dragonflies over river & bridge (Light Th5..7)
+                    if (activeDfCount > 0) {
+                        for (let i = 0; i < activeDfCount; i++) {
+                            const cyc = ((elapsedSec + dfPhase[i]) % 5.6) / 5.6;
+                            const ax = dfPerchA[i * 2];
+                            const ay = dfPerchA[i * 2 + 1];
+                            const bx = dfPerchB[i * 2];
+                            const by = dfPerchB[i * 2 + 1];
+                            let lerpAmt = 0;
+                            if (cyc >= 0.60 && cyc < 0.76) {
+                                const u = (cyc - 0.60) / 0.16;
+                                lerpAmt = u * u * (3 - 2 * u);
+                            } else if (cyc >= 0.76 && cyc < 0.92) {
+                                lerpAmt = 1;
+                            } else if (cyc >= 0.92) {
+                                const u = (cyc - 0.92) / 0.08;
+                                lerpAmt = 1 - u * u * (3 - 2 * u);
+                            }
+                            const hoverX = Math.sin(elapsedSec * 14.0 + i * 2.1) * 0.0018 * curViewW;
+                            const hoverY = Math.cos(elapsedSec * 11.5 + i * 1.7) * 0.0022 * curViewH;
+                            dfPos[i * 3] = ax + (bx - ax) * lerpAmt + hoverX;
+                            dfPos[i * 3 + 1] = ay + (by - ay) * lerpAmt + hoverY;
+                            const heading = Math.atan2(by - ay, bx - ax) - Math.PI * 0.5;
+                            dfRot[i] = cyc >= 0.92 ? heading + Math.PI : heading + Math.sin(elapsedSec * 2.2 + i) * 0.10;
+                            dfTilt[i] = 0.75 + 0.25 * Math.sin(elapsedSec * 28.0 + i);
+                        }
+                        dfPosAttr.needsUpdate = true;
+                        dfRotAttr.needsUpdate = true;
+                        dfTiltAttr.needsUpdate = true;
+                    }
+
+                    // 6c) Step spring bees orbiting lower garden flower bushes (Light Th3..4)
+                    if (activeBeeCount > 0) {
+                        for (let i = 0; i < activeBeeCount; i++) {
+                            const ph = beeBase[i * 3 + 2];
+                            const t = elapsedSec * 1.55 + ph;
+                            const rx = 0.022 * curViewW;
+                            const ry = 0.018 * curViewH;
+                            const dx = Math.cos(t) * rx;
+                            const dy = Math.cos(t * 2.0) * 2.0 * ry;
+                            beePos[i * 3] = beeBase[i * 3] + Math.sin(t) * rx;
+                            beePos[i * 3 + 1] = beeBase[i * 3 + 1] + Math.sin(t * 2.0) * ry;
+                            beeRot[i] = Math.atan2(dy, dx) - Math.PI * 0.5;
+                        }
+                        beePosAttr.needsUpdate = true;
+                        beeRotAttr.needsUpdate = true;
                     }
 
                     // 7) Step distant Mid-Autumn / Tet sky lanterns behind L1 ridge (Dark mode)

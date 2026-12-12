@@ -11,7 +11,9 @@
     "build": "tsc -b && vite build",
     "build:seo": "npm run build && node scripts/prerender.mjs && node scripts/seo-smoke.mjs",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run && npm run test:scripts",
+    "test:scripts": "node --test scripts/prerender.test.mjs scripts/routing.test.mjs scripts/hero-contrast-qa.test.mjs",
+    "qa:hero": "node scripts/hero-contrast-qa.mjs",
     "test:watch": "vitest",
     "postinstall": "node -e \"const fs=require('fs'),{execSync}=require('child_process'),p='public/tinymce';if(!fs.existsSync(p))fs.cpSync('node_modules/tinymce',p,{recursive:true});if(!process.env.VERCEL&&!process.env.CI)execSync('npx puppeteer browsers install chrome',{stdio:'inherit'})\""
   },

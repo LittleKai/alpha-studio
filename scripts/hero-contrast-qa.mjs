@@ -337,13 +337,8 @@ async function runCase(browser, url, theme, width, height) {
         const unexpectedConsoleErrors = consoleErrors.filter((msg) => !isExpectedExternalCorsConsole(msg));
         const corsBlockedCount = consoleErrors.length - unexpectedConsoleErrors.length;
 
-        const expectedTierSuffix = width >= 768 ? '.webp' : '-sm.webp';
         const okAssets = heroAssetUrls.filter((a) => a.status >= 200 && a.status < 400);
-        const tierOk =
-            okAssets.length >= 3 &&
-            okAssets.every((a) =>
-                width >= 768 ? !a.url.endsWith('-sm.webp') : a.url.endsWith(expectedTierSuffix),
-            );
+        const tierOk = evaluateHeroAssetTier(heroAssetUrls, width);
 
         const desktopClipFail = width >= 1024 && layout.ctaBottom !== null && layout.ctaBottom > layout.innerHeight - 12;
         const passed =
@@ -478,7 +473,39 @@ async function main() {
     }
 }
 
-main().catch((err) => {
-    console.error(err);
-    process.exit(2);
-});
+function toPathname(rawUrl) {
+    try {
+        return new URL(rawUrl, 'http://localhost').pathname;
+    } catch {
+        return String(rawUrl || '');
+    }
+}
+
+export function evaluateHeroAssetTier(heroAssetUrls, width) {
+    if (!Array.isArray(heroAssetUrls) || heroAssetUrls.length === 0) return false;
+    const expectedTierSuffix = width >= 768 ? '.webp' : '-sm.webp';
+    const okAssets = heroAssetUrls.filter((a) => a && a.status >= 200 && a.status < 400);
+    if (okAssets.length !== heroAssetUrls.length) return false;
+
+    const tieredPaths = okAssets
+        .map((a) => toPathname(a.url))
+        .filter((p) => !p.includes('/images/hero-layered/fauna/'));
+    return (
+        tieredPaths.length >= 3 &&
+        tieredPaths.every((p) => (width >= 768 ? !p.endsWith('-sm.webp') : p.endsWith(expectedTierSuffix)))
+    );
+}
+
+const samePath = (a, b) =>
+    process.platform === 'win32'
+        ? path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase()
+        : path.resolve(a) === path.resolve(b);
+
+const isDirectRun = Boolean(process.argv[1]) && samePath(process.argv[1], fileURLToPath(import.meta.url));
+
+if (isDirectRun) {
+    main().catch((err) => {
+        console.error(err);
+        process.exit(2);
+    });
+}

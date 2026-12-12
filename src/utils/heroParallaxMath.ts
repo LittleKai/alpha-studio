@@ -80,6 +80,20 @@ export interface HeroDioramaUrls {
     reeds: string;
     canopy: string;
     desk: string;
+    fauna: {
+        cat: string;
+        shiba: string;
+        rabbit: string;
+        squirrel: string;
+        deer: string;
+        heron: string;
+        frog: string;
+        hedgehog: string;
+        snowFox: string;
+        redFox: string;
+        turtle: string;
+        owl: string;
+    };
 }
 
 export const HERO_MOTION_CONFIG = {
@@ -115,6 +129,20 @@ export function getHeroDioramaUrls(
         reeds: `${base}/l8-reeds${suffix}.webp`,
         canopy: `${base}/l9-canopy${suffix}.webp`,
         desk: `${base}/l10-desk${suffix}.webp`,
+        fauna: {
+            cat: '/images/hero-layered/fauna/l-fauna-cat.webp',
+            shiba: '/images/hero-layered/fauna/l-fauna-shiba.webp',
+            rabbit: '/images/hero-layered/fauna/l-fauna-rabbit.webp',
+            squirrel: '/images/hero-layered/fauna/l-fauna-squirrel.webp',
+            deer: '/images/hero-layered/fauna/l-fauna-deer.webp',
+            heron: '/images/hero-layered/fauna/l-fauna-heron.webp',
+            frog: '/images/hero-layered/fauna/l-fauna-frog.webp',
+            hedgehog: '/images/hero-layered/fauna/l-fauna-hedgehog.webp',
+            snowFox: '/images/hero-layered/fauna/l-fauna-snow-fox.webp',
+            redFox: '/images/hero-layered/fauna/l-fauna-red-fox.webp',
+            turtle: '/images/hero-layered/fauna/l-fauna-turtle.webp',
+            owl: '/images/hero-layered/fauna/l-fauna-owl.webp',
+        },
     };
 }
 

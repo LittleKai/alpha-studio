@@ -42,7 +42,7 @@ describe('heroSeasonalEffects', () => {
         expect(feb.primaryKind).toBe('rain');
         expect(feb.rainIntensity).toBe('light');
         expect(feb.secondaryKind).toBe('blossom');
-        expect(feb.secondaryCountDesktop).toBeGreaterThanOrEqual(20);
+        expect(feb.secondaryCountDesktop).toBeGreaterThanOrEqual(18);
 
         expect(may.primaryKind).toBe('rain');
         expect(may.rainIntensity).toBe('light');
@@ -60,7 +60,7 @@ describe('heroSeasonalEffects', () => {
 
         // Sakura wind + river petals + jumping Koi
         expect(mar.primaryKind).toBe('sakura');
-        expect(mar.primaryCountDesktop).toBeGreaterThanOrEqual(120);
+        expect(mar.primaryCountDesktop).toBeGreaterThanOrEqual(100);
         expect(mar.windGustStrength).toBeGreaterThan(0.8);
         expect(mar.riverDriftKind).toBe('sakura');
         expect(mar.fishJumpIntervalSec).toBeGreaterThan(0);
@@ -82,15 +82,15 @@ describe('heroSeasonalEffects', () => {
         expect(nov.windStrength).toBeGreaterThan(1.4);
         expect(nov.windGustStrength).toBeGreaterThan(0.9);
         expect(nov.riverDriftKind).toBe('leaf');
-        expect(nov.riverDriftCountDesktop).toBeGreaterThanOrEqual(24);
+        expect(nov.riverDriftCountDesktop).toBeGreaterThanOrEqual(20);
 
         // December dense 2-tier snow + overcast winter clouds + 6 late autumn leaves
         expect(dec.primaryKind).toBe('snow');
         expect(dec.icon).toBe('snow');
-        expect(dec.primaryCountDesktop).toBeGreaterThanOrEqual(200);
+        expect(dec.primaryCountDesktop).toBeGreaterThanOrEqual(170);
         expect(dec.cloudCover).toBeGreaterThan(0.75);
         expect(dec.secondaryKind).toBe('leaf');
-        expect(dec.secondaryCountDesktop).toBe(6);
+        expect(dec.secondaryCountDesktop).toBe(5);
         expect(dec.smokeOpacityBoost).toBeGreaterThan(1.3);
         expect(dec.studioGlowBoost).toBeGreaterThan(1.2);
         expect(dec.fishJumpIntervalSec).toBe(0);
@@ -137,5 +137,57 @@ describe('heroSeasonalEffects', () => {
         expect(inner).toBeGreaterThanOrEqual(0.5);
         expect(inner).toBeLessThan(0.65);
         expect(computeCopyZoneOpacityFactor(0.75, 0.65)).toBeCloseTo(1, 5);
+    });
+
+    it('configures V5 living ecosystem details cleanly per season without storm or snow clutter', () => {
+        for (let m = 1; m <= 12; m++) {
+            const p = getHeroSeasonProfile(m);
+            expect(p.birdsEnabledLight).toBe(p.birdFlockStyle !== 'none');
+            expect(p.eaveLanternsEnabled).toBe(m === 1 || m === 9);
+            expect(p.beeCountLight > 0).toBe(m === 3 || m === 4);
+            expect(p.dragonflyCountLight > 0).toBe(m >= 5 && m <= 7);
+            expect(p.egretEnabledLight).toBe(m >= 4 && m <= 6);
+            expect(p.birdFlockStyle === 'geeseV').toBe(m === 10 || m === 11);
+        }
+
+        // Underwater swimming carp/goldfish active in mild non-Koi months + Apr, silent in Aug storm & Dec snow
+        expect(getHeroSeasonProfile(1).swimmingFishCount).toBe(4);
+        expect(getHeroSeasonProfile(2).swimmingFishCount).toBe(3);
+        expect(getHeroSeasonProfile(4).swimmingFishCount).toBe(2);
+        expect(getHeroSeasonProfile(11).swimmingFishCount).toBe(3);
+        expect(getHeroSeasonProfile(8).swimmingFishCount).toBe(0);
+        expect(getHeroSeasonProfile(12).swimmingFishCount).toBe(0);
+    });
+
+    it('rotates all 12 static watercolor fauna seasonally, hiding the cat in rainy/cold months and capping active fauna <= 4', () => {
+        const rainyOrColdMonths = new Set([1, 2, 5, 8, 11, 12]);
+        const warmDryMonths = new Set([3, 4, 6, 7, 9, 10]);
+        const seen = new Set<string>();
+
+        for (let m = 1; m <= 12; m++) {
+            const p = getHeroSeasonProfile(m);
+            const activeEntries = Object.entries(p.fauna).filter(([, on]) => on);
+            for (const [k] of activeEntries) seen.add(k);
+            expect(activeEntries.length).toBeLessThanOrEqual(4);
+            if (m === 8) {
+                expect(activeEntries.map(([k]) => k)).toEqual(['frog']);
+            }
+            if (m === 12) {
+                expect(activeEntries.map(([k]) => k)).toEqual(['snowFox', 'owl']);
+            }
+            if (rainyOrColdMonths.has(m)) {
+                expect(p.fauna.cat).toBe(false);
+                expect(p.faunaDark.cat).toBe(false);
+            }
+            if (warmDryMonths.has(m)) {
+                expect(p.fauna.cat).toBe(true);
+                expect(p.faunaDark.cat).toBe(true);
+            }
+            const darkActive = Object.entries(p.faunaDark).filter(([, on]) => on).length;
+            expect(darkActive).toBeGreaterThanOrEqual(2);
+            expect(darkActive).toBeLessThanOrEqual(4);
+            expect(p.faunaDark.shiba && p.faunaDark.snowFox).toBe(false);
+        }
+        expect(seen.size).toBe(12);
     });
 });

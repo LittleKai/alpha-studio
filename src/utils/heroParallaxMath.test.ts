@@ -158,6 +158,12 @@ describe('heroParallaxMath', () => {
         expect(darkSm.ginkgo).toBe('/images/hero-layered/dark/diorama/l1c-ginkgo-sm.webp');
         expect(darkSm.tallPine).toBe('/images/hero-layered/dark/diorama/l1d-tallpine-sm.webp');
         expect(darkSm.poster).toBe('/images/hero-layered/dark/diorama/l0-poster-sm.webp');
+        expect(lightUrls.fauna.cat).toBe('/images/hero-layered/fauna/l-fauna-cat.webp');
+        expect(lightUrls.fauna.frog).toBe('/images/hero-layered/fauna/l-fauna-frog.webp');
+        expect(lightUrls.fauna.redFox).toBe('/images/hero-layered/fauna/l-fauna-red-fox.webp');
+        expect(darkSm.fauna.heron).toBe('/images/hero-layered/fauna/l-fauna-heron.webp');
+        expect(darkSm.fauna.snowFox).toBe('/images/hero-layered/fauna/l-fauna-snow-fox.webp');
+        expect(darkSm.fauna.owl).toBe('/images/hero-layered/fauna/l-fauna-owl.webp');
     });
 
     it('keeps idle camera rock-steady at origin and bounds pointer blend and gentle boat wave motion', () => {
