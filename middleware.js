@@ -1,6 +1,16 @@
 const SITE = 'https://giaiphapsangtao.com';
 const STATIC_PAGES = new Set(['/', '/courses', '/about', '/news', '/services', '/contact', '/lien-he', '/studio', '/studio/event-library', '/studio/vietyaku', '/studio/crm', '/studio/vocab', '/studio/led-studio', '/studio/led-studio/app', '/studio/mesh-optimizer', '/studio/generate', '/studio/edit', '/studio/crm/subscription', '/workflow', '/server', '/profile', '/profile/view', '/my-courses', '/wallet', '/admin', '/admin/courses']);
 const LED_SUBRESOURCE_DESTS = new Set(['script', 'style', 'empty', 'image', 'worker']);
+const LED_PUBLIC_GUIDE_PATHS = new Set([
+    '/led-studio/guide.html',
+    '/led-studio/css/guide-manual.css',
+    '/led-studio/js/data/studio-guides.js',
+    '/led-studio/js/guide-reader.js',
+    '/led-studio/favicon.webp',
+    '/led-studio/favicon.ico',
+    '/led-studio/led-studio-logo.webp'
+]);
+const LED_PUBLIC_GUIDE_ASSET_RE = /^\/led-studio\/assets\/guide\/[a-z0-9_-]+\.webp$/i;
 
 const next = (extraHeaders = {}) => new Response(null, { headers: { 'x-middleware-next': '1', ...extraHeaders } });
 const forbiddenLed = () => new Response('Forbidden', {
@@ -88,6 +98,10 @@ export default async function middleware(request) {
     if (!pathname) return forbiddenLed();
 
     if (/^\/led-studio(?:\/|$)/i.test(pathname)) {
+        const lowerPath = pathname.toLowerCase();
+        if (LED_PUBLIC_GUIDE_PATHS.has(lowerPath) || LED_PUBLIC_GUIDE_ASSET_RE.test(lowerPath)) {
+            return next();
+        }
         const gateMode = String((typeof process !== 'undefined' && process.env?.LUMI_STUDIO_GATE) || 'enforce').toLowerCase();
         if (gateMode === 'off') return next();
 

@@ -19,6 +19,17 @@ test('unknown pages return 404; public detail URLs verify existence and fail saf
         assert.equal((await middleware(request('/studio/led-studio/app?share=abc123'))).headers.get('x-middleware-next'), '1');
         assert.equal((await middleware(request('/studio/mesh-optimizer'))).headers.get('x-middleware-next'), '1');
         assert.equal((await middleware(new Request('https://giaiphapsangtao.com/led-studio/index.html?share=1', { headers: { 'sec-fetch-dest': 'document' } }))).status, 307);
+        assert.equal((await middleware(new Request('https://giaiphapsangtao.com/led-studio/guide.html?lang=vi', { headers: { 'sec-fetch-dest': 'document', 'sec-fetch-site': 'none' } }))).headers.get('x-middleware-next'), '1');
+        for (const guideAsset of [
+            '/led-studio/css/guide-manual.css',
+            '/led-studio/js/data/studio-guides.js',
+            '/led-studio/js/guide-reader.js',
+            '/led-studio/assets/guide/01-stage-mapping.webp'
+        ]) {
+            assert.equal((await middleware(request(guideAsset))).headers.get('x-middleware-next'), '1', `Public guide resource ${guideAsset} must bypass ticket gate`);
+        }
+        assert.equal((await middleware(request('/led-studio/assets/guide/%2e%2e/pilot/audio_line_array_01.glb'))).status, 403);
+        assert.equal((await middleware(request('/led-studio/assets/guide/hack.js'))).status, 403);
         assert.equal((await middleware(request('/led-studio'))).status, 403);
         assert.equal((await middleware(request('/led-studio/js/lumi-studio.min.js'))).status, 403);
         assert.equal((await middleware(request('/%6Ced-studio/js/lumi-studio.min.js'))).status, 403);

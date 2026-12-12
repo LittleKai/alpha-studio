@@ -23,6 +23,8 @@ export default function LedStudioAppPage() {
   const [searchParams] = useSearchParams();
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const shareToken = searchParams.get('share')?.trim() || null;
+  const openGuideAction = searchParams.get('openGuideAction')?.trim().replace(/[^a-z0-9_]/gi, '') || null;
+  const openGuideTour = searchParams.get('openGuideTour')?.trim().replace(/[^a-z0-9_]/gi, '') || null;
 
   const [gateState, setGateState] = useState<LedStudioGateState>('idle');
   const gateStateRef = useRef<LedStudioGateState>('idle');
@@ -264,6 +266,8 @@ export default function LedStudioAppPage() {
   if (gateState === 'ready') {
     const iframeParams = new URLSearchParams();
     if (shareToken) iframeParams.set('share', shareToken);
+    if (openGuideAction) iframeParams.set('openGuideAction', openGuideAction);
+    if (openGuideTour) iframeParams.set('openGuideTour', openGuideTour);
     if (LED_STUDIO_API_BASE) iframeParams.set('apiBase', LED_STUDIO_API_BASE);
     const iframeQuery = iframeParams.toString();
     const iframeSrc = `/led-studio/index.html${iframeQuery ? `?${iframeQuery}` : ''}`;

@@ -59,6 +59,8 @@ const LedStudioPage: React.FC = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const shareToken = searchParams.get('share')?.trim();
+    const openGuideAction = searchParams.get('openGuideAction')?.trim();
+    const openGuideTour = searchParams.get('openGuideTour')?.trim();
 
     const [slide, setSlide] = useState(0);
     const [showZoomModal, setShowZoomModal] = useState(false);
@@ -128,8 +130,8 @@ const LedStudioPage: React.FC = () => {
         };
     }, [shareToken]);
 
-    // Preserve ?share= links shared prior to introducing the showcase page
-    if (shareToken) {
+    // Preserve ?share= links shared prior to introducing the showcase page, and forward guide deep-links
+    if (shareToken || openGuideAction || openGuideTour) {
         return <Navigate to={`/studio/led-studio/app?${searchParams.toString()}`} replace />;
     }
 
