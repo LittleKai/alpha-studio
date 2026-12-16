@@ -20,11 +20,22 @@ const TICKET_RENEW_INTERVAL_MS = 10 * 60 * 1000;
 export default function LedStudioAppPage() {
   const { t, language } = useTranslation();
   const { user, token, isAuthenticated, isLoading: authLoading } = useAuth();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const shareToken = searchParams.get('share')?.trim() || null;
   const openGuideAction = searchParams.get('openGuideAction')?.trim().replace(/[^a-z0-9_]/gi, '') || null;
   const openGuideTour = searchParams.get('openGuideTour')?.trim().replace(/[^a-z0-9_]/gi, '') || null;
+  const bridgeReadyParam = searchParams.get('bridge')?.trim().toLowerCase() === 'ready';
+  const pendingBridgeReadyRef = useRef<boolean>(false);
+
+  // Consume ?bridge=ready once at top-level so F5 / reload does not re-trigger the probe/toast
+  useEffect(() => {
+    if (!bridgeReadyParam) return;
+    pendingBridgeReadyRef.current = true;
+    const next = new URLSearchParams(searchParams);
+    next.delete('bridge');
+    setSearchParams(next, { replace: true });
+  }, [bridgeReadyParam, searchParams, setSearchParams]);
 
   const [gateState, setGateState] = useState<LedStudioGateState>('idle');
   const gateStateRef = useRef<LedStudioGateState>('idle');
@@ -83,6 +94,10 @@ export default function LedStudioAppPage() {
     );
     if (slotSummary) {
       postSlotsToIframe(slotSummary);
+    }
+    if (pendingBridgeReadyRef.current) {
+      pendingBridgeReadyRef.current = false;
+      win.postMessage({ type: 'ALPHA_BRIDGE_READY_SIGNAL' }, window.location.origin);
     }
   }, [language, token, user, shareToken, verifiedSharePassword, slotSummary, postSlotsToIframe]);
 

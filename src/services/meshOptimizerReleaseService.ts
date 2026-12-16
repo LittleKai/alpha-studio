@@ -1,7 +1,7 @@
 export const MESH_OPTIMIZER_RELEASE_BASE_URL =
     'https://download.giaiphapsangtao.com/file/alpha-studio/mesh-optimizer-app';
 // ponytail: keep synced when B2 retention (KeepVersions=3) prunes older versions
-const MESH_OPTIMIZER_FALLBACK_VERSION = '1.3.0';
+const MESH_OPTIMIZER_FALLBACK_VERSION = '1.5.1';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 interface ReleaseAsset {
@@ -49,14 +49,14 @@ export const MESH_OPTIMIZER_RELEASE_METADATA_URL = `${MESH_OPTIMIZER_RELEASE_BAS
 export const FALLBACK_MESH_OPTIMIZER_RELEASE: MeshOptimizerReleaseInfo = {
     version: MESH_OPTIMIZER_FALLBACK_VERSION,
     windowsZipUrl: `${MESH_OPTIMIZER_RELEASE_BASE_URL}/releases/alpha-mesh-optimizer-windows-v${MESH_OPTIMIZER_FALLBACK_VERSION}.zip`,
-    windowsSize: 6534923,
+    windowsSize: 78508481,
     macosDmgUrl: `${MESH_OPTIMIZER_RELEASE_BASE_URL}/releases/alpha-mesh-optimizer-macos-v${MESH_OPTIMIZER_FALLBACK_VERSION}.dmg`,
-    macosSize: 11516297,
+    macosSize: 55925084,
     macosCliUrl: `${MESH_OPTIMIZER_RELEASE_BASE_URL}/releases/alpha-mesh-optimizer-macos-cli-v${MESH_OPTIMIZER_FALLBACK_VERSION}.tar.gz`,
-    macosCliSize: 4801399,
+    macosCliSize: 49272486,
     releaseNotes: 'ALPHA Mesh Optimizer release build.',
-    releaseUrl: 'https://github.com/LittleKai/alpha-mesh-optimizer/releases/tag/v1.3.0',
-    publishedAt: '2026-12-02T21:42:51Z',
+    releaseUrl: `https://github.com/LittleKai/alpha-mesh-optimizer/releases/tag/v${MESH_OPTIMIZER_FALLBACK_VERSION}`,
+    publishedAt: '2026-12-14T21:10:34Z',
 };
 
 const normalizeVersion = (value?: string): string => {

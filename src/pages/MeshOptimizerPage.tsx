@@ -107,11 +107,25 @@ const MeshOptimizerPage: React.FC = () => {
     }, [loadRelease]);
 
     const publishedDate = formatReleaseDate(release.publishedAt, language === 'vi' ? 'vi-VN' : 'en-US');
+    const primaryWinUrl = release.windowsInstallerUrl || release.windowsZipUrl;
+    const primaryWinSize = release.windowsInstallerUrl ? release.installerSize : release.windowsSize;
     const primarySizeLabel = formatFileSize(
-        isMacVisitor && release.macosSize ? release.macosSize : release.windowsSize,
+        isMacVisitor && release.macosSize ? release.macosSize : primaryWinSize,
     );
     const macSizeLabel = formatFileSize(release.macosSize);
+    const macCliSizeLabel = formatFileSize(release.macosCliSize);
     const winSizeLabel = formatFileSize(release.windowsSize);
+    const installerSizeLabel = formatFileSize(release.installerSize);
+    const markBridgeOptedIn = useCallback(() => {
+        try {
+            // Preserve explicit user opt-out ('0') and never overwrite alpha_opt_bridge_auto_v1
+            if (window.localStorage.getItem('alpha_opt_bridge_opted_in_v1') === null) {
+                window.localStorage.setItem('alpha_opt_bridge_opted_in_v1', '1');
+            }
+        } catch {
+            // Ignore restricted storage contexts
+        }
+    }, []);
     const releaseMeta = [
         t('studio.hub.cards.meshOptimizer.page.releaseVersion').replace('{{version}}', release.version),
         publishedDate ? t('studio.hub.cards.meshOptimizer.page.releaseDate').replace('{{date}}', publishedDate) : '',
@@ -138,7 +152,7 @@ const MeshOptimizerPage: React.FC = () => {
     const quickStats = [
         { value: t('studio.hub.cards.meshOptimizer.page.statFreeValue'), label: t('studio.hub.cards.meshOptimizer.page.statFreeLabel') },
         { value: '30 MB – 2+ GB', label: t('studio.hub.cards.meshOptimizer.page.statLimitLabel') },
-        { value: 'FBX · GLB · glTF · OBJ · .LEDSTUDIO', label: t('studio.hub.cards.meshOptimizer.page.statFormatsLabel') },
+        { value: 'FBX · GLB · .LEDSTUDIO · MP4/MOV', label: t('studio.hub.cards.meshOptimizer.page.statFormatsLabel') },
         { value: '100% Offline', label: t('studio.hub.cards.meshOptimizer.page.statPrivacyLabel') },
     ];
 
@@ -153,8 +167,14 @@ const MeshOptimizerPage: React.FC = () => {
                         '@context': 'https://schema.org',
                         '@type': 'SoftwareApplication',
                         name: 'ALPHA Mesh Optimizer',
+                        softwareVersion: release.version,
                         applicationCategory: 'DesignApplication',
                         operatingSystem: 'Windows 10, Windows 11 (64-bit), macOS 11+ (Apple Silicon & Intel)',
+                        offers: {
+                            '@type': 'Offer',
+                            price: '0',
+                            priceCurrency: 'VND',
+                        },
                         url: 'https://giaiphapsangtao.com/studio/mesh-optimizer',
                     },
                     buildBreadcrumbJsonLd([
@@ -237,10 +257,22 @@ const MeshOptimizerPage: React.FC = () => {
                 <section className="glass-card mt-8 rounded-3xl p-6 md:p-8 border border-[var(--border-primary)] shadow-xl relative overflow-hidden">
                     <div className="absolute right-0 top-0 w-64 h-64 bg-gradient-to-br from-amber-500/10 via-sky-500/5 to-transparent blur-2xl pointer-events-none" />
 
-                    <div className="relative w-full rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                        {releaseLoading
-                            ? t('studio.hub.cards.meshOptimizer.page.releaseLoading')
-                            : releaseMeta}
+                    <div className="relative w-full rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                        <span>
+                            {releaseLoading
+                                ? t('studio.hub.cards.meshOptimizer.page.releaseLoading')
+                                : releaseMeta}
+                        </span>
+                        {!releaseLoading && release.releaseUrl && (
+                            <a
+                                href={release.releaseUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="normal-case tracking-normal underline decoration-amber-500/60 underline-offset-2 hover:text-amber-600 dark:hover:text-amber-200"
+                            >
+                                {t('studio.hub.cards.meshOptimizer.page.releaseNotesLink')} ↗
+                            </a>
+                        )}
                     </div>
 
                     <div className="relative mt-6 grid gap-6 lg:grid-cols-12 lg:items-center">
@@ -263,7 +295,10 @@ const MeshOptimizerPage: React.FC = () => {
                             {preferMac && release.macosDmgUrl && (
                                 <a
                                     href={release.macosDmgUrl}
-                                    onClick={() => trackToolDownload('mesh-optimizer', 'mac', release.version)}
+                                    onClick={() => {
+                                        markBridgeOptedIn();
+                                        trackToolDownload('mesh-optimizer', 'mac', release.version);
+                                    }}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className={macBtnClass}
@@ -280,21 +315,28 @@ const MeshOptimizerPage: React.FC = () => {
                                 </a>
                             )}
 
-                            {/* Windows Portable ZIP Download */}
+                            {/* Primary Windows Download: NSIS Installer (.exe) when published, else Portable ZIP */}
                             <a
-                                href={release.windowsZipUrl}
-                                onClick={() => trackToolDownload('mesh-optimizer', 'windows', release.version)}
+                                href={primaryWinUrl}
+                                onClick={() => {
+                                    markBridgeOptedIn();
+                                    trackToolDownload('mesh-optimizer', 'windows', release.version);
+                                }}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className={`${windowsBtnClass}${!release.macosDmgUrl ? ' sm:col-span-2' : ''}`}
                             >
                                 <span className="flex items-center gap-2.5 whitespace-nowrap">
                                     {windowsIcon}
-                                    <span>{t('studio.hub.cards.meshOptimizer.page.downloadWindows')}</span>
+                                    <span>
+                                        {release.windowsInstallerUrl
+                                            ? t('studio.hub.cards.meshOptimizer.page.downloadInstaller')
+                                            : t('studio.hub.cards.meshOptimizer.page.downloadWindows')}
+                                    </span>
                                 </span>
-                                {winSizeLabel && (
+                                {(release.windowsInstallerUrl ? installerSizeLabel : winSizeLabel) && (
                                     <span className="text-xs font-semibold text-amber-100/95 tabular-nums shrink-0">
-                                        {winSizeLabel}
+                                        {release.windowsInstallerUrl ? installerSizeLabel : winSizeLabel}
                                     </span>
                                 )}
                             </a>
@@ -303,7 +345,10 @@ const MeshOptimizerPage: React.FC = () => {
                             {!preferMac && release.macosDmgUrl && (
                                 <a
                                     href={release.macosDmgUrl}
-                                    onClick={() => trackToolDownload('mesh-optimizer', 'mac', release.version)}
+                                    onClick={() => {
+                                        markBridgeOptedIn();
+                                        trackToolDownload('mesh-optimizer', 'mac', release.version);
+                                    }}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className={macBtnClass}
@@ -320,16 +365,45 @@ const MeshOptimizerPage: React.FC = () => {
                                 </a>
                             )}
 
-                            {/* Optional Setup Installer if attached to release */}
+                            {/* Secondary Windows Portable ZIP link when Installer is primary */}
                             {release.windowsInstallerUrl && (
                                 <a
-                                    href={release.windowsInstallerUrl}
-                                    onClick={() => trackToolDownload('mesh-optimizer', 'windows', release.version)}
+                                    href={release.windowsZipUrl}
+                                    onClick={() => {
+                                        markBridgeOptedIn();
+                                        trackToolDownload('mesh-optimizer', 'windows', release.version);
+                                    }}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className={`${baseGridBtnClass} sm:col-span-2 justify-center border border-[var(--border-primary)] bg-[var(--bg-card)] hover:border-amber-500 text-[var(--text-primary)] shadow-sm`}
+                                    className={`${baseGridBtnClass}${release.macosCliUrl ? '' : ' sm:col-span-2'} justify-between border border-[var(--border-primary)] bg-[var(--bg-card)] hover:border-amber-500 text-[var(--text-primary)] shadow-sm`}
                                 >
-                                    <span>{t('studio.hub.cards.meshOptimizer.page.downloadInstaller')}</span>
+                                    <span>{t('studio.hub.cards.meshOptimizer.page.downloadPortableSub')}</span>
+                                    {winSizeLabel && (
+                                        <span className="text-xs font-semibold text-[var(--text-secondary)] tabular-nums shrink-0">
+                                            {winSizeLabel}
+                                        </span>
+                                    )}
+                                </a>
+                            )}
+
+                            {/* Secondary macOS Universal CLI tarball link */}
+                            {release.macosCliUrl && (
+                                <a
+                                    href={release.macosCliUrl}
+                                    onClick={() => {
+                                        markBridgeOptedIn();
+                                        trackToolDownload('mesh-optimizer', 'mac', release.version);
+                                    }}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={`${baseGridBtnClass}${release.windowsInstallerUrl ? '' : ' sm:col-span-2'} justify-between border border-[var(--border-primary)] bg-[var(--bg-card)] hover:border-sky-500 text-[var(--text-primary)] shadow-sm`}
+                                >
+                                    <span>{t('studio.hub.cards.meshOptimizer.page.downloadMacCliSub')}</span>
+                                    {macCliSizeLabel && (
+                                        <span className="text-xs font-semibold text-[var(--text-secondary)] tabular-nums shrink-0">
+                                            {macCliSizeLabel}
+                                        </span>
+                                    )}
                                 </a>
                             )}
 
@@ -358,6 +432,26 @@ const MeshOptimizerPage: React.FC = () => {
                                 </svg>
                                 <span className="whitespace-nowrap">{t('studio.hub.cards.meshOptimizer.page.compareBtnShort')}</span>
                             </button>
+                        </div>
+                    </div>
+
+                    {/* Windows Setup vs Portable Quick Guide */}
+                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                        <div className="rounded-xl border border-amber-500/25 bg-[var(--bg-card)] px-4 py-3">
+                            <p className="text-xs font-bold text-amber-700 dark:text-amber-300">
+                                {t('studio.hub.cards.meshOptimizer.page.editionSetupTitle')}
+                            </p>
+                            <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                                {t('studio.hub.cards.meshOptimizer.page.editionSetupDesc')}
+                            </p>
+                        </div>
+                        <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] px-4 py-3">
+                            <p className="text-xs font-bold text-[var(--text-primary)]">
+                                {t('studio.hub.cards.meshOptimizer.page.editionPortableTitle')}
+                            </p>
+                            <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                                {t('studio.hub.cards.meshOptimizer.page.editionPortableDesc')}
+                            </p>
                         </div>
                     </div>
 
@@ -495,17 +589,31 @@ const MeshOptimizerPage: React.FC = () => {
                         </ul>
                     </div>
 
-                    <div className="glass-card rounded-3xl p-6 border border-[var(--border-primary)] md:col-span-2">
+                    <div className="glass-card rounded-3xl p-6 border border-[var(--border-primary)]">
                         <h3 className="text-lg font-black text-emerald-700 dark:text-emerald-300">
                             {t('studio.hub.cards.meshOptimizer.page.panels.ledstudioTitle')}
                         </h3>
                         <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                             {t('studio.hub.cards.meshOptimizer.page.panels.ledstudioDesc')}
                         </p>
-                        <ul className="mt-4 grid gap-2 sm:grid-cols-3 text-xs font-medium text-[var(--text-primary)]">
+                        <ul className="mt-4 space-y-2 text-xs font-medium text-[var(--text-primary)]">
                             <li className="flex items-start gap-2"><span className="text-emerald-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.ledstudioBullet1')}</li>
                             <li className="flex items-start gap-2"><span className="text-emerald-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.ledstudioBullet2')}</li>
                             <li className="flex items-start gap-2"><span className="text-emerald-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.ledstudioBullet3')}</li>
+                        </ul>
+                    </div>
+
+                    <div className="glass-card rounded-3xl p-6 border border-[var(--border-primary)]">
+                        <h3 className="text-lg font-black text-violet-700 dark:text-violet-300">
+                            {t('studio.hub.cards.meshOptimizer.page.panels.bridgeTitle')}
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                            {t('studio.hub.cards.meshOptimizer.page.panels.bridgeDesc')}
+                        </p>
+                        <ul className="mt-4 space-y-2 text-xs font-medium text-[var(--text-primary)]">
+                            <li className="flex items-start gap-2"><span className="text-violet-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.bridgeBullet1')}</li>
+                            <li className="flex items-start gap-2"><span className="text-violet-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.bridgeBullet2')}</li>
+                            <li className="flex items-start gap-2"><span className="text-violet-500 font-bold">✓</span>{t('studio.hub.cards.meshOptimizer.page.panels.bridgeBullet3')}</li>
                         </ul>
                     </div>
                 </section>
@@ -727,7 +835,7 @@ const MeshOptimizerPage: React.FC = () => {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {(['fileSize', 'formats', 'ledstudioProject', 'speed', 'ledGuard', 'texture', 'batchCli'] as const).map((rowKey, idx, arr) => (
+                                    {(['fileSize', 'formats', 'ledstudioProject', 'videoBridge', 'speed', 'ledGuard', 'texture', 'batchCli', 'installUpdate'] as const).map((rowKey, idx, arr) => (
                                         <tr
                                             key={rowKey}
                                             className={`${idx < arr.length - 1 ? 'border-b border-[var(--border-secondary)]' : ''} hover:bg-[var(--bg-secondary)]/20 transition-colors`}

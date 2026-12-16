@@ -286,7 +286,7 @@ export default {
         },
         meshOptimizer: {
           value: "30 MB – 2+ GB",
-          label: "Giảm đa giác QEM, bảo vệ UV màn LED & xuất GLB Meshopt + WebP 100% Offline"
+          label: "Giảm đa giác QEM, bảo vệ UV màn LED, nén video FFmpeg & Local Bridge 100% Offline"
         },
         crm: {
           value: "100 AI Quota",
@@ -328,9 +328,9 @@ export default {
           f3: "Tự động bóc tách khối lượng (BOM), xuất Báo giá PDF/CSV, bản vẽ 2D AutoCAD (.DXF), ảnh 4K & link chia sẻ 3D"
         },
         meshOptimizer: {
-          f1: "Đọc trực tiếp .FBX, .GLB, .glTF, .OBJ và file dự án .LEDSTUDIO (30 MB – 2+ GB, > 250k tam giác / > 250 mesh) ngay trên Windows & macOS",
+          f1: "Đọc trực tiếp .FBX, .GLB, .glTF, .OBJ và .LEDSTUDIO (30 MB – 2+ GB) + nén video LED bằng FFmpeg native trên Windows & macOS",
           f2: "Khóa tự động màn LED theo tham chiếu dự án (project_led_ref), mặt phẳng & khung xương nhân vật rigged",
-          f3: "Tái đóng gói .LEDSTUDIO giữ nguyên LED/đèn/timeline/media hoặc xuất .GLB Meshopt + WebP nhẹ hơn 60–85%"
+          f3: "Local Web Bridge chạy nền ở System Tray nối thẳng Alpha LED Studio Web, tự cập nhật an toàn (Setup .EXE / Portable .ZIP)"
         }
       },
       open: "Mở",
@@ -534,23 +534,30 @@ export default {
         },
         meshOptimizer: {
           title: "ALPHA Mesh Optimizer",
-          desc: "Công cụ Desktop Native Rust tối ưu mô hình 3D (30 MB – 2+ GB) và tái đóng gói trực tiếp file dự án .ledstudio cho LED Studio",
+          desc: "Công cụ Desktop Native Rust tối ưu mô hình 3D (30 MB – 2+ GB), tái đóng gói .ledstudio và nén video LED FFmpeg qua Local Bridge",
           page: {
-            tag: "Ứng dụng Desktop tối ưu 3D Sân khấu",
+            tag: "Ứng dụng Desktop tối ưu 3D & Video LED",
             title: "ALPHA Mesh Optimizer cho Windows & macOS",
-            subtitleText: "Xử lý các file sân khấu 3D .FBX, .GLB, .glTF, .OBJ và dự án .LEDSTUDIO dung lượng 30 MB – 2+ GB bằng engine Rust + ufbx + meshoptimizer đa luồng ngay trên máy tính, bảo vệ LED UV và tái đóng gói .LEDSTUDIO hoặc xuất .GLB đạt chuẩn Web (≤ 30 MB, ≤ 250k tam giác, ≤ 250 mesh, WebP ≤ 2K).",
-            subtitleRecommend: "Bắt buộc dùng khi model là .FBX, cần tối ưu trực tiếp dự án .ledstudio nặng, hoặc vượt ngưỡng WebGL2 mượt (trên 30 MB, 250k tam giác, 250 mesh con hoặc texture ≥ 4K).",
+            subtitleText: "Tối ưu file sân khấu 3D .FBX, .GLB, .glTF, .OBJ, dự án .LEDSTUDIO (30 MB – 2+ GB) bằng engine Rust + ufbx + meshoptimizer đa luồng và nén video màn LED (MP4, MOV, WebM, MKV, M2TS) bằng FFmpeg native ngay trên máy. Tự nối với Alpha LED Studio Web qua Local Bridge chạy nền ở khay hệ thống.",
+            subtitleRecommend: "Khuyên dùng khi model là .FBX, cần tối ưu trực tiếp dự án .ledstudio nặng, nén video bitrate cao (> 8 Mbps / > 1080p) cho màn LED, hoặc khi model vượt ngưỡng WebGL2 mượt (trên 30 MB, 250k tam giác, 250 mesh con hoặc texture ≥ 4K).",
             statFreeValue: "0đ · Miễn phí",
             statFreeLabel: "Bản Desktop GUI + CLI",
             statLimitLabel: "File sân khấu cỡ lớn",
-            statFormatsLabel: "Đầu vào đa định dạng",
+            statFormatsLabel: "3D · .LEDSTUDIO · Video LED",
             statPrivacyLabel: "Không gửi file lên mạng",
             downloadTitle: "Tải bản phát hành mới nhất",
-            downloadDesc: "Chọn bản Windows Portable (.ZIP gồm GUI & CLI) hoặc bản macOS Universal (.DMG cho Apple Silicon & Intel).",
-            downloadMetaStrip: "100% Offline · Miễn phí · Tương thích Alpha LED Studio 3D",
+            downloadDesc: "Windows có bộ cài đặt Setup (.EXE — khuyên dùng, tự đăng ký CLI, Local Bridge & chạy nền System Tray) và bản Portable (.ZIP). macOS có gói Universal (.DMG) kèm CLI (.tar.gz).",
+            downloadMetaStrip: "100% Offline · Miễn phí · Tự kết nối Alpha LED Studio 3D & Tự cập nhật",
             downloadWindows: "Tải Windows (.ZIP)",
             downloadMac: "Tải macOS (.DMG)",
-            downloadInstaller: "Tải bộ cài đặt",
+            downloadInstaller: "Tải bộ cài đặt Windows (.EXE)",
+            downloadPortableSub: "Bản Portable (.ZIP — không cần cài đặt)",
+            downloadMacCliSub: "macOS CLI Universal (.tar.gz)",
+            releaseNotesLink: "Ghi chú phát hành (GitHub)",
+            editionSetupTitle: "Bản Setup Windows (.EXE — khuyên dùng)",
+            editionSetupDesc: "Cài vào thư mục người dùng không cần quyền Admin, tự thêm mesh-opt-cli vào PATH, đăng ký giao thức alpha-mesh-opt://, bật sẵn chạy nền ở System Tray và tự cập nhật bằng bản Setup .EXE.",
+            editionPortableTitle: "Bản Portable (.ZIP — không cần cài đặt)",
+            editionPortableDesc: "Giải nén là chạy ngay từ ổ đĩa hoặc USB, không đụng PATH; chủ động bật chạy nền trong app khi cần và tự cập nhật bằng gói .ZIP (kiểm tra SHA-256).",
             macGatekeeperTip: "Trên macOS nếu gặp cảnh báo bảo mật khi mở lần đầu, hãy kéo app vào Applications rồi chạy lệnh Terminal này một lần:",
             openLedStudio: "Mở LED Studio 3D",
             compareBtn: "So sánh Web WASM & Desktop Native",
@@ -559,7 +566,7 @@ export default {
             releaseVersion: "Phiên bản v{{version}}",
             releaseDate: "Cập nhật {{date}}",
             releaseFallback: "Chưa đọc được metadata phát hành trên CDN, hệ thống đang dùng link tải dự phòng.",
-            updateNote: "Windows: giải nén và chạy alpha-mesh-optimizer.exe (tự cập nhật trong app). macOS: mở .dmg để cài đặt hoặc dùng CLI universal. Kéo thả được cả file .ledstudio mã hóa AES-256-GCM và chuyển đổi song ngữ Việt – Anh.",
+            updateNote: "Tự động cập nhật an toàn (kiểm SHA-256): bản Windows Setup (.EXE) tự cập nhật im lặng bằng trình cài đặt .EXE; bản Portable (.ZIP) tự cập nhật bằng gói .ZIP; macOS báo bản mới và mở trang tải .DMG. Nếu Windows SmartScreen hỏi lần đầu khi chạy .EXE, bấm More info → Run anyway.",
             panels: {
               nativeTitle: "Engine Native Rust + ufbx + meshoptimizer",
               nativeDesc: "Đọc trực tiếp file từ ổ đĩa bằng C/Rust đa luồng không qua sandbox trình duyệt, giữ ổn định khi nén các mô hình hội trường hoặc sân khấu festival hàng triệu tam giác.",
@@ -575,7 +582,12 @@ export default {
               ledstudioDesc: "Nhập thẳng file dự án từ Alpha LED Studio (plain, gzip, LUMIPAK1 hoặc mã hóa mật khẩu LUMIENC1), tối ưu model sân khấu bên trong và giữ nguyên toàn bộ cấu hình show diễn.",
               ledstudioBullet1: "Tái đóng gói .ledstudio giữ nguyên màn LED, đèn DMX, truss, laser, timeline & media hoặc trích xuất nhanh ra .GLB",
               ledstudioBullet2: "Tự khóa các mesh đang gắn LED/đèn/truss (screens, mount141, mount136, matrix143) qua project_led_ref",
-              ledstudioBullet3: "Tùy chọn nén nhân vật 3D tùy chỉnh (customCharacters18) sang WebP + Meshopt, giữ nguyên 100% rig & animation"
+              ledstudioBullet3: "Tùy chọn nén nhân vật 3D tùy chỉnh (customCharacters18) sang WebP + Meshopt, giữ nguyên 100% rig & animation",
+              bridgeTitle: "Local Web Bridge, FFmpeg Video & Chạy nền System Tray",
+              bridgeDesc: "Đóng gói sẵn FFmpeg native (LGPL) và Web Bridge cục bộ tại 127.0.0.1:47821, giúp trình duyệt Alpha LED Studio tự động gửi file 3D nặng hoặc video chất lượng cao về máy xử lý ngay không cần thao tác tay.",
+              bridgeBullet1: "Nén nhanh video LED (.MP4, .MOV, .WebM, .MKV, .M2TS) về 1080p/720p mượt cho WebGL2, tự giữ bản gốc nếu nhẹ hơn",
+              bridgeBullet2: "Chạy gọn ở khay hệ thống (System Tray), hỗ trợ tự khởi động cùng Windows (--bridge-tray) và bật/tắt 1 chạm",
+              bridgeBullet3: "Kết nối an toàn qua giao thức alpha-mesh-opt:// và mở thẳng Alpha LED Studio Web từ thanh công cụ hoặc khay hệ thống"
             },
             screenshotsHeading: "Giao diện ứng dụng",
             prevShot: "Ảnh trước",
@@ -596,11 +608,11 @@ export default {
             requirementsHeading: "Yêu cầu & lưu ý",
             requirementOs: "Windows 10/11 64-bit (kèm Edge WebView2) hoặc macOS 11+ Universal (Apple Silicon M1–M4 & Intel x64).",
             requirementMemory: "RAM tối thiểu 8 GB; khuyến nghị 16 GB+ khi xử lý file FBX/GLB trên 500 MB.",
-            requirementPortable: "Windows dùng bản Portable ZIP (GUI + CLI); macOS phát hành dạng .DMG kéo-thả kèm gói CLI universal .tar.gz.",
+            requirementPortable: "Windows có bộ cài Setup .EXE (không cần Admin, tự thêm mesh-opt-cli vào PATH, đăng ký alpha-mesh-opt:// & System Tray) và bản Portable .ZIP; macOS phát hành dạng .DMG kéo-thả kèm gói CLI universal .tar.gz.",
             requirementSketchup: "Với file .SKP (SketchUp): vui lòng Export sang .FBX hoặc .GLB trong SketchUp trước khi đưa vào công cụ.",
-            requirementPrivacy: "Chạy ngoại tuyến 100% trên máy cục bộ — kể cả giải mã mật khẩu AES-256-GCM của .ledstudio, không bao giờ gửi file hay mật khẩu lên mạng.",
+            requirementPrivacy: "Chạy ngoại tuyến 100% trên máy cục bộ — kể cả giải mã AES-256-GCM .ledstudio và nén video FFmpeg, không bao giờ gửi model, video hay mật khẩu lên mạng.",
             comparisonTitle: "So sánh Bộ tối ưu Web WASM (LED Studio) và Desktop Native",
-            comparisonDesc: "Chọn công cụ tối ưu phù hợp với kích thước mô hình 3D sân khấu của bạn.",
+            comparisonDesc: "Chọn công cụ tối ưu phù hợp với kích thước mô hình 3D sân khấu và video LED của bạn.",
             tableColCriteria: "Tiêu chí",
             tableColWeb: "Web Optimizer (trong LED Studio)",
             tableColDesktop: "ALPHA Mesh Optimizer (Desktop)",
@@ -613,12 +625,17 @@ export default {
               formats: {
                 label: "Định dạng đầu vào",
                 web: ".GLB / .glTF",
-                desktop: ".FBX, .GLB, .glTF, .OBJ, .LEDSTUDIO (plain/gzip/LUMIPAK1/AES-256)"
+                desktop: ".FBX, .GLB, .glTF, .OBJ, .LEDSTUDIO & Video (.MP4, .MOV, .WebM, .MKV, .M2TS)"
               },
               ledstudioProject: {
                 label: "Tối ưu trực tiếp dự án .ledstudio",
                 web: "Không hỗ trợ tái đóng gói dự án",
                 desktop: "Tái đóng gói giữ LED/đèn/timeline/media + mở khóa AES-256 & nén nhân vật rigged"
+              },
+              videoBridge: {
+                label: "Nén Video LED & Local Bridge",
+                web: "Chỉ nạp video gốc trình duyệt giải mã được",
+                desktop: "Tự nối Web Bridge (127.0.0.1:47821) + FFmpeg native LGPL chạy nền System Tray"
               },
               speed: {
                 label: "Hiệu năng & Bộ nhớ",
@@ -638,7 +655,12 @@ export default {
               batchCli: {
                 label: "Tự động hóa hàng loạt (CLI)",
                 web: "Không hỗ trợ",
-                desktop: "Kèm mesh-opt-cli (Windows & macOS)"
+                desktop: "Kèm mesh-opt-cli (bản Setup Windows tự thêm vào PATH; macOS kèm .tar.gz)"
+              },
+              installUpdate: {
+                label: "Cài đặt & Tự cập nhật",
+                web: "Chạy ngay trên trình duyệt",
+                desktop: "Windows Setup .EXE (tự update .EXE) / Portable .ZIP (tự update .ZIP) / macOS .DMG"
               }
             }
           }

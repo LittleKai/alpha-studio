@@ -286,7 +286,7 @@ export default {
         },
         meshOptimizer: {
           value: "30 MB – 2+ GB",
-          label: "QEM decimation, LED UV protection & Meshopt + WebP GLB export 100% Offline"
+          label: "QEM decimation, LED UV guard, native FFmpeg video compression & Local Bridge 100% Offline"
         },
         crm: {
           value: "100 AI Quota",
@@ -328,9 +328,9 @@ export default {
           f3: "Automatic BOM & Quotation (PDF/CSV), 2D AutoCAD (.DXF) export/import, 4K PNG renders & password-protected 3D share links"
         },
         meshOptimizer: {
-          f1: "Streams .FBX, .GLB, .glTF, .OBJ and .LEDSTUDIO projects (30 MB – 2+ GB, > 250k tris / > 250 meshes) natively on Windows & macOS",
+          f1: "Streams .FBX, .GLB, .glTF, .OBJ and .LEDSTUDIO (30 MB – 2+ GB) + native FFmpeg LED video compression on Windows & macOS",
           f2: "Auto-locks LED screens via project references (project_led_ref), planar panels, and rigged character skeletons",
-          f3: "Repacks .LEDSTUDIO preserving LEDs/lights/timeline/media or exports Web-ready Meshopt + WebP GLB (60–85% smaller)"
+          f3: "System Tray Local Web Bridge connects directly to Alpha LED Studio Web with verified self-updates (Setup .EXE / Portable .ZIP)"
         }
       },
       open: "Open",
@@ -534,23 +534,30 @@ export default {
         },
         meshOptimizer: {
           title: "ALPHA Mesh Optimizer",
-          desc: "Native Rust desktop app to optimize 3D stage models (30 MB – 2+ GB) and repack .ledstudio projects for LED Studio",
+          desc: "Native Rust desktop app to optimize 3D stage models (30 MB – 2+ GB), repack .ledstudio projects, and transcode LED videos via FFmpeg Local Bridge",
           page: {
-            tag: "Native Desktop 3D Stage Optimizer",
+            tag: "Native Desktop 3D & LED Video Optimizer",
             title: "ALPHA Mesh Optimizer for Windows & macOS",
-            subtitleText: "Process heavy .FBX, .GLB, .glTF, .OBJ stage models and .LEDSTUDIO project files (30 MB – 2+ GB) with a multi-threaded Rust + ufbx + meshoptimizer engine — locking LED UVs and repacking .LEDSTUDIO or exporting Web-ready GLB files (≤ 30 MB, ≤ 250k tris, ≤ 250 meshes, WebP ≤ 2K).",
-            subtitleRecommend: "Required when your stage is .FBX, when optimizing heavy .ledstudio projects directly, or when exceeding smooth browser WebGL2 limits (> 30 MB, > 250k triangles, > 250 sub-meshes, or ≥ 4K textures).",
+            subtitleText: "Optimize heavy .FBX, .GLB, .glTF, .OBJ stages and .LEDSTUDIO projects (30 MB – 2+ GB) with a multi-threaded Rust + ufbx + meshoptimizer engine, and compress LED videos (MP4, MOV, WebM, MKV, M2TS) with bundled native FFmpeg — connected straight to Alpha LED Studio Web via the System Tray Local Bridge.",
+            subtitleRecommend: "Recommended when your stage is .FBX, when repacking heavy .ledstudio projects, when transcoding high-bitrate LED videos (> 8 Mbps / > 1080p), or when exceeding smooth browser WebGL2 limits (> 30 MB, > 250k triangles, > 250 sub-meshes, or ≥ 4K textures).",
             statFreeValue: "Free",
             statFreeLabel: "Desktop GUI + CLI",
             statLimitLabel: "Heavy Stage Models",
-            statFormatsLabel: "Multi-Format Input",
+            statFormatsLabel: "3D · .LEDSTUDIO · LED Video",
             statPrivacyLabel: "Never Uploads Files",
             downloadTitle: "Download Latest Release",
-            downloadDesc: "Choose the Windows Portable (.ZIP with GUI + CLI) or macOS Universal (.DMG for Apple Silicon & Intel).",
-            downloadMetaStrip: "100% Offline · Free · Built for Alpha LED Studio 3D",
+            downloadDesc: "Windows ships as a per-user Setup Installer (.EXE — recommended, auto-registers CLI, Local Bridge & System Tray) plus Portable (.ZIP). macOS ships as Universal (.DMG) plus CLI (.tar.gz).",
+            downloadMetaStrip: "100% Offline · Free · Auto-Connects to Alpha LED Studio 3D & Self-Updates",
             downloadWindows: "Download Windows (.ZIP)",
             downloadMac: "Download macOS (.DMG)",
-            downloadInstaller: "Download Installer",
+            downloadInstaller: "Download Windows Installer (.EXE)",
+            downloadPortableSub: "Portable (.ZIP — no installer required)",
+            downloadMacCliSub: "macOS Universal CLI (.tar.gz)",
+            releaseNotesLink: "Release notes (GitHub)",
+            editionSetupTitle: "Windows Setup (.EXE — recommended)",
+            editionSetupDesc: "Per-user install with no Admin prompt; adds mesh-opt-cli to User PATH, registers alpha-mesh-opt://, enables System Tray autostart, and self-updates silently via .EXE.",
+            editionPortableTitle: "Portable (.ZIP — no installer)",
+            editionPortableDesc: "Unzip and run from any folder or USB without touching PATH; toggle System Tray autostart anytime in-app and self-update via SHA-256 verified .ZIP.",
             macGatekeeperTip: "On macOS, if Gatekeeper warns on first launch, drag the app to Applications and run once in Terminal:",
             openLedStudio: "Open LED Studio 3D",
             compareBtn: "Compare Web WASM vs Desktop Native",
@@ -559,7 +566,7 @@ export default {
             releaseVersion: "Version v{{version}}",
             releaseDate: "Updated {{date}}",
             releaseFallback: "Release metadata could not be read from the CDN, so fallback download links are being shown.",
-            updateNote: "Windows: unzip and run alpha-mesh-optimizer.exe with built-in self-update. macOS: install from the Universal .dmg or run the CLI. Supports AES-256-GCM .ledstudio projects and instant VI/EN switching.",
+            updateNote: "SHA-256 verified self-updates: Windows Setup (.EXE) updates silently using the .EXE installer; Portable (.ZIP) updates in-place via .ZIP; macOS notifies and opens the .DMG download page. If Windows SmartScreen prompts on first run, click More info → Run anyway.",
             panels: {
               nativeTitle: "Native Rust + ufbx + meshoptimizer Engine",
               nativeDesc: "Reads multi-gigabyte assets straight from disk across all CPU threads without browser sandbox limits, keeping memory steady even on multi-million-triangle festival stages.",
@@ -575,7 +582,12 @@ export default {
               ledstudioDesc: "Open Alpha LED Studio project bundles directly (plain, gzip, LUMIPAK1, or password-encrypted LUMIENC1), optimize the embedded 3D stage, and keep all show programming intact.",
               ledstudioBullet1: "Repacks .ledstudio keeping LEDs, DMX lights, trusses, lasers, timeline & media, or extracts standalone .GLB",
               ledstudioBullet2: "Protects meshes referenced by project screens, mount141, mount136 & matrix143 via project_led_ref",
-              ledstudioBullet3: "Optional WebP + Meshopt compression for customCharacters18 preserving 100% of skeleton rigs & animations"
+              ledstudioBullet3: "Optional WebP + Meshopt compression for customCharacters18 preserving 100% of skeleton rigs & animations",
+              bridgeTitle: "Local Web Bridge, Native FFmpeg Video & System Tray",
+              bridgeDesc: "Bundles native LGPL FFmpeg and a local Web Bridge on 127.0.0.1:47821 so Alpha LED Studio Web can offload heavy 3D stages and high-bitrate LED videos directly to your workstation.",
+              bridgeBullet1: "Transcodes LED videos (.MP4, .MOV, .WebM, .MKV, .M2TS) to smooth 1080p/720p WebGL2 streams, keeping original if smaller",
+              bridgeBullet2: "Lives quietly in the System Tray with optional Windows login autostart (--bridge-tray) and 1-click toggle",
+              bridgeBullet3: "Pairs securely via alpha-mesh-opt:// protocol and launches Alpha LED Studio Web straight from the app or tray menu"
             },
             screenshotsHeading: "Inside the app",
             prevShot: "Previous screenshot",
@@ -596,11 +608,11 @@ export default {
             requirementsHeading: "Requirements & notes",
             requirementOs: "Windows 10/11 64-bit (built-in Edge WebView2) or macOS 11+ Universal (Apple Silicon M1–M4 & Intel x64).",
             requirementMemory: "Minimum 8 GB RAM; 16 GB+ recommended for 500 MB – 2+ GB FBX/GLB scenes.",
-            requirementPortable: "Windows ships as a Portable ZIP (GUI + CLI); macOS ships as a drag-and-drop Universal .DMG plus standalone CLI .tar.gz.",
+            requirementPortable: "Windows offers a per-user Setup Installer .EXE (no Admin required; registers mesh-opt-cli on PATH, alpha-mesh-opt:// & System Tray) and Portable .ZIP; macOS ships as a drag-and-drop Universal .DMG plus CLI .tar.gz.",
             requirementSketchup: "For .SKP (SketchUp) files: please Export to .FBX or .GLB in SketchUp before optimizing.",
-            requirementPrivacy: "Runs 100% offline on your local machine — including local AES-256-GCM .ledstudio decryption; models and passwords never leave your workstation.",
+            requirementPrivacy: "Runs 100% offline on your local machine — including AES-256-GCM .ledstudio decryption and FFmpeg video transcoding; models, videos, and passwords never leave your workstation.",
             comparisonTitle: "Web WASM Optimizer (LED Studio) vs Desktop Native",
-            comparisonDesc: "Choose the right optimizer for your 3D event stage file size and workflow.",
+            comparisonDesc: "Choose the right optimizer for your 3D event stage models and LED stage videos.",
             tableColCriteria: "Criteria",
             tableColWeb: "Web Optimizer (in LED Studio)",
             tableColDesktop: "ALPHA Mesh Optimizer (Desktop)",
@@ -613,12 +625,17 @@ export default {
               formats: {
                 label: "Input formats",
                 web: ".GLB / .glTF",
-                desktop: ".FBX, .GLB, .glTF, .OBJ, .LEDSTUDIO (plain/gzip/LUMIPAK1/AES-256)"
+                desktop: ".FBX, .GLB, .glTF, .OBJ, .LEDSTUDIO & Video (.MP4, .MOV, .WebM, .MKV, .M2TS)"
               },
               ledstudioProject: {
                 label: "Direct .ledstudio project repack",
                 web: "Not supported",
                 desktop: "Repacks keeping LEDs/lights/timeline/media + AES-256 unlock & rigged character opt"
+              },
+              videoBridge: {
+                label: "LED Video FFmpeg & Local Bridge",
+                web: "Browser-decodable original videos only",
+                desktop: "Auto Local Web Bridge (127.0.0.1:47821) + native LGPL FFmpeg in System Tray"
               },
               speed: {
                 label: "Engine & Memory",
@@ -638,7 +655,12 @@ export default {
               batchCli: {
                 label: "Batch CLI Scripting",
                 web: "Not supported",
-                desktop: "Includes mesh-opt-cli (Windows & macOS)"
+                desktop: "Includes mesh-opt-cli (auto-added to PATH by Windows Setup; .tar.gz on macOS)"
+              },
+              installUpdate: {
+                label: "Install & Self-Update",
+                web: "Runs directly in browser",
+                desktop: "Windows Setup .EXE (.EXE self-update) / Portable .ZIP (.ZIP self-update) / macOS .DMG"
               }
             }
           }
