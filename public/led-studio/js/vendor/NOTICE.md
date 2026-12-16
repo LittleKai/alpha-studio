@@ -2,7 +2,7 @@
 
 Runtime dependencies are Mediabunny and an inline subset of Lucide icons, loaded locally on demand for offline export. No installer, build script, CDN, telemetry or remote media source is used by the exporter.
 
-- **Mediabunny 1.66.7**, https://github.com/Vanilagy/mediabunny, MPL-2.0, browser IIFE bundle built via upstream `scripts/bundle.ts` esbuild settings from pinned commit `442beea7968d1068628b87dab23f15f18b21c699` (`mediabunny-1.66.7.js`, lazy-loaded via `STUDIO.loadMediabunny()` for `atlas-export.js` and `v32-video-optimizer.js`). Copyright and MPL-2.0 notice remain inline in the bundle; full license: `Mediabunny-LICENSE.txt`. Covered source: https://github.com/Vanilagy/mediabunny/tree/442beea7968d1068628b87dab23f15f18b21c699 . Bundle SHA-256: `630e7ab768ec2114f86ed171be7b478bbee165883b1f596886b91980de12914e`.
+- **Mediabunny 1.66.7**, https://github.com/Vanilagy/mediabunny, MPL-2.0, browser IIFE bundle built via upstream `scripts/bundle.ts` esbuild settings from pinned commit `442beea7968d1068628b87dab23f15f18b21c699` (`mediabunny-1.66.7.js`, lazy-loaded via `STUDIO.loadMediabunny()` for `atlas-export.js`). Copyright and MPL-2.0 notice remain inline in the bundle; full license: `Mediabunny-LICENSE.txt`. Covered source: https://github.com/Vanilagy/mediabunny/tree/442beea7968d1068628b87dab23f15f18b21c699 . Bundle SHA-256: `630e7ab768ec2114f86ed171be7b478bbee165883b1f596886b91980de12914e`.
 - **WebAV**, https://github.com/WebAV-Tech/WebAV/tree/42dd6fd65ccbda39c729265c14aab56ac4d28235, MIT, Copyright (c) 2023 风痕. The `ready / tick(time in microseconds) / destroy` boundary in `packages/av-cliper/src/clips/iclip.ts` informed the independently implemented local video adapter. No WebAV runtime is bundled. License: `WebAV-LICENSE.txt`.
 - **maxrects-packer**, https://github.com/soimy/maxrects-packer/tree/86046856faaca67532c1841e2e8ce8c2017ffdbd, MIT, Copyright (c) 2017 Shen Yiming. Efficiency and user-data-boundary tests informed atlas conservation, padding and immutable-input checks. The existing packing algorithm is retained; no maxrects runtime is bundled. License: `maxrects-packer-LICENSE.txt`.
 
@@ -78,19 +78,3 @@ Research source pin for Mediabunny was `aa5923124db643ff865c756a1558c2d1d37ae9bd
 - **Files & SHA-256 Digests**:
   - `js/vendor/driver.js.iife.js`: SHA-256 `091bb96dc8e5f00f5c87816e7325f16076836e040e3f6eefb7d2ad84d80d1bf4`
   - `js/vendor/driver.js-LICENSE.txt`: SHA-256 `f445c969223d27bccd71cb99cf5bc6bf09c44f1c263398961e0ee9f16bf53c2b`
-
----
-
-## open-video-compressor (Target-MB Bitrate / Scale / FPS Planner & Overshoot Retry)
-
-- **Source**: `https://github.com/ken-fs/open-video-compressor` at commit `ba4bf067fe09eca741b5f464eec3a9fbb5ee966a` (`v0.1.1`, `src/plan.ts`, `src/engine.ts`, `test/plan.test.ts`).
-- **Target**: `js/modules/v32-video-optimizer.js`, `tests/video-import-guard.test.mjs`.
-- **License**: MIT License — full license text in `js/vendor/open-video-compressor-LICENSE.txt`.
-
----
-
-## browser-video-compression (WebCodecs Stall Watchdog, Software Fallback & Guardrails)
-
-- **Source**: `https://github.com/karuha-m/browser-video-compression` at commit `18772f9ab057da91af8051fb405335b60568e446` (`v0.2.0`, `src/index.ts`).
-- **Target**: `js/modules/v32-video-optimizer.js`, `tests/video-import-guard.test.mjs`.
-- **License**: MIT License — full license text in `js/vendor/browser-video-compression-LICENSE.txt`.
