@@ -281,7 +281,7 @@ export default function LedStudioAppPage() {
           title="Alpha LED Studio 3D (by Alpha Studio · GROUPLIFE)"
           onLoad={syncWithIframe}
           className="w-full flex-1 border-0 bg-[#07111f]"
-          allow="autoplay; fullscreen; clipboard-read; clipboard-write"
+          allow="autoplay; fullscreen; clipboard-read; clipboard-write; local-network-access; loopback-network"
         />
         {!shareToken && isAuthenticated && workspaceReady && (
           <LedStudioMyProjectsDrawer
