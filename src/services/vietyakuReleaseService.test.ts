@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { deriveVietYakuAndroidApkUrl } from './vietyakuReleaseService';
+import { sanitizePublicAssetUrl } from './vietyakuReleaseService';
 
-describe('deriveVietYakuAndroidApkUrl', () => {
-    it('returns the GitHub APK asset when release metadata omits the APK URL', () => {
+describe('sanitizePublicAssetUrl', () => {
+    it('strips GitHub URLs so personal GitHub links are never exposed on the web', () => {
         expect(
-            deriveVietYakuAndroidApkUrl('https://github.com/LittleKai/VietYaku/releases/tag/v1.3.3'),
-        ).toBe(
-            'https://github.com/LittleKai/VietYaku/releases/download/v1.3.3/VietYaku-android-v1.3.3.apk',
-        );
+            sanitizePublicAssetUrl('https://github.com/example/VietYaku/releases/download/v1.3.3/VietYaku-android-v1.3.3.apk'),
+        ).toBeUndefined();
+    });
+
+    it('keeps CDN asset URLs intact', () => {
+        const cdnUrl = 'https://download.giaiphapsangtao.com/file/alpha-studio/vietyaku-app/releases/VietYaku-android-v1.3.3.apk';
+        expect(sanitizePublicAssetUrl(cdnUrl)).toBe(cdnUrl);
     });
 });

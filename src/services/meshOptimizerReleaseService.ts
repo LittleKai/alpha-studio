@@ -32,10 +32,7 @@ export interface MeshOptimizerReleaseInfo {
     installerSize?: number;
     macosDmgUrl?: string;
     macosSize?: number;
-    macosCliUrl?: string;
-    macosCliSize?: number;
     releaseNotes?: string;
-    releaseUrl?: string;
     publishedAt: string;
 }
 
@@ -52,10 +49,7 @@ export const FALLBACK_MESH_OPTIMIZER_RELEASE: MeshOptimizerReleaseInfo = {
     windowsSize: 78508481,
     macosDmgUrl: `${MESH_OPTIMIZER_RELEASE_BASE_URL}/releases/alpha-mesh-optimizer-macos-v${MESH_OPTIMIZER_FALLBACK_VERSION}.dmg`,
     macosSize: 55925084,
-    macosCliUrl: `${MESH_OPTIMIZER_RELEASE_BASE_URL}/releases/alpha-mesh-optimizer-macos-cli-v${MESH_OPTIMIZER_FALLBACK_VERSION}.tar.gz`,
-    macosCliSize: 49272486,
     releaseNotes: 'ALPHA Mesh Optimizer release build.',
-    releaseUrl: `https://github.com/LittleKai/alpha-mesh-optimizer/releases/tag/v${MESH_OPTIMIZER_FALLBACK_VERSION}`,
     publishedAt: '2026-12-14T21:10:34Z',
 };
 
@@ -68,8 +62,17 @@ const normalizeVersion = (value?: string): string => {
 const findAsset = (assets: ReleaseAsset[], predicate: (name: string) => boolean): ReleaseAsset | undefined =>
     assets.find((asset) => predicate((asset.name || '').toLowerCase()));
 
+const isGithubUrl = (url?: string): boolean =>
+    typeof url === 'string' && /(?:^|\/\/)(?:[\w-]+\.)?github\.com(?:\/|$)/i.test(url);
+
+const stripGithubLinks = (text?: string): string | undefined => {
+    if (!text || typeof text !== 'string') return undefined;
+    const cleaned = text.replace(/https?:\/\/(?:[\w-]+\.)?github\.com\/\S+/gi, '').trim();
+    return cleaned || undefined;
+};
+
 export function toCdnUrl(url?: string): string | undefined {
-    if (!url || typeof url !== 'string') return url;
+    if (!url || typeof url !== 'string' || isGithubUrl(url)) return undefined;
     return url.replace(
         'https://f004.backblazeb2.com/file/alpha-studio',
         'https://download.giaiphapsangtao.com/file/alpha-studio',
@@ -99,11 +102,6 @@ export function parseMeshOptimizerManifest(manifest: RawManifest | null | undefi
         )
         || findAsset(assets, (name) => name.endsWith('.dmg'));
 
-    const macosCliAsset = findAsset(
-        assets,
-        (name) => (name.includes('macos') || name.includes('darwin')) && name.endsWith('.tar.gz'),
-    );
-
     return {
         version,
         windowsZipUrl:
@@ -114,10 +112,7 @@ export function parseMeshOptimizerManifest(manifest: RawManifest | null | undefi
         installerSize: installerAsset?.size,
         macosDmgUrl: macosDmgAsset ? toCdnUrl(macosDmgAsset.browser_download_url) : undefined,
         macosSize: macosDmgAsset?.size,
-        macosCliUrl: macosCliAsset ? toCdnUrl(macosCliAsset.browser_download_url) : undefined,
-        macosCliSize: macosCliAsset?.size,
-        releaseNotes: manifest?.body || FALLBACK_MESH_OPTIMIZER_RELEASE.releaseNotes,
-        releaseUrl: manifest?.html_url || '',
+        releaseNotes: stripGithubLinks(manifest?.body) || FALLBACK_MESH_OPTIMIZER_RELEASE.releaseNotes,
         publishedAt: manifest?.published_at || new Date().toISOString(),
     };
 }
@@ -135,20 +130,18 @@ export async function fetchLatestMeshOptimizerRelease(): Promise<MeshOptimizerRe
         const res = await fetch(`${API_URL}/mesh-optimizer/releases/latest`, { cache: 'no-store' });
         if (res.ok) {
             const json = (await res.json()) as BackendReleaseResponse;
-            if (json?.data?.windowsZipUrl) {
+            const windowsZipUrl = toCdnUrl(json?.data?.windowsZipUrl);
+            if (windowsZipUrl && json?.data) {
                 return {
                     release: {
                         version: normalizeVersion(json.data.version),
-                        windowsZipUrl: toCdnUrl(json.data.windowsZipUrl) || json.data.windowsZipUrl,
+                        windowsZipUrl,
                         windowsSize: json.data.windowsSize,
                         windowsInstallerUrl: toCdnUrl(json.data.windowsInstallerUrl),
                         installerSize: json.data.installerSize,
                         macosDmgUrl: toCdnUrl(json.data.macosDmgUrl),
                         macosSize: json.data.macosSize,
-                        macosCliUrl: toCdnUrl(json.data.macosCliUrl),
-                        macosCliSize: json.data.macosCliSize,
-                        releaseNotes: json.data.releaseNotes || FALLBACK_MESH_OPTIMIZER_RELEASE.releaseNotes,
-                        releaseUrl: json.data.releaseUrl || '',
+                        releaseNotes: stripGithubLinks(json.data.releaseNotes) || FALLBACK_MESH_OPTIMIZER_RELEASE.releaseNotes,
                         publishedAt: json.data.publishedAt || FALLBACK_MESH_OPTIMIZER_RELEASE.publishedAt,
                     },
                     isFallback: false,

@@ -4,18 +4,12 @@ const VIETYAKU_RELEASE_BASE_URL = 'https://download.giaiphapsangtao.com/file/alp
 const VIETYAKU_FALLBACK_VERSION = '1.1.0';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
-// The release page stays private to the desktop updater; the APK asset URL is a
-// fallback when B2 metadata has not copied the Android asset yet.
-const VIETYAKU_GITHUB_URL = 'https://github.com/LittleKai/VietYaku/releases';
+const isGithubUrl = (url?: string): boolean =>
+    typeof url === 'string' && /(?:^|\/\/)(?:[\w-]+\.)?github\.com(?:\/|$)/i.test(url);
 
-export const deriveVietYakuAndroidApkUrl = (releaseUrl?: string): string | undefined => {
-    const match = String(releaseUrl || '').match(
-        /^https:\/\/github\.com\/LittleKai\/VietYaku\/releases\/tag\/([^/?#]+)$/,
-    );
-    if (!match) return undefined;
-
-    const tag = match[1];
-    return `${VIETYAKU_GITHUB_URL}/download/${tag}/VietYaku-android-${tag}.apk`;
+export const sanitizePublicAssetUrl = (url?: string): string | undefined => {
+    if (!url || typeof url !== 'string' || isGithubUrl(url)) return undefined;
+    return url;
 };
 
 export interface VietYakuReleaseInfo {
@@ -26,15 +20,12 @@ export interface VietYakuReleaseInfo {
     androidApkUrl?: string;
     androidSize?: number;
     releaseNotes?: string;
-    /** GitHub release page — the channel the in-app updater reads. */
-    releaseUrl: string;
     publishedAt: string;
 }
 
 export const VIETYAKU_FALLBACK_RELEASE: VietYakuReleaseInfo = {
     version: VIETYAKU_FALLBACK_VERSION,
     windowsZipUrl: `${VIETYAKU_RELEASE_BASE_URL}/releases/VietYaku-windows-x64-v${VIETYAKU_FALLBACK_VERSION}.zip`,
-    releaseUrl: VIETYAKU_GITHUB_URL,
     publishedAt: new Date().toISOString(),
 };
 
@@ -46,19 +37,18 @@ export const getLatestVietYakuRelease = async (): Promise<VietYakuReleaseInfo> =
 
     const json = await response.json() as { data?: Partial<VietYakuReleaseInfo> };
     const release = json.data;
-    if (!release?.windowsZipUrl) {
+    const windowsZipUrl = sanitizePublicAssetUrl(release?.windowsZipUrl);
+    if (!windowsZipUrl || !release) {
         throw new Error('VietYaku release metadata is missing a download URL');
     }
 
     return {
         version: release.version || VIETYAKU_FALLBACK_RELEASE.version,
-        windowsZipUrl: release.windowsZipUrl,
+        windowsZipUrl,
         windowsSize: release.windowsSize,
-        androidApkUrl: release.androidApkUrl
-            || deriveVietYakuAndroidApkUrl(release.releaseUrl),
+        androidApkUrl: sanitizePublicAssetUrl(release.androidApkUrl),
         androidSize: release.androidSize,
         releaseNotes: release.releaseNotes,
-        releaseUrl: release.releaseUrl || VIETYAKU_GITHUB_URL,
         publishedAt: release.publishedAt || new Date().toISOString(),
     };
 };
