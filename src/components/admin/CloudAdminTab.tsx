@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, type ReactNode } from 'react';
 import { useTranslation } from '../../i18n/context';
 import { useAuth } from '../../auth/context';
 import { useConfirm } from '../ui/ConfirmDialog';
+import { HOST_CLOUD_ENABLED, FLOW_AGENT_ENABLED } from '../../config/hostFeatures';
 import {
     getCloudMachines,
     registerMachine,
@@ -29,20 +30,29 @@ import {
 
 const SUPER_ADMIN_EMAIL = 'aduc5525@gmail.com';
 
+export function isSuperAdminEmail(email?: string | null): boolean {
+    return email === SUPER_ADMIN_EMAIL;
+}
+
 type SubTab = 'machines' | 'flow-servers' | 'sessions' | 'storage';
 
 export default function CloudAdminTab() {
     const { t } = useTranslation();
     const { user } = useAuth();
-    const [subTab, setSubTab] = useState<SubTab>('machines');
+    const visibleTabs: SubTab[] = [
+        ...(HOST_CLOUD_ENABLED ? ['machines' as const] : []),
+        ...(FLOW_AGENT_ENABLED ? ['flow-servers' as const] : []),
+        ...(HOST_CLOUD_ENABLED ? ['sessions' as const] : []),
+    ];
+    const [subTab, setSubTab] = useState<SubTab>(() => visibleTabs[0] ?? 'storage');
 
-    const isSuperAdmin = user?.email === SUPER_ADMIN_EMAIL;
+    const isSuperAdmin = isSuperAdminEmail(user?.email);
 
     return (
         <div>
             {/* Sub-Tabs */}
             <div className="flex gap-2 mb-6 flex-wrap">
-                {(['machines', 'flow-servers', 'sessions'] as SubTab[]).map((tab) => (
+                {visibleTabs.map((tab) => (
                     <button
                         key={tab}
                         onClick={() => setSubTab(tab)}
@@ -69,9 +79,9 @@ export default function CloudAdminTab() {
                 )}
             </div>
 
-            {subTab === 'machines' && <MachinesTab />}
-            {subTab === 'flow-servers' && <FlowServersTab />}
-            {subTab === 'sessions' && <SessionsTab />}
+            {subTab === 'machines' && HOST_CLOUD_ENABLED && <MachinesTab />}
+            {subTab === 'flow-servers' && FLOW_AGENT_ENABLED && <FlowServersTab />}
+            {subTab === 'sessions' && HOST_CLOUD_ENABLED && <SessionsTab />}
             {subTab === 'storage' && isSuperAdmin && <StorageCleanupTab />}
         </div>
     );

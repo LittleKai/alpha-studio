@@ -13,6 +13,7 @@ import { motion } from 'framer-motion';
 import Reveal, { RevealItem } from '../components/motion/Reveal';
 import HoverSpring from '../components/motion/HoverSpring';
 import StudioToolTile, { STUDIO_TOOLS } from '../components/studio/StudioToolTile';
+import { HOST_CLOUD_ENABLED, FLOW_AGENT_ENABLED } from '../config/hostFeatures';
 import LandingHero from '../components/landing/LandingHero';
 import SectionHeading from '../components/landing/SectionHeading';
 import ServiceCategoriesSection from '../components/landing/ServiceCategoriesSection';
@@ -576,9 +577,13 @@ const LandingPage: React.FC = () => {
             links: [
                 { label: t('landing.nav.academy'), to: '/courses' },
                 { label: t('landing.nav.enterStudio'), to: '/studio' },
-                { label: t('studio.hub.cards.generate.title'), to: '/studio/generate' },
-                { label: t('studio.hub.cards.edit.title'), to: '/studio/edit' },
-                { label: t('landing.nav.aiCloud'), to: '/server' },
+                ...(FLOW_AGENT_ENABLED ? [
+                    { label: t('studio.hub.cards.generate.title'), to: '/studio/generate' },
+                    { label: t('studio.hub.cards.edit.title'), to: '/studio/edit' },
+                ] : []),
+                ...(HOST_CLOUD_ENABLED ? [
+                    { label: t('landing.nav.aiCloud'), to: '/server' },
+                ] : []),
                 { label: t('landing.footer.linkConnect'), to: '/workflow' },
             ],
         },

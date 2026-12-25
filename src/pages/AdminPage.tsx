@@ -6,7 +6,7 @@ import { useConfirm } from '../components/ui/ConfirmDialog';
 import { Layout } from '../components/layout';
 import ArticlesAdminTab from '../components/admin/ArticlesAdminTab';
 import ServiceCategoriesAdminTab from '../components/admin/ServiceCategoriesAdminTab';
-import CloudAdminTab from '../components/admin/CloudAdminTab';
+import CloudAdminTab, { isSuperAdminEmail } from '../components/admin/CloudAdminTab';
 import FeaturedStudentsAdminTab from '../components/admin/FeaturedStudentsAdminTab';
 import StudioAdminTab from '../components/admin/StudioAdminTab';
 import LedStudioWorkspaceAssetsAdminTab from '../components/admin/LedStudioWorkspaceAssetsAdminTab';
@@ -15,6 +15,7 @@ import CrmAdminTab from '../components/admin/CrmAdminTab';
 import AnalyticsAdminTab from '../components/admin/AnalyticsAdminTab';
 import { cdnFromUrl } from '../services/cloudinaryAssets';
 import SEOHead from '../components/ui/SEOHead';
+import { HOST_CLOUD_ENABLED, FLOW_AGENT_ENABLED } from '../config/hostFeatures';
 import {
     getUsers,
     getUserDetails,
@@ -70,13 +71,15 @@ export default function AdminPage() {
     }
 
     const isMod = user.role === 'mod';
+    const isSuperAdmin = isSuperAdminEmail(user.email);
+    const showCloudTab = HOST_CLOUD_ENABLED || FLOW_AGENT_ENABLED || isSuperAdmin;
 
     const topTabs = [
         { id: 'articles' as TopTabType, label: t('admin.tabs.articles') || 'Bài Viết' },
         ...(!isMod ? [
             { id: 'community' as TopTabType, label: t('admin.tabs.community') },
             { id: 'transactions' as TopTabType, label: t('admin.tabs.transactions') },
-            { id: 'cloud' as TopTabType, label: t('admin.tabs.cloud') },
+            ...(showCloudTab ? [{ id: 'cloud' as TopTabType, label: t('admin.tabs.cloud') }] : []),
             { id: 'studio' as TopTabType, label: t('admin.tabs.studio') || 'Cài đặt Studio' },
             { id: 'analytics' as TopTabType, label: t('admin.tabs.analytics') || 'Phân Tích' },
         ] : []),
@@ -162,7 +165,7 @@ export default function AdminPage() {
                             {activeArticlesSubTab === 'service-categories' && <ServiceCategoriesAdminTab />}
                         </div>
                     )}
-                    {activeTopTab === 'cloud' && <CloudAdminTab />}
+                    {activeTopTab === 'cloud' && showCloudTab && <CloudAdminTab />}
                     {activeTopTab === 'studio' && (
                         <div>
                             <div className="flex gap-2 mb-6">

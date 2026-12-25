@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from '../../i18n/context';
 import { getAuthHeaders } from '../../services/cloudService';
 import type { StudioAdminSettings } from '../../services/adminService';
+import { FLOW_AGENT_ENABLED, OPENCLAW_ENABLED } from '../../config/hostFeatures';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
@@ -15,7 +16,7 @@ export default function StudioAdminTab() {
         useApiForImage: false,
         useApiForVideo: false,
         useApiForEdit: false,
-        useOpenClawForChat: true,
+        useOpenClawForChat: false,
         gcliBotModel: 'gemini-3.1-flash-lite',
         geminiApiKey: '',
         videoApiKey: '',
@@ -39,7 +40,7 @@ export default function StudioAdminTab() {
                     useApiForImage: data.data.useApiForImage || false,
                     useApiForVideo: data.data.useApiForVideo || false,
                     useApiForEdit: data.data.useApiForEdit || false,
-                    useOpenClawForChat: data.data.useOpenClawForChat ?? true,
+                    useOpenClawForChat: data.data.useOpenClawForChat ?? false,
                     gcliBotModel: data.data.gcliBotModel || 'gemini-3.1-flash-lite',
                     geminiApiKey: data.data.geminiApiKey || '',
                     videoApiKey: data.data.videoApiKey || '',
@@ -56,13 +57,20 @@ export default function StudioAdminTab() {
     const handleSave = async () => {
         try {
             setSaving(true);
+            const payload: Partial<StudioAdminSettings> = { ...settings };
+            if (!OPENCLAW_ENABLED) delete payload.useOpenClawForChat;
+            if (!FLOW_AGENT_ENABLED) {
+                delete payload.useApiForImage;
+                delete payload.useApiForEdit;
+                delete payload.useApiForVideo;
+            }
             const res = await fetch(`${API_URL}/settings`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     ...getAuthHeaders()
                 },
-                body: JSON.stringify({ settings })
+                body: JSON.stringify({ settings: payload })
             });
             const data = await res.json();
             if (data.success) {
@@ -87,21 +95,23 @@ export default function StudioAdminTab() {
             ) : (
                 <div className="space-y-6">
                     <div className="p-4 bg-[var(--bg-secondary)] rounded-lg border border-[var(--border-primary)]">
-                        <label className="flex items-center gap-3 cursor-pointer">
-                            <input
-                                type="checkbox"
-                                checked={settings.useOpenClawForChat}
-                                onChange={(e) => setSettings({ ...settings, useOpenClawForChat: e.target.checked })}
-                                className="w-5 h-5 accent-[var(--accent-primary)]"
-                            />
-                            <div>
-                                <span className="font-bold text-[var(--text-primary)]">{t('admin.studio.chatProviderTitle')}</span>
-                                <p className="text-sm text-[var(--text-secondary)]">{t('admin.studio.chatProviderDesc')}</p>
-                            </div>
-                        </label>
+                        {OPENCLAW_ENABLED && (
+                            <label className="flex items-center gap-3 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={settings.useOpenClawForChat}
+                                    onChange={(e) => setSettings({ ...settings, useOpenClawForChat: e.target.checked })}
+                                    className="w-5 h-5 accent-[var(--accent-primary)]"
+                                />
+                                <div>
+                                    <span className="font-bold text-[var(--text-primary)]">{t('admin.studio.chatProviderTitle')}</span>
+                                    <p className="text-sm text-[var(--text-secondary)]">{t('admin.studio.chatProviderDesc')}</p>
+                                </div>
+                            </label>
+                        )}
 
-                        {!settings.useOpenClawForChat && (
-                            <div className="mt-4 pl-8">
+                        {(!OPENCLAW_ENABLED || !settings.useOpenClawForChat) && (
+                            <div className={OPENCLAW_ENABLED ? 'mt-4 pl-8' : ''}>
                                 <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
                                     {t('admin.studio.gcliBotModelLabel')}
                                 </label>
@@ -189,26 +199,28 @@ export default function StudioAdminTab() {
                                     placeholder="AIzaSy..."
                                 />
 
-                                <div className="flex gap-6 mt-3">
-                                    <label className="flex items-center gap-2 cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            checked={settings.useApiForImage}
-                                            onChange={(e) => setSettings({ ...settings, useApiForImage: e.target.checked })}
-                                            className="w-4 h-4 accent-[var(--accent-primary)]"
-                                        />
-                                        <span className="text-[var(--text-primary)]">Áp dụng cho Tab Image</span>
-                                    </label>
-                                    <label className="flex items-center gap-2 cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            checked={settings.useApiForEdit}
-                                            onChange={(e) => setSettings({ ...settings, useApiForEdit: e.target.checked })}
-                                            className="w-4 h-4 accent-[var(--accent-primary)]"
-                                        />
-                                        <span className="text-[var(--text-primary)]">Áp dụng cho Tab Edit</span>
-                                    </label>
-                                </div>
+                                {FLOW_AGENT_ENABLED && (
+                                    <div className="flex gap-6 mt-3">
+                                        <label className="flex items-center gap-2 cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                checked={settings.useApiForImage}
+                                                onChange={(e) => setSettings({ ...settings, useApiForImage: e.target.checked })}
+                                                className="w-4 h-4 accent-[var(--accent-primary)]"
+                                            />
+                                            <span className="text-[var(--text-primary)]">Áp dụng cho Tab Image</span>
+                                        </label>
+                                        <label className="flex items-center gap-2 cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                checked={settings.useApiForEdit}
+                                                onChange={(e) => setSettings({ ...settings, useApiForEdit: e.target.checked })}
+                                                className="w-4 h-4 accent-[var(--accent-primary)]"
+                                            />
+                                            <span className="text-[var(--text-primary)]">Áp dụng cho Tab Edit</span>
+                                        </label>
+                                    </div>
+                                )}
                             </div>
 
                             <hr className="border-[var(--border-primary)]" />
@@ -229,17 +241,19 @@ export default function StudioAdminTab() {
                                     placeholder="Key API riêng cho Video..."
                                 />
 
-                                <div className="flex gap-6 mt-3">
-                                    <label className="flex items-center gap-2 cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            checked={settings.useApiForVideo}
-                                            onChange={(e) => setSettings({ ...settings, useApiForVideo: e.target.checked })}
-                                            className="w-4 h-4 accent-[var(--accent-primary)]"
-                                        />
-                                        <span className="text-[var(--text-primary)]">Áp dụng cho Tab Video</span>
-                                    </label>
-                                </div>
+                                {FLOW_AGENT_ENABLED && (
+                                    <div className="flex gap-6 mt-3">
+                                        <label className="flex items-center gap-2 cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                checked={settings.useApiForVideo}
+                                                onChange={(e) => setSettings({ ...settings, useApiForVideo: e.target.checked })}
+                                                className="w-4 h-4 accent-[var(--accent-primary)]"
+                                            />
+                                            <span className="text-[var(--text-primary)]">Áp dụng cho Tab Video</span>
+                                        </label>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     )}

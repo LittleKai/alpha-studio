@@ -8,6 +8,7 @@ import { trackPageView } from './services/analyticsService';
 import SEOHead from './components/ui/SEOHead';
 import PageLoader from './components/ui/PageLoader';
 import { useTranslation } from './i18n/context';
+import { HOST_CLOUD_ENABLED, FLOW_AGENT_ENABLED } from './config/hostFeatures';
 
 // Lazy load pages for better performance
 const LandingPage = lazy(() => import('./pages/LandingPage'));
@@ -164,8 +165,8 @@ const App: React.FC = () => {
 
                     {/* Studio hub + tool sub-routes — public, auth enforced per-use inside each tool */}
                     <Route path="/studio" element={<StudioHub />} />
-                    <Route path="/studio/generate" element={<StudioGeneratePage />} />
-                    <Route path="/studio/edit" element={<StudioEditPage />} />
+                    <Route path="/studio/generate" element={FLOW_AGENT_ENABLED ? <StudioGeneratePage /> : <Navigate to="/studio" replace />} />
+                    <Route path="/studio/edit" element={FLOW_AGENT_ENABLED ? <StudioEditPage /> : <Navigate to="/studio" replace />} />
                     <Route path="/studio/led-studio" element={<LedStudioPage />} />
                     <Route path="/studio/mesh-optimizer" element={<MeshOptimizerPage />} />
                     <Route path="/studio/vocab" element={<VocabPage />} />
@@ -176,7 +177,7 @@ const App: React.FC = () => {
                     <Route path="/studio/event-library/:slug" element={<EventLibraryItemPage />} />
 
                     {/* Protected Routes (require login) */}
-                    <Route path="/server" element={<ProtectedRoute><AIServerConnect /></ProtectedRoute>} />
+                    <Route path="/server" element={HOST_CLOUD_ENABLED ? <ProtectedRoute><AIServerConnect /></ProtectedRoute> : <Navigate to="/studio" replace />} />
                     <Route path="/my-courses" element={<ProtectedRoute><MyCoursesPage /></ProtectedRoute>} />
                     <Route path="/wallet" element={<ProtectedRoute><WalletPage /></ProtectedRoute>} />
                     <Route path="/admin/courses" element={<ProtectedRoute><AdminCoursesPage /></ProtectedRoute>} />
