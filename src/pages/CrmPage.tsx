@@ -24,17 +24,51 @@ import { buildBreadcrumbJsonLd } from '../utils/seoMeta';
 const Login = lazy(() => import('../components/ui/Login'));
 
 const CRM_FALLBACK_RELEASE: CrmReleaseInfo = {
-    version: '0.4.0',
-    windowsInstallerUrl: 'https://download.giaiphapsangtao.com/file/alpha-studio/crm-app/releases/alpha-crm-windows-v0.4.0.zip',
-    androidApkUrl: 'https://download.giaiphapsangtao.com/file/alpha-studio/crm-app/releases/alpha-crm-v0.4.0.apk',
-    publishedAt: '2026-11-18T20:00:18.805Z',
+    version: '0.6.0',
+    windowsInstallerUrl: 'https://download.giaiphapsangtao.com/file/alpha-studio/crm-app/releases/alpha-crm-windows-v0.6.0.zip',
+    androidApkUrl: 'https://download.giaiphapsangtao.com/file/alpha-studio/crm-app/releases/alpha-crm-v0.6.0.apk',
+    publishedAt: '2026-12-27T00:00:00.000Z',
 };
 
 const SHOTS = [
-    { src: '/images/crm/crm-dashboard.png', captionKey: 'studio.hub.cards.crm.page.shot1' },
-    { src: '/images/crm/crm-customers.png', captionKey: 'studio.hub.cards.crm.page.shot2' },
-    { src: '/images/crm/crm-bulk.png', captionKey: 'studio.hub.cards.crm.page.shot3' },
-    { src: '/images/crm/crm-chatbot.png', captionKey: 'studio.hub.cards.crm.page.shot4' },
+    {
+        src: '/images/crm/crm-dashboard.webp',
+        tabKey: 'studio.hub.cards.crm.page.shotTab1',
+        captionKey: 'studio.hub.cards.crm.page.shot1',
+    },
+    {
+        src: '/images/crm/crm-live-chat.webp',
+        tabKey: 'studio.hub.cards.crm.page.shotTab2',
+        captionKey: 'studio.hub.cards.crm.page.shot2',
+    },
+    {
+        src: '/images/crm/crm-customers.webp',
+        tabKey: 'studio.hub.cards.crm.page.shotTab3',
+        captionKey: 'studio.hub.cards.crm.page.shot3',
+    },
+    {
+        src: '/images/crm/crm-chatbot.webp',
+        tabKey: 'studio.hub.cards.crm.page.shotTab4',
+        captionKey: 'studio.hub.cards.crm.page.shot4',
+    },
+    {
+        src: '/images/crm/crm-workflows.webp',
+        tabKey: 'studio.hub.cards.crm.page.shotTab5',
+        captionKey: 'studio.hub.cards.crm.page.shot5',
+    },
+];
+
+const INTEGRATED_CHANNELS = [
+    { vi: 'Zalo Cá nhân', en: 'Zalo Personal' },
+    { vi: 'Zalo OA', en: 'Zalo OA' },
+    { vi: 'Facebook Messenger', en: 'Facebook Messenger' },
+    { vi: 'TikTok', en: 'TikTok' },
+    { vi: 'Instagram', en: 'Instagram' },
+    { vi: 'WhatsApp Business', en: 'WhatsApp Business' },
+    { vi: 'Telegram', en: 'Telegram' },
+    { vi: 'Webchat', en: 'Webchat' },
+    { vi: 'Email IMAP/SMTP', en: 'Email IMAP/SMTP' },
+    { vi: 'Workflow n8n', en: 'Workflow n8n' },
 ];
 
 interface CrmProductSelection {
@@ -45,11 +79,10 @@ interface CrmProductSelection {
     type: 'plan' | 'addon';
 }
 
-interface FeatureCardProps {
+interface CapabilityCardProps {
     title: string;
     description: string;
     tone: string;
-    titleColor: string;
     icon: React.ReactNode;
 }
 
@@ -70,14 +103,14 @@ const formatCountdown = (seconds: number): string => {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 };
 
-const FeatureCard: React.FC<FeatureCardProps> = ({ title, description, tone, titleColor, icon }) => (
-    <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-5 transition-transform duration-200 hover:-translate-y-0.5">
-        <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl border ${tone}`}>
+const CapabilityCard: React.FC<CapabilityCardProps> = ({ title, description, tone, icon }) => (
+    <article className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-5 transition-colors hover:border-[var(--border-secondary)]">
+        <div className={`mb-4 flex h-10 w-10 items-center justify-center rounded-xl border ${tone}`}>
             {icon}
         </div>
-        <h3 className={`text-base font-extrabold tracking-tight ${titleColor}`}>{title}</h3>
+        <h3 className="text-base font-bold tracking-tight text-[var(--text-primary)]">{title}</h3>
         <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">{description}</p>
-    </div>
+    </article>
 );
 
 const CrmPage: React.FC = () => {
@@ -91,9 +124,9 @@ const CrmPage: React.FC = () => {
     const [releaseLoading, setReleaseLoading] = useState(true);
     const [releaseError, setReleaseError] = useState(false);
 
-    // Slideshow & lightbox state
+    // Slideshow & native <dialog> lightbox state
     const [slide, setSlide] = useState(0);
-    const [showZoomModal, setShowZoomModal] = useState(false);
+    const zoomDialogRef = useRef<HTMLDialogElement | null>(null);
 
     // Subscription & billing state
     const [sub, setSub] = useState<CrmSubscription | null>(null);
@@ -121,18 +154,64 @@ const CrmPage: React.FC = () => {
     const goPrev = useCallback(() => setSlide((i) => (i - 1 + SHOTS.length) % SHOTS.length), []);
     const goNext = useCallback(() => setSlide((i) => (i + 1) % SHOTS.length), []);
 
+    const openZoomDialog = useCallback(() => {
+        const dialog = zoomDialogRef.current;
+        if (dialog && !dialog.open) {
+            dialog.showModal();
+        }
+    }, []);
+
+    const closeZoomDialog = useCallback(() => {
+        const dialog = zoomDialogRef.current;
+        if (dialog && dialog.open) {
+            dialog.close();
+        }
+    }, []);
+
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (e.key === 'ArrowLeft') goPrev();
             if (e.key === 'ArrowRight') goNext();
             if (e.key === 'Escape') {
-                setShowZoomModal(false);
                 setShowRenewalConfirmModal(false);
             }
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, [goPrev, goNext]);
+
+    // Fallback light-dismiss for browsers without <dialog closedby="any"> (e.g. Safari)
+    useEffect(() => {
+        const dialog = zoomDialogRef.current;
+        if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
+
+        const isOutside = (e: PointerEvent) => {
+            const rect = dialog.getBoundingClientRect();
+            return (
+                e.clientX < rect.left ||
+                e.clientX > rect.right ||
+                e.clientY < rect.top ||
+                e.clientY > rect.bottom
+            );
+        };
+
+        let pressedOutside = false;
+        const onPointerDown = (e: PointerEvent) => {
+            pressedOutside = isOutside(e);
+        };
+        const onPointerUp = (e: PointerEvent) => {
+            if (pressedOutside && isOutside(e)) {
+                dialog.close();
+            }
+        };
+
+        dialog.addEventListener('pointerdown', onPointerDown);
+        dialog.addEventListener('pointerup', onPointerUp);
+        return () => {
+            dialog.removeEventListener('pointerdown', onPointerDown);
+            dialog.removeEventListener('pointerup', onPointerUp);
+        };
+    }, []);
 
     // Smooth scroll to anchor when redirected from /studio/crm/subscription -> /studio/crm#subscription
     useEffect(() => {
@@ -414,6 +493,87 @@ const CrmPage: React.FC = () => {
         },
     ];
 
+    const proofPills = [
+        {
+            label: t('studio.hub.cards.crm.page.pillLocal'),
+            tone: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+            icon: (
+                <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+                </svg>
+            ),
+        },
+        {
+            label: t('studio.hub.cards.crm.page.pillChannels'),
+            tone: 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300',
+            icon: (
+                <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+            ),
+        },
+        {
+            label: t('studio.hub.cards.crm.page.pillAi'),
+            tone: 'border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
+            icon: (
+                <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+            ),
+        },
+        {
+            label: t('studio.hub.cards.crm.page.pillSecurity'),
+            tone: 'border-[var(--border-secondary)] bg-[var(--bg-secondary)] text-[var(--text-primary)]',
+            icon: (
+                <svg className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            ),
+        },
+    ];
+
+    const privacyPillars = [
+        {
+            title: t('studio.hub.cards.crm.page.privacy1Title'),
+            desc: t('studio.hub.cards.crm.page.privacy1Desc'),
+            tone: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+            icon: (
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+                </svg>
+            ),
+        },
+        {
+            title: t('studio.hub.cards.crm.page.privacy2Title'),
+            desc: t('studio.hub.cards.crm.page.privacy2Desc'),
+            tone: 'border-sky-500/25 bg-sky-500/10 text-sky-700 dark:text-sky-300',
+            icon: (
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+            ),
+        },
+        {
+            title: t('studio.hub.cards.crm.page.privacy3Title'),
+            desc: t('studio.hub.cards.crm.page.privacy3Desc'),
+            tone: 'border-indigo-500/25 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
+            icon: (
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+            ),
+        },
+    ];
+
+    const compareRows = [1, 2, 3, 4, 5, 6].map((idx) => ({
+        criteria: t(`studio.hub.cards.crm.page.compareRow${idx}Criteria`),
+        alpha: t(`studio.hub.cards.crm.page.compareRow${idx}Alpha`),
+        other: t(`studio.hub.cards.crm.page.compareRow${idx}Other`),
+    }));
+
+    const colAlphaLabel = t('studio.hub.cards.crm.page.compareColAlpha');
+    const colOtherLabel = t('studio.hub.cards.crm.page.compareColOther');
+
     const timelineSteps = [
         {
             title: t('studio.hub.cards.crm.subscription.timelineStep1Title'),
@@ -434,7 +594,7 @@ const CrmPage: React.FC = () => {
     ];
 
     return (
-        <div className="min-h-[calc(100vh-80px)] bg-[var(--bg-primary)] text-[var(--text-primary)] relative overflow-x-hidden">
+        <div className="min-h-[calc(100vh-80px)] bg-[var(--bg-primary)] text-[var(--text-primary)] relative overflow-x-clip">
             <SEOHead
                 title="Alpha CRM"
                 description={t('studio.hub.cards.crm.desc')}
@@ -457,39 +617,132 @@ const CrmPage: React.FC = () => {
                 ]}
             />
 
+            <style>{`
+                .crm-lightbox:modal {
+                    overscroll-behavior: contain;
+                    margin: auto;
+                    padding: 0;
+                    border: none;
+                    background: transparent;
+                    max-width: min(92vw, 1180px);
+                    max-height: 92vh;
+                    overflow: visible;
+                }
+                .crm-lightbox::backdrop {
+                    background: rgba(2, 6, 23, 0.88);
+                    overflow: hidden;
+                    overscroll-behavior: contain;
+                }
+                .crm-compare-wrap {
+                    overflow-x: auto;
+                    max-inline-size: 100%;
+                    container-type: inline-size;
+                }
+                .crm-compare-table {
+                    width: 100%;
+                    border-collapse: separate;
+                    border-spacing: 0;
+                }
+                @container (width < 640px) {
+                    .crm-compare-table,
+                    .crm-compare-table thead,
+                    .crm-compare-table tbody,
+                    .crm-compare-table tr,
+                    .crm-compare-table th,
+                    .crm-compare-table td {
+                        display: block;
+                    }
+                    .crm-compare-table thead {
+                        display: none;
+                    }
+                    .crm-compare-table tbody tr {
+                        margin-block-end: 0.875rem;
+                        border: 1px solid var(--border-primary);
+                        border-radius: 0.875rem;
+                        overflow: hidden;
+                        background: var(--bg-card);
+                    }
+                    .crm-compare-table tbody th {
+                        background: var(--bg-secondary);
+                        border-bottom: 1px solid var(--border-primary);
+                        padding: 0.75rem 1rem;
+                    }
+                    .crm-compare-table tbody td {
+                        border-bottom: 1px solid var(--border-primary);
+                        padding: 0.75rem 1rem;
+                    }
+                    .crm-compare-table tbody td:last-child {
+                        border-bottom: none;
+                    }
+                    .crm-compare-table td:nth-child(2)::before {
+                        content: var(--label-alpha) ": ";
+                        display: block;
+                        font-size: 0.75rem;
+                        font-weight: 700;
+                        margin-block-end: 0.2rem;
+                    }
+                    .crm-compare-table td:nth-child(3)::before {
+                        content: var(--label-other) ": ";
+                        display: block;
+                        font-size: 0.75rem;
+                        font-weight: 700;
+                        margin-block-end: 0.2rem;
+                    }
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    .crm-carousel-track {
+                        transition: none !important;
+                    }
+                }
+            `}</style>
+
             <StudioBackButton />
 
-            <main className="container mx-auto max-w-6xl px-4 sm:px-6 pt-12 pb-20 relative z-10 space-y-14">
-                {/* ─── Hero & Download Box ────────────────────────────────────────── */}
+            <main className="container mx-auto max-w-6xl px-4 sm:px-6 pt-12 pb-20 relative z-10 space-y-16">
+                {/* ─── 1. Hero & Download Console ────────────────────────────────── */}
                 <section className="space-y-8">
                     <header className="flex flex-col items-center gap-5 text-center">
                         <img
                             src="/crm-logo.webp"
                             alt="Alpha CRM"
-                            className="h-20 w-20 rounded-2xl border border-sky-500/25 bg-[var(--bg-card)] p-1.5 object-contain shadow-md"
+                            width={76}
+                            height={76}
+                            className="h-[76px] w-[76px] rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-1.5 object-contain"
                         />
-                        <div className="space-y-3">
-                            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-[var(--text-primary)] flex items-center justify-center gap-3 flex-wrap text-balance">
-                                <span>{t('studio.hub.cards.crm.page.title')}</span>
-                                <span className="px-2.5 py-0.5 text-xs font-bold bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25 rounded-md uppercase tracking-wider select-none leading-normal">
-                                    {t('studio.hub.cards.crm.page.betaBadge')}
-                                </span>
+                        <div className="space-y-3.5 max-w-3xl">
+                            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[var(--text-primary)] leading-[1.15] text-balance">
+                                {t('studio.hub.cards.crm.page.title')}
                             </h1>
                             <p className="mx-auto max-w-2xl text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
                                 {t('studio.hub.cards.crm.page.subtitle')}
                             </p>
                         </div>
+
+                        <ul className="flex flex-wrap items-center justify-center gap-2.5 pt-1" aria-label={language === 'vi' ? 'Điểm nổi bật Alpha CRM' : 'Alpha CRM key highlights'}>
+                            {proofPills.map((pill) => (
+                                <li
+                                    key={pill.label}
+                                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${pill.tone}`}
+                                >
+                                    {pill.icon}
+                                    <span>{pill.label}</span>
+                                </li>
+                            ))}
+                        </ul>
                     </header>
 
                     {/* Release & Download Console */}
                     <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-6 md:p-7 space-y-5">
-                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-500/20 bg-sky-500/[0.06] px-4 py-2.5 text-xs font-bold tracking-wide text-sky-700 dark:text-sky-300">
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-500/20 bg-sky-500/[0.06] px-4 py-2.5 text-xs font-semibold text-sky-800 dark:text-sky-300">
                             <div className="flex items-center gap-2 tabular-nums">
                                 <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
                                 <span>
                                     {releaseLoading
                                         ? t('studio.hub.cards.crm.page.releaseLoading')
                                         : releaseMeta}
+                                </span>
+                                <span className="px-2 py-0.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                                    {t('studio.hub.cards.crm.page.betaBadge')}
                                 </span>
                             </div>
                             {releaseError && (
@@ -505,7 +758,7 @@ const CrmPage: React.FC = () => {
 
                         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                             <div className="space-y-1.5">
-                                <h2 className="text-xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                                <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
                                     {t('studio.hub.cards.crm.page.downloadTitle')}
                                 </h2>
                                 <p className="max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -519,7 +772,7 @@ const CrmPage: React.FC = () => {
                                     onClick={() => trackToolDownload('crm', 'windows', release.version)}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 px-5 py-3 text-sm font-bold text-white transition-colors shadow-sm whitespace-nowrap"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 px-5 py-3 text-sm font-bold text-white transition-colors whitespace-nowrap"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
@@ -546,7 +799,7 @@ const CrmPage: React.FC = () => {
                                             <path d="M17.523 15.3l1.816 3.146a.5.5 0 01-.173.682.5.5 0 01-.682-.172L16.63 15.75c-1.42.617-2.992.95-4.63.95s-3.21-.333-4.63-.95L5.516 18.8a.5.5 0 01-.682.173.5.5 0 01-.173-.682l1.816-3.146C3.722 13.784 2 11.082 2 8h20c0 3.082-1.722 5.784-4.477 7.3zM7 6a1 1 0 100-2 1 1 0 000 2zm10 0a1 1 0 100-2 1 1 0 000 2z" />
                                         </svg>
                                         <span>{t('studio.hub.cards.crm.page.downloadAndroid')}</span>
-                                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-500/10 text-slate-700 dark:text-slate-300 border border-slate-500/25 uppercase tracking-wider leading-none">
+                                        <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-primary)] leading-none">
                                             {t('studio.hub.cards.crm.page.demoBadge')}
                                         </span>
                                     </a>
@@ -584,28 +837,66 @@ const CrmPage: React.FC = () => {
                     </div>
                 </section>
 
-                {/* ─── Screenshots Carousel ───────────────────────────────────────── */}
-                <section className="space-y-5">
-                    <h2 className="text-center text-2xl sm:text-3xl font-black tracking-tight text-[var(--text-primary)]">
-                        {t('studio.hub.cards.crm.page.screenshotsHeading')}
-                    </h2>
+                {/* ─── 2. New App Screenshots Showcase (5 WebP + Tabs) ────────────── */}
+                <section className="space-y-6">
+                    <div className="text-center space-y-2">
+                        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                            {t('studio.hub.cards.crm.page.screenshotsHeading')}
+                        </h2>
+                        <p className="mx-auto max-w-2xl text-sm text-[var(--text-secondary)]">
+                            {t('studio.hub.cards.crm.page.screenshotsDesc')}
+                        </p>
+                    </div>
 
-                    <div className="overflow-hidden rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] shadow-lg relative">
-                        <div className="relative overflow-hidden bg-slate-950">
+                    {/* Interactive Screen Selector Tabs */}
+                    <div className="flex flex-wrap items-center justify-center gap-2" role="group" aria-label={t('studio.hub.cards.crm.page.screenshotsHeading')}>
+                        {SHOTS.map((shot, i) => {
+                            const active = i === slide;
+                            return (
+                                <button
+                                    key={shot.src}
+                                    type="button"
+                                    onClick={() => setSlide(i)}
+                                    aria-pressed={active}
+                                    className={`rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                                        active
+                                            ? 'bg-sky-600 text-white border-sky-600'
+                                            : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-primary)] hover:border-sky-500 hover:text-[var(--text-primary)]'
+                                    }`}
+                                >
+                                    {t(shot.tabKey)}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    <div className="overflow-hidden rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] relative">
+                        <div className="relative overflow-hidden bg-slate-950 aspect-[16/10] max-h-[620px]">
                             <div
-                                className="flex transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-zoom-in"
+                                className="crm-carousel-track flex h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
                                 style={{ transform: `translateX(-${slide * 100}%)` }}
-                                onClick={() => setShowZoomModal(true)}
                             >
                                 {SHOTS.map((shot, i) => (
-                                    <img
+                                    <button
                                         key={shot.src}
-                                        src={shot.src}
-                                        alt={t(shot.captionKey)}
-                                        className="w-full shrink-0 object-contain max-h-[540px]"
-                                        loading={i === 0 ? 'eager' : 'lazy'}
-                                        decoding="async"
-                                    />
+                                        type="button"
+                                        onClick={openZoomDialog}
+                                        tabIndex={i === slide ? 0 : -1}
+                                        aria-hidden={i !== slide}
+                                        aria-label={`${t(shot.captionKey)} — ${t('studio.hub.cards.crm.page.zoomHint')}`}
+                                        className="w-full h-full shrink-0 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-sky-400 focus-visible:-outline-offset-2"
+                                    >
+                                        <img
+                                            src={shot.src}
+                                            alt={t(shot.captionKey)}
+                                            width={1280}
+                                            height={800}
+                                            className="w-full h-full object-contain"
+                                            loading={i === 0 ? 'eager' : 'lazy'}
+                                            fetchPriority={i === 0 ? 'high' : 'auto'}
+                                            decoding="async"
+                                        />
+                                    </button>
                                 ))}
                             </div>
 
@@ -613,9 +904,9 @@ const CrmPage: React.FC = () => {
                                 type="button"
                                 onClick={goPrev}
                                 aria-label={t('studio.hub.cards.crm.page.prevShot')}
-                                className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-slate-950/70 text-white backdrop-blur-md transition hover:border-sky-400 hover:text-sky-300 cursor-pointer"
+                                className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/75 text-white transition-colors hover:border-sky-400 hover:text-sky-300 cursor-pointer"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                                 </svg>
                             </button>
@@ -623,9 +914,9 @@ const CrmPage: React.FC = () => {
                                 type="button"
                                 onClick={goNext}
                                 aria-label={t('studio.hub.cards.crm.page.nextShot')}
-                                className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-slate-950/70 text-white backdrop-blur-md transition hover:border-sky-400 hover:text-sky-300 cursor-pointer"
+                                className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-slate-950/75 text-white transition-colors hover:border-sky-400 hover:text-sky-300 cursor-pointer"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                                 </svg>
                             </button>
@@ -636,35 +927,307 @@ const CrmPage: React.FC = () => {
                                 {t(SHOTS[slide].captionKey)}
                             </p>
                             <div className="flex shrink-0 items-center gap-3">
-                                <span className="text-xs font-bold tabular-nums text-sky-700 dark:text-sky-300">
+                                <button
+                                    type="button"
+                                    onClick={openZoomDialog}
+                                    className="text-xs font-semibold text-sky-700 dark:text-sky-300 hover:underline cursor-pointer"
+                                >
+                                    {t('studio.hub.cards.crm.page.zoomHint')}
+                                </button>
+                                <span className="text-xs font-bold tabular-nums text-[var(--text-secondary)]">
                                     {slide + 1} / {SHOTS.length}
                                 </span>
-                                <div className="flex items-center gap-1.5">
-                                    {SHOTS.map((shot, i) => (
-                                        <button
-                                            key={shot.src}
-                                            type="button"
-                                            onClick={() => setSlide(i)}
-                                            aria-label={`${t('studio.hub.cards.crm.page.screenshotsHeading')} ${i + 1}`}
-                                            aria-current={i === slide}
-                                            className={`h-2 rounded-full transition-all cursor-pointer ${
-                                                i === slide
-                                                    ? 'w-6 bg-sky-600 dark:bg-sky-400'
-                                                    : 'w-2 bg-[var(--border-secondary)] hover:bg-[var(--text-tertiary)]'
-                                            }`}
-                                        />
-                                    ))}
-                                </div>
                             </div>
                         </div>
                     </div>
                 </section>
 
-                {/* ─── Merged Subscription, AI Credits & Billing Workspace ───────── */}
-                <section id="subscription" className="scroll-mt-24 space-y-8">
+                {/* ─── 3. Why Alpha CRM (Local-First + Comparison Table) ─────────── */}
+                <section className="space-y-10">
+                    <div className="text-center space-y-2 max-w-3xl mx-auto">
+                        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                            {t('studio.hub.cards.crm.page.whyHeading')}
+                        </h2>
+                        <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
+                            {t('studio.hub.cards.crm.page.whyDesc')}
+                        </p>
+                    </div>
+
+                    {/* 3 Privacy & AI Architecture Pillars */}
+                    <div className="grid gap-5 md:grid-cols-3">
+                        {privacyPillars.map((pillar) => (
+                            <article
+                                key={pillar.title}
+                                className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-6 space-y-3"
+                            >
+                                <div className={`flex h-11 w-11 items-center justify-center rounded-xl border ${pillar.tone}`}>
+                                    {pillar.icon}
+                                </div>
+                                <h3 className="text-base sm:text-lg font-bold tracking-tight text-[var(--text-primary)]">
+                                    {pillar.title}
+                                </h3>
+                                <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                                    {pillar.desc}
+                                </p>
+                            </article>
+                        ))}
+                    </div>
+
+                    {/* Semantic Responsive Comparison Table */}
+                    <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-5 sm:p-7 space-y-5">
+                        <div className="space-y-1.5">
+                            <h3 id="crm-compare-heading" className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                                {t('studio.hub.cards.crm.page.compareHeading')}
+                            </h3>
+                            <p className="text-sm text-[var(--text-secondary)]">
+                                {t('studio.hub.cards.crm.page.compareDesc')}
+                            </p>
+                        </div>
+
+                        <div
+                            tabIndex={0}
+                            role="region"
+                            aria-labelledby="crm-compare-heading"
+                            className="crm-compare-wrap rounded-xl"
+                        >
+                            <table
+                                className="crm-compare-table text-sm text-left"
+                                style={
+                                    {
+                                        '--label-alpha': JSON.stringify(colAlphaLabel),
+                                        '--label-other': JSON.stringify(colOtherLabel),
+                                    } as React.CSSProperties
+                                }
+                            >
+                                <caption className="sr-only">
+                                    {t('studio.hub.cards.crm.page.compareHeading')}
+                                </caption>
+                                <thead>
+                                    <tr className="border-b border-[var(--border-primary)] bg-[var(--bg-secondary)]">
+                                        <th scope="col" className="px-4 py-3.5 font-bold text-[var(--text-secondary)] w-[24%]">
+                                            {t('studio.hub.cards.crm.page.compareColCriteria')}
+                                        </th>
+                                        <th scope="col" className="px-4 py-3.5 font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/[0.07] w-[42%]">
+                                            {colAlphaLabel}
+                                        </th>
+                                        <th scope="col" className="px-4 py-3.5 font-bold text-[var(--text-secondary)] w-[34%]">
+                                            {colOtherLabel}
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {compareRows.map((row) => (
+                                        <tr key={row.criteria} className="border-b border-[var(--border-primary)] last:border-b-0">
+                                            <th scope="row" className="px-4 py-3.5 font-semibold text-[var(--text-primary)] align-top">
+                                                {row.criteria}
+                                            </th>
+                                            <td className="px-4 py-3.5 text-[var(--text-primary)] bg-emerald-500/[0.04] align-top">
+                                                <span className="inline-flex items-start gap-2">
+                                                    <svg className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                    </svg>
+                                                    <span>{row.alpha}</span>
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-3.5 text-[var(--text-secondary)] align-top">
+                                                <span className="inline-flex items-start gap-2">
+                                                    <svg className="h-4 w-4 shrink-0 mt-0.5 text-[var(--text-tertiary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M20 12H4" />
+                                                    </svg>
+                                                    <span>{row.other}</span>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                {/* ─── 4. Integrated Capabilities & 10-Channel Strip ─────────────── */}
+                <section className="space-y-8">
+                    <div className="text-center space-y-2 max-w-3xl mx-auto">
+                        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                            {t('studio.hub.cards.crm.page.featuresHeading')}
+                        </h2>
+                        <p className="text-sm sm:text-base text-[var(--text-secondary)]">
+                            {t('studio.hub.cards.crm.page.featuresDesc')}
+                        </p>
+                    </div>
+
+                    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                        <CapabilityCard
+                            title={t('studio.hub.cards.crm.page.featureLiveChatTitle')}
+                            description={t('studio.hub.cards.crm.page.featureLiveChatDesc')}
+                            tone="bg-teal-500/10 border-teal-500/25 text-teal-700 dark:text-teal-300"
+                            icon={(
+                                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                                </svg>
+                            )}
+                        />
+                        <CapabilityCard
+                            title={t('studio.hub.cards.crm.page.featureAiTitle')}
+                            description={t('studio.hub.cards.crm.page.featureAiDesc')}
+                            tone="bg-indigo-500/10 border-indigo-500/25 text-indigo-700 dark:text-indigo-300"
+                            icon={(
+                                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                </svg>
+                            )}
+                        />
+                        <CapabilityCard
+                            title={t('studio.hub.cards.crm.page.featureCrmTitle')}
+                            description={t('studio.hub.cards.crm.page.featureCrmDesc')}
+                            tone="bg-sky-500/10 border-sky-500/25 text-sky-700 dark:text-sky-300"
+                            icon={(
+                                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                            )}
+                        />
+                        <CapabilityCard
+                            title={t('studio.hub.cards.crm.page.featureGroupsBulkTitle')}
+                            description={t('studio.hub.cards.crm.page.featureGroupsBulkDesc')}
+                            tone="bg-amber-500/10 border-amber-500/25 text-amber-700 dark:text-amber-300"
+                            icon={(
+                                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                </svg>
+                            )}
+                        />
+                        <CapabilityCard
+                            title={t('studio.hub.cards.crm.page.featureWorkflowTitle')}
+                            description={t('studio.hub.cards.crm.page.featureWorkflowDesc')}
+                            tone="bg-blue-500/10 border-blue-500/25 text-blue-700 dark:text-blue-300"
+                            icon={(
+                                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h6v6H4V6zm10 0h6v6h-6V6zM9 18h6m-3-6v6" />
+                                </svg>
+                            )}
+                        />
+                        <CapabilityCard
+                            title={t('studio.hub.cards.crm.page.featureLocalMobileTitle')}
+                            description={t('studio.hub.cards.crm.page.featureLocalMobileDesc')}
+                            tone="bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300"
+                            icon={(
+                                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                </svg>
+                            )}
+                        />
+                    </div>
+
+                    {/* 10-Channel Integration Strip */}
+                    <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-5 sm:p-6 space-y-4">
+                        <h3 className="text-center text-sm sm:text-base font-bold text-[var(--text-primary)]">
+                            {t('studio.hub.cards.crm.page.channelsHeading')}
+                        </h3>
+                        <ul className="flex flex-wrap items-center justify-center gap-2.5">
+                            {INTEGRATED_CHANNELS.map((channel) => (
+                                <li
+                                    key={channel.en}
+                                    className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[var(--text-primary)]"
+                                >
+                                    {language === 'vi' ? channel.vi : channel.en}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </section>
+
+                {/* ─── 5. Quickstart (4 Steps) + System Requirements ─────────────── */}
+                <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div className="lg:col-span-7 rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-6 space-y-5">
+                        <div className="space-y-1">
+                            <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+                                {t('studio.hub.cards.crm.subscription.timelineTitle')}
+                            </h2>
+                            <p className="text-sm text-[var(--text-secondary)]">
+                                {t('studio.hub.cards.crm.subscription.timelineDesc')}
+                            </p>
+                        </div>
+
+                        <ol className="space-y-4">
+                            {timelineSteps.map((step, index) => (
+                                <li key={step.title} className="flex items-start gap-3.5">
+                                    <span className="w-7 h-7 rounded-full bg-sky-500/10 border border-sky-500/25 text-sky-700 dark:text-sky-300 flex items-center justify-center font-bold text-xs shrink-0 tabular-nums mt-0.5">
+                                        {index + 1}
+                                    </span>
+                                    <div className="space-y-0.5">
+                                        <p className="font-bold text-sm text-[var(--text-primary)]">{step.title}</p>
+                                        <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">{step.desc}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+
+                    <div className="lg:col-span-5 rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-6 space-y-4">
+                        <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+                            {t('studio.hub.cards.crm.page.requirementsHeading')}
+                        </h2>
+                        <ul className="space-y-3">
+                            <li className="flex items-start gap-3 p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)]">
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300">
+                                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                    </svg>
+                                </span>
+                                <p className="text-xs leading-relaxed text-[var(--text-primary)] font-medium pt-0.5">
+                                    {t('studio.hub.cards.crm.page.requirementWindows')}
+                                </p>
+                            </li>
+                            <li className="flex items-start gap-3 p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)]">
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                    </svg>
+                                </span>
+                                <p className="text-xs leading-relaxed text-[var(--text-primary)] font-medium pt-0.5">
+                                    {t('studio.hub.cards.crm.page.requirementAndroid')}
+                                </p>
+                            </li>
+                            <li className="flex items-start gap-3 p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)]">
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-300">
+                                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                                    </svg>
+                                </span>
+                                <p className="text-xs leading-relaxed text-[var(--text-primary)] font-medium pt-0.5">
+                                    {t('studio.hub.cards.crm.page.requirementZalo')}
+                                </p>
+                            </li>
+                            <li className="flex items-start gap-3 p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)]">
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-500/10 text-slate-700 dark:text-slate-300">
+                                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                                    </svg>
+                                </span>
+                                <p className="text-xs leading-relaxed text-[var(--text-primary)] font-medium pt-0.5">
+                                    {t('studio.hub.cards.crm.page.requirementMemory')}
+                                </p>
+                            </li>
+                            <li className="flex items-start gap-3 p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)]">
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-500/10 text-teal-700 dark:text-teal-300">
+                                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+                                    </svg>
+                                </span>
+                                <p className="text-xs leading-relaxed text-[var(--text-primary)] font-medium pt-0.5">
+                                    {t('studio.hub.cards.crm.page.requirementSize')}
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                {/* ─── 6. Gói dịch vụ & Hạn mức AI Credit (BOTTOM SECTION) ────────── */}
+                <section id="subscription" className="scroll-mt-24 pt-6 border-t border-[var(--border-primary)] space-y-8">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                         <div className="space-y-1.5">
-                            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-[var(--text-primary)]">
+                            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
                                 {t('studio.hub.cards.crm.page.pricingHeading')}
                             </h2>
                             <p className="text-sm text-[var(--text-secondary)] max-w-2xl leading-relaxed">
@@ -684,7 +1247,6 @@ const CrmPage: React.FC = () => {
                         )}
                     </div>
 
-                    {/* Error Alert */}
                     {error && (
                         <div className="p-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-sm flex items-center gap-3">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -856,7 +1418,7 @@ const CrmPage: React.FC = () => {
                         <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-6 md:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                             <div className="space-y-2 max-w-2xl">
                                 <div className="flex flex-wrap items-center gap-2.5">
-                                    <h3 className="text-lg font-extrabold text-[var(--text-primary)]">
+                                    <h3 className="text-lg font-bold text-[var(--text-primary)]">
                                         {t('studio.hub.cards.crm.page.monthlyPlanName')}
                                     </h3>
                                     <span className="rounded-md border border-sky-500/25 bg-sky-500/10 px-2.5 py-0.5 text-xs font-bold text-sky-700 dark:text-sky-300 tabular-nums">
@@ -893,7 +1455,7 @@ const CrmPage: React.FC = () => {
                     {/* Top-up AI Credits Catalog */}
                     <div id="pricing-plans" className="space-y-5 pt-2 scroll-mt-24">
                         <div className="space-y-1">
-                            <h3 className="text-xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                            <h3 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
                                 {t('studio.hub.cards.crm.subscription.addonTitle')}
                             </h3>
                             <p className="text-sm text-[var(--text-secondary)]">
@@ -905,14 +1467,14 @@ const CrmPage: React.FC = () => {
                             {addonPacks.map((pack) => (
                                 <div
                                     key={pack.product.id}
-                                    className={`rounded-2xl bg-[var(--bg-card)] p-6 flex flex-col justify-between relative overflow-hidden transition-transform duration-200 hover:-translate-y-0.5 ${
+                                    className={`rounded-2xl bg-[var(--bg-card)] p-6 flex flex-col justify-between relative overflow-hidden ${
                                         pack.popular
-                                            ? 'border-2 border-sky-500/70 shadow-lg'
+                                            ? 'border-2 border-sky-500/75'
                                             : 'border border-[var(--border-primary)]'
                                     }`}
                                 >
                                     {pack.popular && (
-                                        <span className="absolute top-0 right-0 bg-sky-600 text-white text-[10px] font-extrabold px-3 py-1 rounded-bl-xl uppercase tracking-wider select-none">
+                                        <span className="absolute top-0 right-0 bg-sky-600 text-white text-[11px] font-bold px-3 py-1 rounded-bl-xl select-none">
                                             {t('studio.hub.cards.crm.subscription.popularBadge')}
                                         </span>
                                     )}
@@ -924,7 +1486,7 @@ const CrmPage: React.FC = () => {
                                             </svg>
                                         </div>
                                         <div className="space-y-1">
-                                            <h4 className={`text-lg font-black ${pack.titleColor}`}>{pack.product.name}</h4>
+                                            <h4 className={`text-lg font-extrabold ${pack.titleColor}`}>{pack.product.name}</h4>
                                             <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
                                                 {t(pack.descKey)}
                                             </p>
@@ -956,7 +1518,7 @@ const CrmPage: React.FC = () => {
                     {/* Billing History (Authenticated Users) */}
                     {isAuthenticated && (
                         <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-6 space-y-4">
-                            <h3 className="text-lg font-extrabold tracking-tight text-[var(--text-primary)]">
+                            <h3 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
                                 {t('studio.hub.cards.crm.subscription.historyTitle')}
                             </h3>
 
@@ -972,7 +1534,7 @@ const CrmPage: React.FC = () => {
                                 <div className="overflow-x-auto rounded-xl border border-[var(--border-primary)]">
                                     <table className="w-full text-sm text-left border-collapse">
                                         <thead>
-                                            <tr className="bg-[var(--bg-secondary)] border-b border-[var(--border-primary)] text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                                            <tr className="bg-[var(--bg-secondary)] border-b border-[var(--border-primary)] text-xs font-bold text-[var(--text-secondary)]">
                                                 <th className="p-3.5">{t('studio.hub.cards.crm.subscription.historyColCode')}</th>
                                                 <th className="p-3.5">{t('studio.hub.cards.crm.subscription.historyColProduct')}</th>
                                                 <th className="p-3.5">{t('studio.hub.cards.crm.subscription.historyColGateway')}</th>
@@ -1032,205 +1594,75 @@ const CrmPage: React.FC = () => {
                         </div>
                     )}
                 </section>
-
-                {/* ─── Core Highlights (4 Features) ──────────────────────────────── */}
-                <section className="space-y-6">
-                    <h2 className="text-center text-2xl sm:text-3xl font-black tracking-tight text-[var(--text-primary)]">
-                        {t('studio.hub.cards.crm.page.featuresHeading')}
-                    </h2>
-                    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-                        <FeatureCard
-                            title={t('studio.hub.cards.crm.page.featureBulkTitle')}
-                            description={t('studio.hub.cards.crm.page.featureBulkDesc')}
-                            tone="bg-blue-500/10 border-blue-500/20 text-blue-700 dark:text-blue-400"
-                            titleColor="text-blue-700 dark:text-blue-400"
-                            icon={(
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                                </svg>
-                            )}
-                        />
-                        <FeatureCard
-                            title={t('studio.hub.cards.crm.page.featureAiTitle')}
-                            description={t('studio.hub.cards.crm.page.featureAiDesc')}
-                            tone="bg-sky-500/10 border-sky-500/20 text-sky-700 dark:text-sky-400"
-                            titleColor="text-sky-700 dark:text-sky-400"
-                            icon={(
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                </svg>
-                            )}
-                        />
-                        <FeatureCard
-                            title={t('studio.hub.cards.crm.page.featurePairingTitle')}
-                            description={t('studio.hub.cards.crm.page.featurePairingDesc')}
-                            tone="bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400"
-                            titleColor="text-emerald-700 dark:text-emerald-400"
-                            icon={(
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                                </svg>
-                            )}
-                        />
-                        <FeatureCard
-                            title={t('studio.hub.cards.crm.page.featureContactsTitle')}
-                            description={t('studio.hub.cards.crm.page.featureContactsDesc')}
-                            tone="bg-teal-500/10 border-teal-500/20 text-teal-700 dark:text-teal-400"
-                            titleColor="text-teal-700 dark:text-teal-400"
-                            icon={(
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                                </svg>
-                            )}
-                        />
-                    </div>
-                </section>
-
-                {/* ─── Setup Workflow + System Requirements ──────────────────────── */}
-                <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    {/* 4-step Onboarding Timeline */}
-                    <div className="lg:col-span-7 rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-6 space-y-5">
-                        <div className="space-y-1">
-                            <h2 className="text-xl font-extrabold tracking-tight text-[var(--text-primary)]">
-                                {t('studio.hub.cards.crm.subscription.timelineTitle')}
-                            </h2>
-                            <p className="text-sm text-[var(--text-secondary)]">
-                                {t('studio.hub.cards.crm.subscription.timelineDesc')}
-                            </p>
-                        </div>
-
-                        <ol className="space-y-4">
-                            {timelineSteps.map((step, index) => (
-                                <li key={step.title} className="flex items-start gap-3.5">
-                                    <span className="w-7 h-7 rounded-full bg-sky-500/10 border border-sky-500/25 text-sky-700 dark:text-sky-300 flex items-center justify-center font-extrabold text-xs shrink-0 tabular-nums mt-0.5">
-                                        {index + 1}
-                                    </span>
-                                    <div className="space-y-0.5">
-                                        <p className="font-bold text-sm text-[var(--text-primary)]">{step.title}</p>
-                                        <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">{step.desc}</p>
-                                    </div>
-                                </li>
-                            ))}
-                        </ol>
-                    </div>
-
-                    {/* System Requirements */}
-                    <div className="lg:col-span-5 rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-6 space-y-4">
-                        <h2 className="text-xl font-extrabold tracking-tight text-[var(--text-primary)]">
-                            {t('studio.hub.cards.crm.page.requirementsHeading')}
-                        </h2>
-                        <ul className="space-y-3">
-                            <li className="flex items-start gap-3 p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)]">
-                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300">
-                                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                    </svg>
-                                </span>
-                                <p className="text-xs leading-relaxed text-[var(--text-primary)] font-medium pt-0.5">
-                                    {t('studio.hub.cards.crm.page.requirementWindows')}
-                                </p>
-                            </li>
-                            <li className="flex items-start gap-3 p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)]">
-                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-                                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                                    </svg>
-                                </span>
-                                <p className="text-xs leading-relaxed text-[var(--text-primary)] font-medium pt-0.5">
-                                    {t('studio.hub.cards.crm.page.requirementAndroid')}
-                                </p>
-                            </li>
-                            <li className="flex items-start gap-3 p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)]">
-                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-300">
-                                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-                                    </svg>
-                                </span>
-                                <p className="text-xs leading-relaxed text-[var(--text-primary)] font-medium pt-0.5">
-                                    {t('studio.hub.cards.crm.page.requirementZalo')}
-                                </p>
-                            </li>
-                            <li className="flex items-start gap-3 p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)]">
-                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-500/10 text-slate-700 dark:text-slate-300">
-                                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
-                                    </svg>
-                                </span>
-                                <p className="text-xs leading-relaxed text-[var(--text-primary)] font-medium pt-0.5">
-                                    {t('studio.hub.cards.crm.page.requirementMemory')}
-                                </p>
-                            </li>
-                            <li className="flex items-start gap-3 p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)]">
-                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-500/10 text-teal-700 dark:text-teal-300">
-                                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
-                                    </svg>
-                                </span>
-                                <p className="text-xs leading-relaxed text-[var(--text-primary)] font-medium pt-0.5">
-                                    {t('studio.hub.cards.crm.page.requirementSize')}
-                                </p>
-                            </li>
-                        </ul>
-                    </div>
-                </section>
             </main>
 
-            {/* ─── Interactive Image Zoom Modal ──────────────────────────────── */}
-            {showZoomModal && (
-                <div
-                    className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4 cursor-zoom-out"
-                    onClick={() => setShowZoomModal(false)}
-                >
-                    <div
-                        className="relative max-w-5xl w-full flex flex-col gap-3 max-h-[90vh] overflow-hidden rounded-2xl border border-white/15 shadow-2xl bg-slate-950 p-4 cursor-default"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-center justify-between gap-4">
-                            <p className="text-xs sm:text-sm font-medium text-slate-200 truncate">
-                                {t(SHOTS[slide].captionKey)}
-                            </p>
+            {/* ─── Native <dialog> Lightbox for App Screenshots ──────────────── */}
+            <dialog
+                ref={zoomDialogRef}
+                aria-labelledby="crm-lightbox-title"
+                className="crm-lightbox"
+                {...({ closedby: 'any' } as any)}
+            >
+                <div className="w-[min(92vw,1160px)] max-h-[90vh] flex flex-col gap-3 rounded-2xl border border-white/15 bg-slate-950 p-4 shadow-2xl">
+                    <div className="flex items-center justify-between gap-4">
+                        <h2 id="crm-lightbox-title" className="text-xs sm:text-sm font-semibold text-slate-100 truncate">
+                            {t(SHOTS[slide].captionKey)}
+                        </h2>
+                        <form method="dialog">
                             <button
-                                type="button"
-                                onClick={() => setShowZoomModal(false)}
+                                type="submit"
+                                value="close"
                                 aria-label={t('studio.hub.cards.crm.subscription.checkoutClose')}
                                 className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer transition-colors shrink-0"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                     <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
                                 </svg>
                             </button>
-                        </div>
+                        </form>
+                    </div>
 
-                        <div className="flex-1 flex items-center justify-center relative min-h-[300px] max-h-[75vh]">
-                            <img
-                                src={SHOTS[slide].src}
-                                alt={t(SHOTS[slide].captionKey)}
-                                className="max-w-full max-h-[72vh] object-contain rounded-lg"
-                            />
-                            <button
-                                type="button"
-                                onClick={goPrev}
-                                aria-label={t('studio.hub.cards.crm.page.prevShot')}
-                                className="absolute left-2 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white border border-white/20 hover:border-sky-400 cursor-pointer"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                                </svg>
-                            </button>
-                            <button
-                                type="button"
-                                onClick={goNext}
-                                aria-label={t('studio.hub.cards.crm.page.nextShot')}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white border border-white/20 hover:border-sky-400 cursor-pointer"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                                </svg>
-                            </button>
-                        </div>
+                    <div className="flex-1 flex items-center justify-center relative min-h-[260px] max-h-[75vh]">
+                        <img
+                            src={SHOTS[slide].src}
+                            alt={t(SHOTS[slide].captionKey)}
+                            width={1280}
+                            height={800}
+                            className="max-w-full max-h-[72vh] w-auto h-auto object-contain rounded-lg"
+                        />
+                        <button
+                            type="button"
+                            onClick={goPrev}
+                            aria-label={t('studio.hub.cards.crm.page.prevShot')}
+                            className="absolute left-2 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-black/65 text-white border border-white/25 hover:border-sky-400 cursor-pointer"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                            </svg>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={goNext}
+                            aria-label={t('studio.hub.cards.crm.page.nextShot')}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-black/65 text-white border border-white/25 hover:border-sky-400 cursor-pointer"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div className="flex items-center justify-between text-xs text-slate-300">
+                        <span>{t(SHOTS[slide].tabKey)}</span>
+                        <button
+                            type="button"
+                            onClick={closeZoomDialog}
+                            className="font-semibold text-sky-300 hover:underline cursor-pointer"
+                        >
+                            {t('studio.hub.cards.crm.subscription.confirmClose')}
+                        </button>
                     </div>
                 </div>
-            )}
+            </dialog>
 
             {/* ─── Renewal Confirmation Modal ────────────────────────────────── */}
             {showRenewalConfirmModal && selectedProduct && (
@@ -1263,7 +1695,7 @@ const CrmPage: React.FC = () => {
                                 className="p-2 rounded-full bg-[var(--bg-card)] border border-[var(--border-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                                 aria-label={t('studio.hub.cards.crm.subscription.checkoutClose')}
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                     <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
                                 </svg>
                             </button>
@@ -1272,7 +1704,7 @@ const CrmPage: React.FC = () => {
                         <div className="p-6 space-y-5">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div className="p-4 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)]">
-                                    <p className="text-[11px] uppercase font-bold tracking-wider text-[var(--text-tertiary)]">
+                                    <p className="text-[11px] font-bold text-[var(--text-tertiary)]">
                                         {t('studio.hub.cards.crm.subscription.renewConfirmCost')}
                                     </p>
                                     <p className="mt-1 text-2xl font-black text-sky-700 dark:text-sky-400 tabular-nums">
@@ -1284,7 +1716,7 @@ const CrmPage: React.FC = () => {
                                     </p>
                                 </div>
                                 <div className="p-4 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)]">
-                                    <p className="text-[11px] uppercase font-bold tracking-wider text-[var(--text-tertiary)]">
+                                    <p className="text-[11px] font-bold text-[var(--text-tertiary)]">
                                         {t('studio.hub.cards.crm.subscription.renewConfirmQuota')}
                                     </p>
                                     <p className="mt-1 text-2xl font-black text-teal-700 dark:text-teal-400 tabular-nums">
@@ -1404,7 +1836,7 @@ const CrmPage: React.FC = () => {
                                                 <span className="font-black text-sky-700 dark:text-sky-400 block text-lg">
                                                     {selectedProduct.priceCredits}
                                                 </span>
-                                                <span className="text-[10px] text-[var(--text-tertiary)] uppercase font-semibold">Credits</span>
+                                                <span className="text-[11px] text-[var(--text-tertiary)] font-semibold">Credits</span>
                                             </div>
                                         </button>
 
@@ -1426,7 +1858,7 @@ const CrmPage: React.FC = () => {
                                                 <span className="font-black text-emerald-700 dark:text-emerald-400 block text-base">
                                                     {formatCurrency(selectedProduct.priceVnd)}
                                                 </span>
-                                                <span className="text-[10px] text-[var(--text-tertiary)] uppercase font-semibold">VND</span>
+                                                <span className="text-[11px] text-[var(--text-tertiary)] font-semibold">VND</span>
                                             </div>
                                         </button>
                                     </div>
@@ -1440,12 +1872,12 @@ const CrmPage: React.FC = () => {
                                 </div>
                             ) : (
                                 <div className="flex flex-col items-center gap-4 text-center">
-                                    <div className="bg-white p-3 rounded-2xl shadow border border-slate-200 flex items-center justify-center">
+                                    <div className="bg-white p-3 rounded-2xl border border-slate-200 flex items-center justify-center">
                                         <img src={checkoutResponse.qrCodeUrl} alt="VietQR Banking Code" className="w-56 h-56 object-contain" />
                                     </div>
 
                                     <div className="space-y-0.5 select-all">
-                                        <p className="text-[11px] text-[var(--text-tertiary)] uppercase font-semibold tracking-wider">
+                                        <p className="text-[11px] text-[var(--text-tertiary)] font-semibold">
                                             {t('studio.hub.cards.crm.subscription.checkoutBankTransferTo')}
                                         </p>
                                         <p className="text-sm font-black text-[var(--text-primary)]">
@@ -1458,7 +1890,7 @@ const CrmPage: React.FC = () => {
 
                                     <div className="w-full p-3 bg-[var(--bg-secondary)] border border-[var(--border-primary)] rounded-xl flex items-center justify-between gap-2">
                                         <div className="text-left space-y-0.5 min-w-0">
-                                            <p className="text-[10px] text-[var(--text-tertiary)] uppercase font-semibold tracking-wider">
+                                            <p className="text-[11px] text-[var(--text-tertiary)] font-semibold">
                                                 {t('studio.hub.cards.crm.subscription.checkoutBankTransferContent')}
                                             </p>
                                             <p className="font-mono font-black text-sky-700 dark:text-sky-300 text-xs sm:text-sm select-all truncate">
