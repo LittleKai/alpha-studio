@@ -488,7 +488,8 @@ export default {
           },
           page: {
             tag: "CRM đa kênh lưu cục bộ",
-            title: "Alpha CRM — Quản lý khách hàng & AI ngay trên máy bạn",
+            title: "Alpha CRM",
+            lead: "Quản lý khách hàng & AI ngay trên máy bạn",
             subtitle: "Gom hộp thư Zalo Cá nhân, Zalo OA, Facebook, TikTok, Instagram, WhatsApp, Telegram, Webchat và Email về một nơi kèm Chatbot AI phản hồi 24/7. Toàn bộ dữ liệu khách hàng và lịch sử trò chuyện lưu cục bộ trên máy Windows — không lưu trữ trên cloud.",
             betaBadge: "Local-First",
             demoBadge: "Thử nghiệm",

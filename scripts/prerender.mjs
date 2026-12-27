@@ -86,6 +86,24 @@ export function dedupeSeoHead(html) {
     return normalizedHead + tail;
 }
 
+const MEDIA_EXT_RE = /\.(?:webp|png|jpe?g|gif|avif|svg|ico|mp4|webm|mp3|ogg|wav|woff2?|ttf|otf)$/i;
+
+export function shouldAbortPrerenderRequest(url, resourceType, method, previewOrigin, backendUrl) {
+    if (['font', 'image', 'media'].includes(resourceType)) return true;
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) return true;
+    let parsed;
+    try {
+        parsed = new URL(url);
+    } catch {
+        return true;
+    }
+    const isLocal = parsed.origin === previewOrigin;
+    const isBackend = url.startsWith(`${backendUrl}/`);
+    if (!isLocal && !isBackend) return true;
+    if (isLocal && MEDIA_EXT_RE.test(parsed.pathname)) return true;
+    return false;
+}
+
 // ─── Main ────────────────────────────────────────────────────────────────────
 
 async function main() {
@@ -131,45 +149,65 @@ async function main() {
     let success = 0;
     let failed = 0;
 
+    const PREVIEW_ORIGIN = `http://localhost:${PREVIEW_PORT}`;
+    const concurrency = (process.env.VERCEL || process.env.CI) ? 2 : 4;
     let cursor = 0;
     const apiResponses = new Map();
     try {
-        await Promise.all(Array.from({ length: 4 }, async () => {
+        await Promise.all(Array.from({ length: concurrency }, async () => {
             const page = await browser.newPage();
             await page.setRequestInterception(true);
             page.on('request', async req => {
-                if (['font', 'image', 'media'].includes(req.resourceType()) || !['GET', 'HEAD', 'OPTIONS'].includes(req.method())) req.abort();
-                else if (req.method() === 'OPTIONS' && req.url().startsWith(`${BACKEND}/`)) await req.respond({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, HEAD, OPTIONS', 'access-control-allow-headers': 'content-type, authorization' } });
-                else if (req.method() === 'GET' && req.url().startsWith(`${BACKEND}/`)) {
-                    // Fetch public build data once, including StrictMode's duplicate requests.
-                    try {
-                        if (!apiResponses.has(req.url())) apiResponses.set(req.url(), fetch(req.url(), { signal: AbortSignal.timeout(20000) }).then(async response => {
-                            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                            return { status: response.status, contentType: response.headers.get('content-type') || 'application/json', body: Buffer.from(await response.arrayBuffer()), headers: { 'access-control-allow-origin': '*' } };
-                        }));
-                        await req.respond(await apiResponses.get(req.url()));
-                    } catch (error) {
-                        apiResponses.delete(req.url());
-                        console.error(`[prerender] API ${new URL(req.url()).pathname}: ${error.message}`);
-                        await req.respond({ status: 502, body: '{}', headers: { 'access-control-allow-origin': '*' } });
+                try {
+                    if (req.isInterceptResolutionHandled()) return;
+                    if (shouldAbortPrerenderRequest(req.url(), req.resourceType(), req.method(), PREVIEW_ORIGIN, BACKEND)) {
+                        await req.abort();
+                        return;
                     }
+                    if (req.method() === 'OPTIONS' && req.url().startsWith(`${BACKEND}/`)) {
+                        await req.respond({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, HEAD, OPTIONS', 'access-control-allow-headers': 'content-type, authorization' } });
+                    } else if (req.method() === 'GET' && req.url().startsWith(`${BACKEND}/`)) {
+                        // Fetch public build data once, including StrictMode's duplicate requests.
+                        try {
+                            if (!apiResponses.has(req.url())) apiResponses.set(req.url(), fetch(req.url(), { signal: AbortSignal.timeout(20000) }).then(async response => {
+                                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                                return { status: response.status, contentType: response.headers.get('content-type') || 'application/json', body: Buffer.from(await response.arrayBuffer()), headers: { 'access-control-allow-origin': '*' } };
+                            }));
+                            await req.respond(await apiResponses.get(req.url()));
+                        } catch (error) {
+                            apiResponses.delete(req.url());
+                            console.error(`[prerender] API ${new URL(req.url()).pathname}: ${error.message}`);
+                            if (!req.isInterceptResolutionHandled()) await req.respond({ status: 502, body: '{}', headers: { 'access-control-allow-origin': '*' } });
+                        }
+                    } else {
+                        await req.continue();
+                    }
+                } catch {
+                    // Ignore requests aborted because the page navigated or closed.
                 }
-                else req.continue();
             });
             while (cursor < allRoutes.length) {
                 const route = allRoutes[cursor++];
-                try {
-                    await page.goto(`http://localhost:${PREVIEW_PORT}${route}`, { waitUntil: 'networkidle0', timeout: 30000 });
-                    await page.waitForFunction(expected => {
-                        const canonical = document.querySelector('link[rel="canonical"]');
-                        return canonical && new URL(canonical.href).pathname.replace(/\/+$/, '') === expected.replace(/\/+$/, '') && document.querySelector('h1')?.textContent?.trim();
-                    }, { timeout: 30000, polling: 100 }, route);
-                    saveHtml(await page.content(), route);
-                    success++;
-                    console.log(`[prerender] ✓ ${route} (${success}/${allRoutes.length})`);
-                } catch (err) {
-                    console.warn(`[prerender] ✗ ${route} — ${err.message}`);
-                    failed++;
+                let done = false;
+                for (let attempt = 1; attempt <= 2 && !done; attempt++) {
+                    try {
+                        await page.goto(`${PREVIEW_ORIGIN}${route}`, { waitUntil: 'networkidle0', timeout: 30000 });
+                        await page.waitForFunction(expected => {
+                            const canonical = document.querySelector('link[rel="canonical"]');
+                            return canonical && new URL(canonical.href).pathname.replace(/\/+$/, '') === expected.replace(/\/+$/, '') && document.querySelector('h1')?.textContent?.trim();
+                        }, { timeout: 30000, polling: 100 }, route);
+                        saveHtml(await page.content(), route);
+                        success++;
+                        console.log(`[prerender] ✓ ${route} (${success}/${allRoutes.length})`);
+                        done = true;
+                    } catch (err) {
+                        if (attempt === 1) {
+                            console.warn(`[prerender] ↻ retrying ${route} — ${err.message}`);
+                        } else {
+                            console.warn(`[prerender] ✗ ${route} — ${err.message}`);
+                            failed++;
+                        }
+                    }
                 }
             }
             await page.close();

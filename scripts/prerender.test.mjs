@@ -36,3 +36,28 @@ test('retired URL rules return 410 while preserving landing video paths', () => 
         assert.ok(!goneRoutes.some((route) => new RegExp(route.src).test(path)), path);
     }
 });
+
+test('shouldAbortPrerenderRequest blocks local fetched media and external origins while keeping app and backend API reads', () => {
+    assert.equal(typeof prerender.shouldAbortPrerenderRequest, 'function');
+    const origin = 'http://localhost:4174';
+    const backend = 'https://alpha-studio-backend.fly.dev/api';
+
+    // Aborts fetch()-loaded diorama/fauna WebP textures
+    assert.equal(prerender.shouldAbortPrerenderRequest(`${origin}/images/hero-layered/light/diorama/l0-sky.webp`, 'fetch', 'GET', origin, backend), true);
+    assert.equal(prerender.shouldAbortPrerenderRequest(`${origin}/images/hero-layered/fauna/l-fauna-cat.webp?v=2`, 'fetch', 'GET', origin, backend), true);
+    // Aborts external stylesheets, CDNs, analytics, and fonts
+    assert.equal(prerender.shouldAbortPrerenderRequest('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans', 'stylesheet', 'GET', origin, backend), true);
+    assert.equal(prerender.shouldAbortPrerenderRequest('https://cdn.example.com/script.js', 'script', 'GET', origin, backend), true);
+    // Aborts image/font/media resource types and write methods
+    assert.equal(prerender.shouldAbortPrerenderRequest(`${origin}/crm-logo.webp`, 'image', 'GET', origin, backend), true);
+    assert.equal(prerender.shouldAbortPrerenderRequest(`${origin}/font.woff2`, 'font', 'GET', origin, backend), true);
+    assert.equal(prerender.shouldAbortPrerenderRequest(`${origin}/clip.mp4`, 'media', 'GET', origin, backend), true);
+    assert.equal(prerender.shouldAbortPrerenderRequest(`${backend}/analytics/track`, 'fetch', 'POST', origin, backend), true);
+    assert.equal(prerender.shouldAbortPrerenderRequest('not-a-url', 'fetch', 'GET', origin, backend), true);
+    // Allows local HTML/JS/CSS bundles and backend GET/OPTIONS reads
+    assert.equal(prerender.shouldAbortPrerenderRequest(`${origin}/`, 'document', 'GET', origin, backend), false);
+    assert.equal(prerender.shouldAbortPrerenderRequest(`${origin}/assets/index.js`, 'script', 'GET', origin, backend), false);
+    assert.equal(prerender.shouldAbortPrerenderRequest(`${origin}/assets/index.css`, 'stylesheet', 'GET', origin, backend), false);
+    assert.equal(prerender.shouldAbortPrerenderRequest(`${backend}/courses`, 'fetch', 'GET', origin, backend), false);
+    assert.equal(prerender.shouldAbortPrerenderRequest(`${backend}/courses`, 'other', 'OPTIONS', origin, backend), false);
+});

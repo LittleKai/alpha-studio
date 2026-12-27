@@ -671,8 +671,18 @@ const CrmPage: React.FC = () => {
                     border: none;
                     background: transparent;
                     max-width: min(92vw, 1180px);
+                    max-width: min(92dvw, 1180px);
                     max-height: 92vh;
+                    max-height: 92dvh;
                     overflow: visible;
+                }
+                .crm-lightbox-panel {
+                    max-height: 90vh;
+                    max-height: 90dvh;
+                }
+                .crm-lightbox-img {
+                    max-height: 65vh;
+                    max-height: 65dvh;
                 }
                 .crm-lightbox::backdrop {
                     background: rgba(2, 6, 23, 0.88);
@@ -765,13 +775,16 @@ const CrmPage: React.FC = () => {
                             <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" aria-hidden="true" />
                             {t('studio.hub.cards.crm.page.tag')}
                         </span>
-                        <h1 className="mt-4 text-3xl sm:text-4xl md:text-5xl font-black tracking-tight flex items-center justify-center gap-3 flex-wrap">
+                        <h1 className="mt-4 text-4xl font-black tracking-tight md:text-5xl flex items-center justify-center gap-3 flex-wrap">
                             <span className="crm-title-gradient">{t('studio.hub.cards.crm.page.title')}</span>
                             <span className="px-2.5 py-0.5 text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 rounded uppercase tracking-wider select-none leading-normal">
                                 Windows x64 · Android
                             </span>
                         </h1>
-                        <p className="mx-auto mt-3.5 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)]">
+                        <p className="mx-auto mt-2.5 max-w-2xl text-lg font-bold tracking-tight text-[var(--text-primary)]">
+                            {t('studio.hub.cards.crm.page.lead')}
+                        </p>
+                        <p className="mx-auto mt-2.5 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)]">
                             {t('studio.hub.cards.crm.page.subtitle')}
                         </p>
                     </div>
@@ -943,14 +956,14 @@ const CrmPage: React.FC = () => {
                                         tabIndex={i === slide ? 0 : -1}
                                         aria-hidden={i !== slide}
                                         aria-label={`${t(shot.captionKey)} — ${t('studio.hub.cards.crm.page.zoomHint')}`}
-                                        className="block w-full shrink-0 p-0 border-0 bg-transparent cursor-zoom-in focus-visible:outline-2 focus-visible:outline-sky-400 focus-visible:-outline-offset-2"
+                                        className="block basis-full min-w-full w-full shrink-0 aspect-[16/10] overflow-hidden p-0 border-0 bg-transparent cursor-zoom-in focus-visible:outline-2 focus-visible:outline-sky-400 focus-visible:-outline-offset-2"
                                     >
                                         <img
                                             src={shot.src}
                                             alt={t(shot.captionKey)}
                                             width={1280}
                                             height={800}
-                                            className="block w-full h-auto aspect-[16/10] object-cover"
+                                            className="block w-full h-full object-cover"
                                             loading={i === 0 ? 'eager' : 'lazy'}
                                             fetchPriority={i === 0 ? 'high' : 'auto'}
                                             decoding="async"
@@ -1572,7 +1585,7 @@ const CrmPage: React.FC = () => {
                                         </span>
                                     )}
 
-                                    <div className="space-y-4">
+                                    <div className="flex-1 flex flex-col gap-4">
                                         <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${pack.accentTone}`}>
                                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                                 <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
@@ -1584,7 +1597,7 @@ const CrmPage: React.FC = () => {
                                                 {t(pack.descKey)}
                                             </p>
                                         </div>
-                                        <div className="text-3xl font-black text-[var(--text-primary)] tabular-nums pt-1">
+                                        <div className="text-3xl font-black text-[var(--text-primary)] tabular-nums mt-auto pt-2">
                                             {t('studio.hub.cards.crm.subscription.addonPriceVnd').replace('{{price}}', pack.priceVndDisplay)}
                                             <span className="text-xs text-[var(--text-tertiary)] font-semibold block sm:inline sm:ml-2">
                                                 {t('studio.hub.cards.crm.subscription.addonPriceCredits').replace('{{credits}}', pack.priceCreditsDisplay)}
@@ -1697,7 +1710,7 @@ const CrmPage: React.FC = () => {
                 className="crm-lightbox"
                 {...({ closedby: 'any' } as any)}
             >
-                <div className="w-[min(92vw,1160px)] max-h-[90vh] flex flex-col gap-3 rounded-2xl border border-white/15 bg-slate-950 p-4 shadow-2xl">
+                <div className="crm-lightbox-panel w-[min(92vw,1160px)] flex flex-col gap-3 rounded-2xl border border-white/15 bg-slate-950 p-4 shadow-2xl">
                     <div className="flex items-center justify-between gap-4">
                         <h2 id="crm-lightbox-title" className="text-xs sm:text-sm font-semibold text-slate-100 truncate">
                             {t(SHOTS[slide].captionKey)}
@@ -1722,7 +1735,7 @@ const CrmPage: React.FC = () => {
                             alt={t(SHOTS[slide].captionKey)}
                             width={1280}
                             height={800}
-                            className="max-w-full max-h-[65vh] w-auto h-auto object-contain rounded-lg"
+                            className="crm-lightbox-img max-w-full w-auto h-auto object-contain rounded-lg"
                         />
                         <button
                             type="button"

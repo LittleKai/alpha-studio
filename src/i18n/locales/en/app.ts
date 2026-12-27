@@ -488,7 +488,8 @@ export default {
           },
           page: {
             tag: "Local-first omnichannel CRM",
-            title: "Alpha CRM — Manage customers & AI right on your PC",
+            title: "Alpha CRM",
+            lead: "Manage customers & AI right on your PC",
             subtitle: "Unify Zalo Personal, Zalo OA, Facebook, TikTok, Instagram, WhatsApp, Telegram, Webchat, and Email with 24/7 AI auto-replies. All customer records and chat history stay locally on your Windows PC — never stored in the cloud.",
             betaBadge: "Local-First",
             demoBadge: "Preview",
