@@ -290,7 +290,7 @@ export default {
         },
         crm: {
           value: "100 AI Quota",
-          label: "Tặng kèm 30 ngày dùng thử phễu chăm sóc khách hàng Zalo tự động"
+          label: "Tặng kèm 60 ngày dùng thử phễu chăm sóc khách hàng Zalo tự động"
         },
         vocab: {
           value: "4 Ngôn ngữ / FSRS",
@@ -310,7 +310,7 @@ export default {
         crm: {
           f1: "Gửi tin nhắn hàng loạt và chăm sóc khách hàng tự động qua Zalo",
           f2: "AI soạn thảo, tối ưu kịch bản và phản hồi tự động theo quota hàng tháng",
-          f3: "Client Windows & Android, dùng thử 1 tháng cho tài khoản mới"
+          f3: "Client Windows & Android, dùng thử 60 ngày cho tài khoản mới"
         },
         vocab: {
           f1: "Tạo bộ thẻ đa ngôn ngữ, ôn tập theo lặp lại ngắt quãng",
@@ -336,7 +336,7 @@ export default {
       open: "Mở",
       meta: {
         eventLibrary: "Web · Không cần cài đặt",
-        crm: "Windows & Android · Dùng thử 1 tháng",
+        crm: "Windows & Android · Dùng thử 60 ngày",
         vocab: "Web, Windows & Android",
         vietyaku: "Windows · Android (Sắp ra mắt)",
         ledStudio: "WebGL2 3D · Chạy trực tiếp trên trình duyệt & Offline",
@@ -383,7 +383,7 @@ export default {
             statusInactive: "Chưa Đăng Ký",
             statusExpiry: "Hạn sử dụng đến: {{date}}",
             statusTrialExpiry: "Dùng thử đến: {{date}}",
-            statusTrialDesc: "Mỗi tài khoản mới chỉ được cấp 1 lần dùng thử: 1 tháng (30 ngày) và 100 AI Credits (tính theo token).",
+            statusTrialDesc: "Mỗi tài khoản mới chỉ được cấp 1 lần dùng thử: 60 ngày và 100 AI Credits (tính theo token).",
             statusExpiredDesc: "Đã kết thúc vào {{date}}. Hãy gia hạn để khôi phục các tác vụ tự động gửi tin nhắn.",
             statusInactiveDesc: "Bạn chưa có giấy phép Alpha CRM. Sở hữu giấy phép ngay để liên kết bot và bắt đầu chiến dịch.",
             renewBtn: "Gia hạn gói hàng tháng",
@@ -405,8 +405,8 @@ export default {
             
             timelineTitle: "Quy trình bắt đầu nhanh (4 bước)",
             timelineDesc: "Windows chạy độc lập ngay sau khi giải nén — không cần cài Node.js hay cấu hình máy chủ rời.",
-            timelineStep1Title: "Kích hoạt dùng thử 30 ngày",
-            timelineStep1Desc: "Đăng nhập bằng tài khoản Alpha Studio để nhận ngay 30 ngày dùng thử kèm 100 AI Credits (hoặc kích hoạt gói tháng bằng Credits / VietQR).",
+            timelineStep1Title: "Kích hoạt dùng thử 60 ngày",
+            timelineStep1Desc: "Đăng nhập bằng tài khoản Alpha Studio để nhận ngay 60 ngày dùng thử kèm 100 AI Credits (hoặc kích hoạt gói tháng bằng Credits / VietQR).",
             timelineStep2Title: "Tải & mở bản Windows",
             timelineStep2Desc: "Gói Windows ZIP đã đóng gói sẵn local backend và Node.js LTS runtime. Giải nén và mở file chạy — mọi dữ liệu lưu ngay tại máy bạn.",
             timelineStep3Title: "Kết nối kênh & bật Chatbot AI",
@@ -481,7 +481,7 @@ export default {
             releaseLoadError: "Không thể tải thông tin phiên bản ứng dụng.",
             retryBtn: "Tải lại",
             guestPromptTitle: "Đăng nhập để xem trạng thái giấy phép & ví AI",
-            guestPromptDesc: "Tài khoản mới được tặng 30 ngày dùng thử + 100 AI Credits. Đăng nhập để kiểm tra hạn mức, gia hạn gói hoặc nạp thêm AI Credits.",
+            guestPromptDesc: "Tài khoản mới được tặng 60 ngày dùng thử + 100 AI Credits. Đăng nhập để kiểm tra hạn mức, gia hạn gói hoặc nạp thêm AI Credits.",
             guestSignInBtn: "Đăng nhập ngay",
             walletBalanceLabel: "Số dư ví: {{balance}} Credits",
             monthlyPlanPriceLabel: "100.000đ / tháng · hoặc 1.000 Credits"
@@ -508,7 +508,7 @@ export default {
             updateNote: "Ứng dụng tự kiểm tra cập nhật an toàn (HTTPS + SHA-256) và giữ nguyên toàn bộ cơ sở dữ liệu cục bộ khi nâng cấp.",
             viewPricing: "Xem gói dịch vụ & AI Credit",
             pricingHeading: "Gói dịch vụ & Hạn mức AI Credit",
-            pricingDesc: "Miễn phí 30 ngày dùng thử kèm 100 AI Credits cho tài khoản mới. Gia hạn gói tháng hoặc nạp thêm AI Credits bất kỳ lúc nào.",
+            pricingDesc: "Miễn phí 60 ngày dùng thử kèm 100 AI Credits cho tài khoản mới. Gia hạn gói tháng hoặc nạp thêm AI Credits bất kỳ lúc nào.",
             manageSubscription: "Xem gói dịch vụ & AI Credit",
             monthlyPlanName: "Giấy phép Alpha CRM 1 Tháng",
             monthlyPlanDesc: "Mở khóa đầy đủ tính năng CRM đa kênh, Live Chat, quản lý nhóm, Workflow n8n và kèm 200 AI Credits mỗi tháng (tính theo token).",
@@ -556,7 +556,7 @@ export default {
             compareRow5Alpha: "Tách riêng nhóm rủi ro cao, giãn cách gửi, giới hạn tốc độ & tự dừng khi lỗi liên tiếp",
             compareRow5Other: "Cho phép gửi dồn thiếu cảnh báo, dễ bị hạn chế tài khoản",
             compareRow6Criteria: "Chi phí & giới hạn dữ liệu",
-            compareRow6Alpha: "100.000đ/tháng kèm 200 AI Credits, 30 ngày dùng thử, không giới hạn bản ghi cục bộ",
+            compareRow6Alpha: "100.000đ/tháng kèm 200 AI Credits, 60 ngày dùng thử, không giới hạn bản ghi cục bộ",
             compareRow6Other: "Tính phí theo số khách hàng, dung lượng lưu trữ hoặc số ghế nhân viên",
             featuresHeading: "Tất cả tính năng đã tích hợp sẵn",
             featuresDesc: "Không cần ghép nối rời rạc nhiều phần mềm — mọi công cụ chăm sóc khách hàng và tự động hóa đều nằm trong một giao diện duy nhất.",

@@ -290,7 +290,7 @@ export default {
         },
         crm: {
           value: "100 AI Quota",
-          label: "Included with 30-day trial for automated Zalo customer funnels"
+          label: "Included with 60-day trial for automated Zalo customer funnels"
         },
         vocab: {
           value: "4 Languages / FSRS",
@@ -310,7 +310,7 @@ export default {
         crm: {
           f1: "Bulk messaging and automated customer care over Zalo",
           f2: "AI drafts, optimizes scripts, and auto-replies on a monthly quota",
-          f3: "Windows & Android clients, 1-month trial for new accounts"
+          f3: "Windows & Android clients, 60-day trial for new accounts"
         },
         vocab: {
           f1: "Build multilingual decks with spaced-repetition review",
@@ -336,7 +336,7 @@ export default {
       open: "Open",
       meta: {
         eventLibrary: "Web · No install needed",
-        crm: "Windows & Android · 1-month trial",
+        crm: "Windows & Android · 60-day trial",
         vocab: "Web, Windows & Android",
         vietyaku: "Windows · Android (Coming Soon)",
         ledStudio: "WebGL2 3D · Instant Browser & Offline Mode",
@@ -383,7 +383,7 @@ export default {
             statusInactive: "Not Registered",
             statusExpiry: "Valid until: {{date}}",
             statusTrialExpiry: "Trial ends: {{date}}",
-            statusTrialDesc: "Each new account gets one trial only: 1 month (30 days) and 100 AI Credits (token-based).",
+            statusTrialDesc: "Each new account gets one trial only: 60 days and 100 AI Credits (token-based).",
             statusExpiredDesc: "Expired on {{date}}. Please renew to restore Zalo auto-messaging features.",
             statusInactiveDesc: "You do not have an active Alpha CRM license yet. Subscribe now to link your bot and start campaigns.",
             renewBtn: "Renew Monthly",
@@ -405,8 +405,8 @@ export default {
             
             timelineTitle: "Quick setup in 4 steps",
             timelineDesc: "Runs standalone right after unzipping on Windows — no separate Node.js install or server setup needed.",
-            timelineStep1Title: "Start your 30-day free trial",
-            timelineStep1Desc: "Sign in with Alpha Studio to claim 30 days + 100 AI Credits, or activate the monthly plan via Credits or VietQR.",
+            timelineStep1Title: "Start your 60-day free trial",
+            timelineStep1Desc: "Sign in with Alpha Studio to claim 60 days + 100 AI Credits, or activate the monthly plan via Credits or VietQR.",
             timelineStep2Title: "Download & launch Windows app",
             timelineStep2Desc: "The Windows ZIP bundles the local backend and Node.js LTS runtime. Extract and run — all data stays on your machine.",
             timelineStep3Title: "Connect channels & enable AI",
@@ -481,7 +481,7 @@ export default {
             releaseLoadError: "Unable to load application version info.",
             retryBtn: "Retry",
             guestPromptTitle: "Sign in to view your license & AI wallet",
-            guestPromptDesc: "New accounts get a 30-day free trial + 100 AI Credits. Sign in to check your quota, renew your plan, or top up AI Credits.",
+            guestPromptDesc: "New accounts get a 60-day free trial + 100 AI Credits. Sign in to check your quota, renew your plan, or top up AI Credits.",
             guestSignInBtn: "Sign in now",
             walletBalanceLabel: "Wallet: {{balance}} Credits",
             monthlyPlanPriceLabel: "100,000 VND / month · or 1,000 Credits"
@@ -508,7 +508,7 @@ export default {
             updateNote: "Verifies updates over HTTPS + SHA-256 and preserves your entire local database across upgrades.",
             viewPricing: "Plans & AI Credits",
             pricingHeading: "Plans & AI Credits",
-            pricingDesc: "30-day free trial with 100 AI Credits for new accounts. Renew monthly or top up token-based AI Credits anytime.",
+            pricingDesc: "60-day free trial with 100 AI Credits for new accounts. Renew monthly or top up token-based AI Credits anytime.",
             manageSubscription: "Plans & AI Credits",
             monthlyPlanName: "Alpha CRM 1-Month License",
             monthlyPlanDesc: "Full omnichannel CRM, Live Chat, group tools, n8n workflows, and 200 AI Credits per month (token-based).",
@@ -556,7 +556,7 @@ export default {
             compareRow5Alpha: "High-risk actions separated, spaced sending, rate limits & auto-abort on fail streaks",
             compareRow5Other: "Unthrottled bulk blasts with higher restriction risk",
             compareRow6Criteria: "Pricing & storage limits",
-            compareRow6Alpha: "100,000 VND/month incl. 200 AI Credits, 30-day trial, unlimited local records",
+            compareRow6Alpha: "100,000 VND/month incl. 200 AI Credits, 60-day trial, unlimited local records",
             compareRow6Other: "Metered by contact count, cloud storage, or seat tiers",
             featuresHeading: "Everything built right in",
             featuresDesc: "No duct-taping five subscriptions together — customer care, channels, AI, and automation live inside one desktop workspace.",
