@@ -498,6 +498,7 @@ export default {
             pillSecurity: "AES-256-GCM · DPAPI · Ed25519",
             downloadTitle: "Tải bản phát hành mới nhất",
             downloadDesc: "Gói Windows ZIP đã tích hợp sẵn local backend và Node.js runtime — giải nén là chạy. Android APK kết nối qua mã QR ghép đôi để điều khiển từ xa.",
+            downloadMetaStrip: "100% Local-First · Dùng thử 60 ngày · Tự động cập nhật",
             downloadWindows: "Tải cho Windows",
             downloadAndroid: "Tải Android APK",
             downloadAndroidNotice: "Windows là máy trạm chính lưu trữ toàn bộ cơ sở dữ liệu SQLite, tệp đính kèm và phiên Zalo cục bộ. Bản Android APK dùng để ghép đôi từ xa qua mã QR có chữ ký Ed25519 (đang hoàn thiện thử nghiệm).",

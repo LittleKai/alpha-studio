@@ -498,6 +498,7 @@ export default {
             pillSecurity: "AES-256-GCM · DPAPI · Ed25519",
             downloadTitle: "Download the latest release",
             downloadDesc: "The Windows ZIP bundles the local backend and Node.js runtime — extract and run. Pair the Android APK via QR code for remote control.",
+            downloadMetaStrip: "100% Local-First · 60-Day Trial · Auto-Updates",
             downloadWindows: "Download for Windows",
             downloadAndroid: "Download Android APK",
             downloadAndroidNotice: "Windows is the primary workstation holding your local SQLite database, attachments, and Zalo sessions. The Android APK pairs remotely via Ed25519 QR verification (currently in preview testing).",
