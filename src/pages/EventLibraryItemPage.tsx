@@ -11,6 +11,7 @@ import { localized, EventLibraryGridCard } from '../components/library/EventLibr
 import ImageLightbox from '../components/library/ImageLightbox';
 import RichHtml from '../components/library/RichHtml';
 import SectionRenderer, { isSectionEmpty, SECTION_PALETTES } from '../components/library/SectionRenderer';
+import { localizedSection } from '../utils/localized';
 import { cdnFromUrl } from '../services/cloudinaryAssets';
 import LibraryEngagement from '../components/library/LibraryEngagement';
 import {
@@ -283,11 +284,11 @@ export default function EventLibraryItemPage() {
 
     // Khối rỗng bị ẩn khi render nên phải lọc trước, để mục lục khớp đúng thứ tự
     // đánh số và màu của khối trên trang
-    const visibleSections = locked ? [] : (item.sections || []).filter(s => !isSectionEmpty(s));
+    const visibleSections = locked ? [] : (item.sections || []).filter(s => !isSectionEmpty(s, language));
     const tocEntries = [
         ...visibleSections.map((section, idx) => ({
             id: `sec-${idx}`,
-            label: section.title || t('eventLibrary.sectionKinds.' + section.kind, section.kind),
+            label: localizedSection(section, language).title || t('eventLibrary.sectionKinds.' + section.kind, section.kind),
             color: SECTION_PALETTES[idx % SECTION_PALETTES.length].accent
         })),
         ...(!locked && content ? [{ id: 'free-content', label: t('eventLibrary.detail.content'), color: TONES.violet }] : []),
@@ -545,7 +546,7 @@ export default function EventLibraryItemPage() {
                             <>
                             {visibleSections.map((section, idx) => (
                                 <div key={idx} id={`sec-${idx}`} data-toc-anchor className="scroll-mt-24">
-                                    <SectionRenderer section={section} index={idx} />
+                                    <SectionRenderer section={section} index={idx} language={language} />
                                 </div>
                             ))}
 

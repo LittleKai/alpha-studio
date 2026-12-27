@@ -316,12 +316,18 @@ export default function SectionEditor({ section, index, total, onChange, onRemov
                                         className={`${inputClass} font-mono text-xs`}
                                     />
                                     <input
-                                        value={video.poster || ''}
-                                        onChange={e => set({ videos: patchAt(videos, i, { poster: e.target.value }) })}
-                                        placeholder={t('eventLibrary.editor.videoPoster')}
+                                        value={video.urlEn || ''}
+                                        onChange={e => set({ videos: patchAt(videos, i, { urlEn: e.target.value }) })}
+                                        placeholder={t('eventLibrary.editor.videoUrlEn')}
                                         className={`${inputClass} font-mono text-xs`}
                                     />
                                 </div>
+                                <input
+                                    value={video.poster || ''}
+                                    onChange={e => set({ videos: patchAt(videos, i, { poster: e.target.value }) })}
+                                    placeholder={t('eventLibrary.editor.videoPoster')}
+                                    className={`${inputClass} font-mono text-xs`}
+                                />
                                 <input
                                     value={video.caption || ''}
                                     onChange={e => set({ videos: patchAt(videos, i, { caption: e.target.value }) })}

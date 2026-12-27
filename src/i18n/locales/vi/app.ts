@@ -1007,7 +1007,8 @@ export default {
         addVideo: "Thêm video",
         uploadVideo: "Tải video lên",
         videoTitle: "Tiêu đề video",
-        videoUrl: "URL video (MP4/WebM)",
+        videoUrl: "URL video (YouTube, MP4/WebM)",
+        videoUrlEn: "URL video tiếng Anh (tuỳ chọn)",
         videoPoster: "URL ảnh bìa poster (tuỳ chọn)",
         videoDuration: "Thời lượng (vd: 0:41)",
         videoCaption: "Mô tả ngắn (tuỳ chọn)",
@@ -1030,6 +1031,7 @@ export default {
         uploading: "Đang tải lên…",
         uploadFailed: "Tải lên thất bại"
       },
+      watchOnYouTube: "Xem trên YouTube",
       engagement: {
         title: "Tương tác",
         rate: "Đánh giá nội dung này",

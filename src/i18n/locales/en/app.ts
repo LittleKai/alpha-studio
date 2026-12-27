@@ -1007,7 +1007,8 @@ export default {
         addVideo: "Add video",
         uploadVideo: "Upload video",
         videoTitle: "Video title",
-        videoUrl: "Video URL (MP4/WebM)",
+        videoUrl: "Video URL (YouTube, MP4/WebM)",
+        videoUrlEn: "English video URL (optional)",
         videoPoster: "Poster image URL (optional)",
         videoDuration: "Duration (e.g. 0:41)",
         videoCaption: "Short caption (optional)",
@@ -1030,6 +1031,7 @@ export default {
         uploading: "Uploading…",
         uploadFailed: "Upload failed"
       },
+      watchOnYouTube: "Watch on YouTube",
       engagement: {
         title: "Engagement",
         rate: "Rate this item",

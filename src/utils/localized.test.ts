@@ -104,4 +104,61 @@ describe('localizedSection', () => {
         expect(en.videos?.[1].title).toBe('Chỉ có VI');
         expect(en.videos?.[1].caption).toBe('Chú thích VI');
     });
+
+    it('switches video urlEn and posterEn in English mode with Vietnamese fallback', () => {
+        const section = {
+            kind: 'videos' as const,
+            title: 'Video',
+            titleEn: 'Videos',
+            videos: [
+                {
+                    url: 'https://www.youtube.com/watch?v=a5oTG8c6wcM',
+                    urlEn: 'https://www.youtube.com/watch?v=1HNp7ANZpnM',
+                    poster: 'https://res.cloudinary.com/demo/image/upload/v1/vi.webp',
+                    posterEn: 'https://res.cloudinary.com/demo/image/upload/v1/en.webp',
+                    title: 'Tập 5 VI',
+                    titleEn: 'Ep 5 EN'
+                },
+                {
+                    url: 'https://www.youtube.com/watch?v=sp0NEXgOPns',
+                    poster: 'https://res.cloudinary.com/demo/image/upload/v1/vi1.webp',
+                    title: 'Tập 1 VI',
+                    titleEn: 'Ep 1 EN'
+                }
+            ]
+        };
+        const vi = localizedSection(section, 'vi');
+        expect(vi.videos?.[0].url).toBe('https://www.youtube.com/watch?v=a5oTG8c6wcM');
+        expect(vi.videos?.[0].poster).toBe('https://res.cloudinary.com/demo/image/upload/v1/vi.webp');
+
+        const en = localizedSection(section, 'en');
+        expect(en.videos?.[0].url).toBe('https://www.youtube.com/watch?v=1HNp7ANZpnM');
+        expect(en.videos?.[0].poster).toBe('https://res.cloudinary.com/demo/image/upload/v1/en.webp');
+        expect(en.videos?.[1].url).toBe('https://www.youtube.com/watch?v=sp0NEXgOPns');
+        expect(en.videos?.[1].poster).toBe('https://res.cloudinary.com/demo/image/upload/v1/vi1.webp');
+    });
+
+    it('falls back to Vietnamese video fields when English overrides are whitespace-only', () => {
+        const section = {
+            kind: 'videos' as const,
+            title: 'Video',
+            videos: [
+                {
+                    url: 'https://www.youtube.com/watch?v=a5oTG8c6wcM',
+                    urlEn: '   ',
+                    poster: 'https://res.cloudinary.com/demo/image/upload/v1/vi.webp',
+                    posterEn: '   ',
+                    title: 'Tập 5 VI',
+                    titleEn: '  ',
+                    caption: 'Mô tả VI',
+                    captionEn: '  '
+                }
+            ]
+        };
+        const en = localizedSection(section, 'en');
+        expect(en.videos?.[0].url).toBe('https://www.youtube.com/watch?v=a5oTG8c6wcM');
+        expect(en.videos?.[0].poster).toBe('https://res.cloudinary.com/demo/image/upload/v1/vi.webp');
+        expect(en.videos?.[0].title).toBe('Tập 5 VI');
+        expect(en.videos?.[0].caption).toBe('Mô tả VI');
+    });
 });

@@ -36,8 +36,10 @@ export function localizedSection(section: LibrarySection, language: string): Lib
         quoteBy: section.quoteByEn || section.quoteBy,
         videos: section.videos?.map(v => ({
             ...v,
-            title: v.titleEn || v.title,
-            caption: v.captionEn || v.caption
+            url: v.urlEn?.trim() || v.url,
+            poster: v.posterEn?.trim() || v.poster,
+            title: v.titleEn?.trim() || v.title,
+            caption: v.captionEn?.trim() || v.caption
         })),
         links: section.linksEn?.length ? section.linksEn : section.links
     };

@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from '../../i18n/context';
 import type { LibrarySection } from '../../services/eventLibraryService';
 import { cdnFromUrl } from '../../services/cloudinaryAssets';
 import RichHtml from './RichHtml';
 import { localizedSection } from '../../utils/localized';
+import { getYouTubeEmbedUrl } from '../../utils/videoEmbed';
 
 /**
  * Bảng màu xoay vòng cho các section, giúp các khối tiêu đề phân biệt rõ ràng và trực quan.
@@ -148,6 +150,7 @@ export function isSectionEmpty(section: LibrarySection, language = 'vi'): boolea
  * thêm `kind` mới phải sửa cả hai file.
  */
 export default function SectionRenderer({ section, index, language = 'vi' }: { section: LibrarySection; index: number; language?: string }) {
+    const { t } = useTranslation();
     section = localizedSection(section, language);
     const palette = SECTION_PALETTES[index % SECTION_PALETTES.length];
 
@@ -296,6 +299,7 @@ export default function SectionRenderer({ section, index, language = 'vi' }: { s
                     <div className={`grid grid-cols-1 ${videos.length > 1 ? 'md:grid-cols-2' : ''} gap-4`}>
                         {videos.map((video, i) => {
                             const url = video.url.trim();
+                            const youtubeEmbedUrl = getYouTubeEmbedUrl(url);
                             const poster = video.poster?.trim() || '';
                             const cleanUrl = url.split(/[?#]/)[0].toLowerCase();
                             const mimeType = cleanUrl.endsWith('.webm')
@@ -308,19 +312,31 @@ export default function SectionRenderer({ section, index, language = 'vi' }: { s
                                 key={`${url}-${i}`}
                                 className="rounded-xl overflow-hidden border border-[var(--border-primary)] bg-[var(--bg-secondary)] shadow-sm flex flex-col"
                             >
-                                <video
-                                    controls
-                                    playsInline
-                                    preload="metadata"
-                                    poster={poster ? cdnFromUrl(poster, 'w_800') : undefined}
-                                    className="w-full aspect-video bg-black object-contain"
-                                >
-                                    <source
-                                        src={url}
-                                        type={mimeType}
+                                {youtubeEmbedUrl ? (
+                                    <iframe
+                                        src={youtubeEmbedUrl}
+                                        title={video.title || 'YouTube video'}
+                                        loading="lazy"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        referrerPolicy="strict-origin-when-cross-origin"
+                                        allowFullScreen
+                                        className="w-full aspect-video bg-black border-0"
                                     />
-                                </video>
-                                {(video.title || video.duration || video.caption) && (
+                                ) : (
+                                    <video
+                                        controls
+                                        playsInline
+                                        preload="metadata"
+                                        poster={poster ? cdnFromUrl(poster, 'w_800') : undefined}
+                                        className="w-full aspect-video bg-black object-contain"
+                                    >
+                                        <source
+                                            src={url}
+                                            type={mimeType}
+                                        />
+                                    </video>
+                                )}
+                                {(video.title || video.duration || video.caption || youtubeEmbedUrl) && (
                                     <div className="p-3.5 space-y-1.5">
                                         {(video.title || video.duration) && (
                                             <div className="flex items-center justify-between gap-2">
@@ -336,6 +352,16 @@ export default function SectionRenderer({ section, index, language = 'vi' }: { s
                                         )}
                                         {video.caption && (
                                             <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{video.caption}</p>
+                                        )}
+                                        {youtubeEmbedUrl && (
+                                            <a
+                                                href={url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                                            >
+                                                {t('eventLibrary.watchOnYouTube')} ↗
+                                            </a>
                                         )}
                                     </div>
                                 )}

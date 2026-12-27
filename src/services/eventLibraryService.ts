@@ -75,8 +75,10 @@ export type SectionKind = typeof SECTION_KINDS[number];
 
 export interface LibraryVideoItem {
     url: string;
+    urlEn?: string;
     fileKey?: string;
     poster?: string;
+    posterEn?: string;
     title: string;
     titleEn?: string;
     caption?: string;
