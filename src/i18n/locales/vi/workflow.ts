@@ -347,7 +347,15 @@ export default {
         projects: "Dự án tiêu biểu",
         connect: "Kết nối",
         socialLinks: "Mạng xã hội",
-        noProjects: "Chưa có dự án nào được cập nhật."
+        noProjects: "Chưa có dự án nào được cập nhật.",
+        loading: "Đang tải thông tin đối tác...",
+        notFoundTitle: "Không tìm thấy đối tác",
+        notFoundDesc: "Đối tác bạn đang tìm kiếm không tồn tại hoặc đã được gỡ bỏ.",
+        visitWebsite: "Truy cập website",
+        address: "Địa chỉ",
+        email: "Email",
+        phone: "Điện thoại",
+        website: "Website"
       }
     },
     profile: {

@@ -91,6 +91,7 @@ const ACCENT_TONES: Record<string, {
 };
 
 const toneOf = (accent?: string) => ACCENT_TONES[accent || 'violet'] || ACCENT_TONES.violet;
+const LED_STUDIO_CATEGORY_SLUG = 'led-stage-studio-3d';
 
 /** Số ảnh của một bài — cộng dồn các khối gallery. */
 function countImages(article: Article): number {
@@ -196,9 +197,29 @@ export default function ServicesPage() {
                     <p className="mt-4 max-w-2xl text-sm text-[var(--text-secondary)] leading-relaxed">
                         {t('landing.services.projectContact')}
                     </p>
-                    <a href="https://zalo.me/0933805525" className="inline-flex mt-5 px-5 py-3 rounded-xl font-bold bg-[var(--accent-primary)] text-[var(--text-on-accent)]">
-                        {t('landing.services.sendBrief')}
-                    </a>
+                    <div className="mt-5 flex flex-wrap items-center gap-3">
+                        {catSlug === LED_STUDIO_CATEGORY_SLUG && (
+                            <Link
+                                to="/studio/led-studio/app"
+                                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold bg-gradient-to-r from-blue-700 to-cyan-700 hover:from-blue-600 hover:to-cyan-600 text-white shadow-md shadow-cyan-900/20 transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
+                            >
+                                <img
+                                    src="/led-studio-logo.webp"
+                                    alt=""
+                                    width={20}
+                                    height={20}
+                                    className="h-5 w-5 rounded-md object-contain bg-white/95 p-0.5 shrink-0"
+                                />
+                                <span>{t('landing.services.openLedStudioApp')}</span>
+                            </Link>
+                        )}
+                        <a
+                            href="https://zalo.me/0933805525"
+                            className="inline-flex items-center px-5 py-3 rounded-xl font-bold bg-[var(--hero-accent)] text-[var(--hero-on-accent)] transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+                        >
+                            {t('landing.services.sendBrief')}
+                        </a>
+                    </div>
 
                     <div className="mt-8 flex flex-wrap gap-3 text-sm">
                         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-primary)] shadow-sm backdrop-blur-sm">

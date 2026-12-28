@@ -347,7 +347,15 @@ export default {
         projects: "Key Projects",
         connect: "Connect",
         socialLinks: "Social Links",
-        noProjects: "No projects have been updated yet."
+        noProjects: "No projects have been updated yet.",
+        loading: "Loading partner profile...",
+        notFoundTitle: "Partner Not Found",
+        notFoundDesc: "The partner you are looking for does not exist or is no longer available.",
+        visitWebsite: "Visit Website",
+        address: "Address",
+        email: "Email",
+        phone: "Phone",
+        website: "Website"
       }
     },
     profile: {

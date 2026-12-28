@@ -922,7 +922,7 @@ const LandingPage: React.FC = () => {
             </section>
 
             {/* Strategic Partners Section */}
-            <section className="py-20 bg-[var(--bg-primary)] border-t border-[var(--border-primary)]">
+            <section id="partners" className="py-20 bg-[var(--bg-primary)] border-t border-[var(--border-primary)]">
                 <div className="container mx-auto px-6">
                     <div className="flex flex-col md:flex-row items-start justify-between gap-10 md:gap-14">
                         <Reveal y={20} className="w-full md:w-1/3 space-y-4">
@@ -960,32 +960,44 @@ const LandingPage: React.FC = () => {
                                             <HoverSpring scale={1.05} y={-4}>
                                                 <Link
                                                     to={`/partners/${partner.slug}`}
-                                                    className="relative group cursor-pointer aspect-square rounded-2xl overflow-hidden border border-[var(--border-primary)] hover:border-[var(--accent-primary)] transition-all duration-300 block bg-[var(--bg-card)]"
+                                                    className="relative group cursor-pointer aspect-square rounded-2xl overflow-hidden border border-[var(--border-primary)] hover:border-[var(--accent-primary)] transition-all duration-300 block bg-[var(--bg-card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
                                                 >
-                                                    <div className="absolute inset-0">
-                                                        {(partner.backgroundImage || partner.logo?.startsWith('http')) ? (
-                                                            <img
-                                                                src={cdnFromUrl(partner.backgroundImage || partner.logo, "w_640")}
-                                                                alt=""
-                                                                className="w-full h-full object-cover opacity-30 group-hover:opacity-50 transition-opacity duration-300"
-                                                                loading="lazy"
-                                                            />
+                                                    <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+                                                        {partner.backgroundImage ? (
+                                                            <>
+                                                                <img
+                                                                    src={cdnFromUrl(partner.backgroundImage, "w_640")}
+                                                                    alt=""
+                                                                    className="w-full h-full object-cover opacity-55 group-hover:opacity-70 transition-opacity duration-300"
+                                                                    loading="lazy"
+                                                                />
+                                                                <div
+                                                                    className="absolute inset-0"
+                                                                    style={{
+                                                                        background: 'linear-gradient(to bottom, color-mix(in oklab, var(--bg-primary) 78%, transparent), color-mix(in oklab, var(--bg-primary) 94%, transparent))',
+                                                                    }}
+                                                                />
+                                                            </>
                                                         ) : (
-                                                            <div className="w-full h-full bg-gradient-to-br from-[var(--accent-primary)]/20 to-[var(--accent-secondary)]/10" />
+                                                            <div
+                                                                className="w-full h-full"
+                                                                style={{
+                                                                    background: 'radial-gradient(120% 90% at 50% 0%, color-mix(in oklab, var(--accent-primary) 10%, transparent), transparent 70%)',
+                                                                }}
+                                                            />
                                                         )}
-                                                        <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-primary)] via-transparent to-transparent"></div>
                                                     </div>
                                                     <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center z-10">
-                                                        <div className="w-12 h-12 rounded-xl bg-[var(--bg-tertiary)]/50 backdrop-blur-md flex items-center justify-center mb-2 shadow-lg group-hover:scale-110 transition-transform duration-300 overflow-hidden">
+                                                        <div className="w-16 h-16 rounded-xl bg-white border border-[var(--border-primary)] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform duration-300 overflow-hidden p-2">
                                                             {partner.logo && partner.logo.startsWith('http') ? (
-                                                                <img src={cdnFromUrl(partner.logo, 'w_320')} alt={partner.companyName} className="w-full h-full object-contain p-1" loading="lazy" decoding="async" />
+                                                                <img src={cdnFromUrl(partner.logo, 'w_320')} alt={partner.companyName} className="w-full h-full object-contain" loading="lazy" decoding="async" />
                                                             ) : (
-                                                                <span className="text-sm font-black text-[var(--accent-primary)]">
+                                                                <span className="text-lg font-black text-slate-900">
                                                                     {partner.companyName.charAt(0).toUpperCase()}
                                                                 </span>
                                                             )}
                                                         </div>
-                                                        <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors line-clamp-2">{partner.companyName}</span>
+                                                        <span className="text-xs sm:text-[13px] font-bold text-[var(--text-primary)] group-hover:text-[var(--hero-accent)] transition-colors leading-snug line-clamp-2">{partner.companyName}</span>
                                                     </div>
                                                 </Link>
                                             </HoverSpring>
