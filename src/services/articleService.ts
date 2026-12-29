@@ -97,6 +97,58 @@ export const normalizeArticleViewCount = (viewCount?: number): number => {
     return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 };
 
+export type ServiceArticleSort = 'newest' | 'oldest' | 'views' | 'featured';
+
+export const DEFAULT_SERVICE_ARTICLE_SORT: ServiceArticleSort = 'newest';
+
+const SERVICE_ARTICLE_SORTS: ReadonlySet<ServiceArticleSort> = new Set([
+    'newest',
+    'oldest',
+    'views',
+    'featured',
+]);
+
+export const normalizeServiceArticleSort = (value?: string | null): ServiceArticleSort => {
+    return value && SERVICE_ARTICLE_SORTS.has(value as ServiceArticleSort)
+        ? (value as ServiceArticleSort)
+        : DEFAULT_SERVICE_ARTICLE_SORT;
+};
+
+const timestampOf = (value?: string): number => {
+    if (!value) return 0;
+    const ms = Date.parse(value);
+    return Number.isFinite(ms) ? ms : 0;
+};
+
+const orderOf = (value?: number): number => {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : Number.MAX_SAFE_INTEGER;
+};
+
+export const sortServiceArticles = <
+    T extends Pick<Article, 'createdAt' | 'viewCount' | 'order' | 'isFeatured'>
+>(
+    articles: ReadonlyArray<T>,
+    sortBy: ServiceArticleSort = DEFAULT_SERVICE_ARTICLE_SORT
+): T[] => {
+    return [...articles].sort((a, b) => {
+        const timeDiffDesc = timestampOf(b.createdAt) - timestampOf(a.createdAt);
+        const orderDiffAsc = orderOf(a.order) - orderOf(b.order);
+
+        switch (sortBy) {
+            case 'oldest':
+                return (timestampOf(a.createdAt) - timestampOf(b.createdAt)) || orderDiffAsc;
+            case 'views':
+                return (normalizeArticleViewCount(b.viewCount) - normalizeArticleViewCount(a.viewCount)) || timeDiffDesc;
+            case 'featured':
+                return ((b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0)) || orderDiffAsc || timeDiffDesc;
+            case 'newest':
+            default:
+                return timeDiffDesc || orderDiffAsc;
+        }
+    });
+};
+
 export const sumArticleViews = (articles: ReadonlyArray<Pick<Article, 'viewCount'>>): number => {
     return articles.reduce((sum, article) => sum + normalizeArticleViewCount(article.viewCount), 0);
 };

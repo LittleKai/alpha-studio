@@ -250,7 +250,12 @@ export default {
       previousImage: "Ảnh trước",
       nextImage: "Ảnh tiếp theo",
       categoryTag: "Phân mục dịch vụ",
-      clearFilter: "Xem tất cả phân mục"
+      clearFilter: "Xem tất cả phân mục",
+      sortBy: "Sắp xếp",
+      sortNewest: "Mới nhất",
+      sortOldest: "Cũ nhất",
+      sortMostViewed: "Xem nhiều nhất",
+      sortFeatured: "Nổi bật"
     },
     footer: {
       copyright: "Nền tảng đào tạo AI, thiết kế 3D và công cụ sáng tạo sự kiện.",

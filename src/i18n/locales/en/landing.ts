@@ -250,7 +250,12 @@ export default {
       previousImage: "Previous image",
       nextImage: "Next image",
       categoryTag: "Service Category",
-      clearFilter: "View all categories"
+      clearFilter: "View all categories",
+      sortBy: "Sort",
+      sortNewest: "Newest",
+      sortOldest: "Oldest",
+      sortMostViewed: "Most viewed",
+      sortFeatured: "Featured"
     },
     footer: {
       copyright: "AI training, 3D design services, and creative event production tools.",
