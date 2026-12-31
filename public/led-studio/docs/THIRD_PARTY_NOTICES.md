@@ -132,3 +132,22 @@ All V28 modules (`js/modules/v28-concert-director.js`, `js/modules/v28-console-p
    - **`nilbuild/driver.js`** (`https://github.com/nilbuild/driver.js@7c442ae7e2722585de297ffe97b6e3e99e951b45`, `MIT`, v1.14.0) — bundled core runtime (`packages/driver/src/driver.ts` + core/overlay/popover/interaction/tour/dom renderer) as `js/vendor/driver.js.iife.js` (license: `js/vendor/driver.js-LICENSE.txt`, SHA-256 pinned in `js/vendor/NOTICE.md`), lazy-loaded on demand by `js/modules/v30-studio-guides.js` for interactive Dark UI Spotlight Tours over native `<dialog open>` and WebGL2 stage.
 2. **Clean-Room Pattern Reference (`Apache-2.0`, `extraction_set = []`, `0` upstream code bytes copied):**
    - **`simonw/shot-scraper`** (`https://github.com/simonw/shot-scraper@f14311db6b2176f859205b4ff0adbf59f07bbc9f`, `Apache-2.0`, v1.12, Copyright Simon Willison) — architectural pattern reference for Pydantic `extra="forbid"` YAML shot schema, `--output`/`--no-clobber` filtering, union selector bounding-box + padding calculation, and Windows `Path.as_uri()` guard in `scripts/capture-guide-shots.py` (excluding `sh:`/`python:`/`server:` shell actions and `gh:` remote fetching).
+
+---
+
+## V38 Laser LED Mapping Provenance (Clean-Room Ports & Local Reuse)
+
+All V38 upgrades inside `js/modules/keymoment/laser-led-mapping.js` were implemented as clean-room ES2022+/WebGL2 (`#version 300 es`) ports with zero new external runtime dependencies or vendor blobs (`extraction_set = []` for upstream repos):
+
+1. **Local Bundled Reuse (`MPL-2.0`, already vendored in `js/vendor/mediabunny-1.66.7.js`):**
+   - `deepScanWithMediabunny38` reuses `S.loadMediabunny()` (`CanvasSink.canvasesAtTimestamps`) from `js/modules/atlas-export.js` for sequential WebCodecs Deep Scan decoding (`300 MB` Blob guard, `finally` disposal, automatic `<video>` seek fallback).
+2. **`Fil/lap-jv`** (`https://github.com/Fil/lap-jv@0e5dfea61149f6a4b2ff094484469e31cf48c797`, License: `NONE` — CAUTION: no root LICENSE file in upstream repo; clean-room mathematical re-implementation of Jonker-Volgenant 1987 shortest augmenting path algorithm) — `lapjvAssign38` typed-array bipartite assignment replacing greedy nearest-neighbor loops in `applyGalvoSmoothing38`.
+3. **`casiez/OneEuroFilter`** (`https://github.com/casiez/OneEuroFilter@3e2b68b692be3465444057698819ac258ddcdc71`, `BSD-3-Clause` file header — CAUTION: no root LICENSE file in upstream repo; Copyright 2019 Inria / Gery Casiez) — `createOneEuroFilter38` & `stepOneEuro38` adaptive velocity-aware low-pass smoothing in `applyGalvoSmoothing38`.
+4. **`DCtheTall/glsl-canny-edge-detection`** (`https://github.com/DCtheTall/glsl-canny-edge-detection@5259d5a1fbd118ca015802363bf3cbe8d9188845`, `MIT` License) — architectural reference for decomposed separable 3-tap blur, branchless 4-axis NMS, double-thresholding, and 2-pass 8-neighbor hysteresis in `extractFrameFeatures38` (avoiding upstream radial blur bug in `lib/intensity-gradient.glsl:30-34` and nested 1,215-tap fetch blowup).
+5. **`wwwtyro/instanced-lines-demos`** (`https://github.com/wwwtyro/instanced-lines-demos@c1e57960b39cf1acce9bd27ded164e5e013fdb36`, `Unlicense`) — clean-room WebGL2 `#version 300 es` instanced 3D screen-extruded segment & round-cap/join geometry (`buildRoundCapJoinUnit38`, `ensureV38Gl`, `renderWebgl38`) rendered depth-tested into `StageEngine` `sceneFBO` prior to HDR bloom/tone-mapping (excluding pre-built `docs/*.min.js` bundles).
+6. **`nannou-org/lasy`** (`https://github.com/nannou-org/lasy@a9e79a5ef104c81149286e66def3a9ac49dfa097`, `MIT OR Apache-2.0`) — clean-room Eulerian graph, odd-degree pairing, angle-biased Hierholzer circuit traversal, blanking settle delay, sharp-corner dwell, and fractional-error excess point distribution (`optimizeGalvoPaths38`).
+7. **`brakoish/svg2ilda`** (`https://github.com/brakoish/svg2ilda@3c2031822a9063333fd7bf396560747f2c897d02`, License: `NONE` — CAUTION: no LICENSE file in upstream repo; clean-room ILDA Format 5 binary encoder & fixed 2-opt component ordering) — `encodeIldaFormat538` & `exportKmToIlda38` (adds strict `<= 65535` uint16 point-count guard, printable ASCII `0x20..0x7E` header sanitization, and inner `.reversed` flag flipping during 2-opt reversal).
+
+### BSD-3-Clause Attribution Notice (`OneEuroFilter`, Inria / Gery Casiez)
+
+Copyright 2019 Inria. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the copyright notice, conditions, and disclaimer are retained; provided "AS IS" without warranty.
