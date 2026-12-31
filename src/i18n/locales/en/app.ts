@@ -214,8 +214,11 @@ export default {
         shareInvalidTitle: "Share Link Unavailable",
         shareInvalidDesc: "This 3D share link does not exist, was disabled, or has expired.",
         shareProExpiredDesc: "This share link is inactive because the project owner's LED Studio PRO plan has expired.",
+        sessionExpiredTitle: "Your Session Has Expired",
+        sessionExpiredDesc: "Please sign in again to continue using Alpha LED Studio 3D.",
+        reloginBtn: "Sign In Again",
         sessionErrorTitle: "Unable to Start LED Studio Session",
-        sessionErrorDesc: "Your login session expired or the server connection was temporarily interrupted.",
+        sessionErrorDesc: "The server connection was temporarily interrupted or your session could not be verified.",
         retryBtn: "Retry"
       },
       myProjects: {

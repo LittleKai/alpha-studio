@@ -120,6 +120,36 @@ describe('resolveLedStudioTicketGate', () => {
       )
     ).toEqual({ nextGateState: 'ready', ok: true, passwordError: false });
   });
+
+  it('transitions user session 401 / AUTH_REQUIRED to session_expired and keeps non-auth failures as session_error', () => {
+    expect(
+      resolveLedStudioTicketGate(
+        { ok: false, status: 401, issued: false, code: 'AUTH_REQUIRED' },
+        { hasShareToken: false, silentRenewal: false, currentGateState: 'verifying' }
+      )
+    ).toEqual({ nextGateState: 'session_expired', ok: false, passwordError: false });
+
+    expect(
+      resolveLedStudioTicketGate(
+        { ok: false, status: 401, issued: false, code: 'AUTH_REQUIRED' },
+        { hasShareToken: false, silentRenewal: true, currentGateState: 'ready' }
+      )
+    ).toEqual({ nextGateState: 'session_expired', ok: false, passwordError: false });
+
+    expect(
+      resolveLedStudioTicketGate(
+        { ok: false, status: 503, issued: false, code: 'TICKET_REJECTED' },
+        { hasShareToken: false, silentRenewal: false, currentGateState: 'verifying' }
+      )
+    ).toEqual({ nextGateState: 'session_error', ok: false, passwordError: false });
+
+    expect(
+      resolveLedStudioTicketGate(
+        { ok: false, status: 0, issued: false, code: 'NETWORK_ERROR' },
+        { hasShareToken: false, silentRenewal: false, currentGateState: 'verifying' }
+      )
+    ).toEqual({ nextGateState: 'session_error', ok: false, passwordError: false });
+  });
 });
 
 describe('ledStudioWorkspace & admin asset APIs', () => {

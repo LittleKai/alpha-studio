@@ -19,7 +19,7 @@ const TICKET_RENEW_INTERVAL_MS = 10 * 60 * 1000;
 
 export default function LedStudioAppPage() {
   const { t, language } = useTranslation();
-  const { user, token, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { user, token, isAuthenticated, isLoading: authLoading, logout } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const shareToken = searchParams.get('share')?.trim() || null;
@@ -46,6 +46,9 @@ export default function LedStudioAppPage() {
   const prevShareTokenRef = useRef<string | null>(shareToken);
   const [passwordError, setPasswordError] = useState<boolean>(false);
   const [showLoginDialog, setShowLoginDialog] = useState<boolean>(false);
+  const ticketRequestSeqRef = useRef<number>(0);
+  const hadAuthSessionRef = useRef<boolean>(Boolean(isAuthenticated && token));
+  const autoOpenedIdleLoginRef = useRef<boolean>(false);
   const [workspaceReady, setWorkspaceReady] = useState<boolean>(false);
   const [projectsOpen, setProjectsOpen] = useState<boolean>(false);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
@@ -147,6 +150,7 @@ export default function LedStudioAppPage() {
 
   const requestTicket = useCallback(
     async (opts: { password?: string; silentRenewal?: boolean } = {}) => {
+      const seq = ++ticketRequestSeqRef.current;
       const effectivePassword = opts.password ?? verifiedSharePasswordRef.current;
       if (!opts.silentRenewal) {
         updateGateState('verifying');
@@ -158,6 +162,10 @@ export default function LedStudioAppPage() {
         shareToken,
         password: effectivePassword || null
       });
+
+      if (seq !== ticketRequestSeqRef.current) {
+        return false;
+      }
 
       const outcome = resolveLedStudioTicketGate(res, {
         hasShareToken: Boolean(shareToken),
@@ -182,9 +190,14 @@ export default function LedStudioAppPage() {
       if (outcome.title) setShareTitle(outcome.title);
       setPasswordError(outcome.passwordError);
       updateGateState(outcome.nextGateState);
+      if (outcome.nextGateState === 'session_expired') {
+        hadAuthSessionRef.current = false;
+        setShowLoginDialog(true);
+        void logout();
+      }
       return false;
     },
-    [shareToken, token, updateGateState]
+    [shareToken, token, updateGateState, logout]
   );
 
   // Acquire initial session ticket when authenticated or visiting a ?share= link
@@ -200,14 +213,30 @@ export default function LedStudioAppPage() {
     }
 
     if (shareToken) {
+      autoOpenedIdleLoginRef.current = false;
+      setShowLoginDialog(false);
       void requestTicket({ silentRenewal: !shareChanged && gateStateRef.current === 'ready' });
       return;
     }
     if (authLoading) return;
     if (!isAuthenticated || !token) {
-      updateGateState('idle');
+      ticketRequestSeqRef.current += 1;
+      if (hadAuthSessionRef.current) {
+        hadAuthSessionRef.current = false;
+        updateGateState('session_expired');
+        setShowLoginDialog(true);
+      } else if (gateStateRef.current !== 'session_expired') {
+        updateGateState('idle');
+        if (!autoOpenedIdleLoginRef.current) {
+          autoOpenedIdleLoginRef.current = true;
+          setShowLoginDialog(true);
+        }
+      }
       return;
     }
+    hadAuthSessionRef.current = true;
+    autoOpenedIdleLoginRef.current = false;
+    setShowLoginDialog(false);
     void requestTicket({ silentRenewal: !shareChanged && gateStateRef.current === 'ready' });
   }, [shareToken, authLoading, isAuthenticated, token, requestTicket, updateGateState]);
 
@@ -353,9 +382,11 @@ export default function LedStudioAppPage() {
     );
   }
 
+  let gateContent: React.ReactNode;
+
   // 2. Loading auth or verifying ticket
   if ((!shareToken && authLoading) || gateState === 'verifying') {
-    return (
+    gateContent = (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--bg-primary)] text-[var(--text-primary)] px-4">
         {seoHead}
         <PageLoader />
@@ -364,11 +395,9 @@ export default function LedStudioAppPage() {
         </p>
       </div>
     );
-  }
-
-  // 3. Password-protected ?share= gate (verified BEFORE loading the 3 MB WebGL bundle)
-  if (shareToken && gateState === 'password_required') {
-    return (
+  } else if (shareToken && gateState === 'password_required') {
+    // 3. Password-protected ?share= gate (verified BEFORE loading the 3 MB WebGL bundle)
+    gateContent = (
       <div className="min-h-screen flex items-center justify-center bg-[var(--bg-primary)] text-[var(--text-primary)] px-4">
         {seoHead}
         <form onSubmit={handlePasswordSubmit} className="glass-card max-w-md w-full rounded-2xl p-6 space-y-4">
@@ -408,12 +437,10 @@ export default function LedStudioAppPage() {
         </form>
       </div>
     );
-  }
-
-  // 4. Invalid / expired ?share= or session ticket error (zero bundle bytes loaded)
-  if (gateState === 'share_invalid' || gateState === 'share_pro_expired' || gateState === 'session_error') {
+  } else if (gateState === 'share_invalid' || gateState === 'share_pro_expired' || gateState === 'session_error') {
+    // 4. Invalid / expired ?share= or non-auth session ticket error (zero bundle bytes loaded)
     const isShareErr = gateState === 'share_invalid' || gateState === 'share_pro_expired';
-    return (
+    gateContent = (
       <div className="min-h-screen flex items-center justify-center bg-[var(--bg-primary)] text-[var(--text-primary)] px-4">
         {seoHead}
         <div className="glass-card max-w-md w-full rounded-2xl p-6 text-center space-y-4">
@@ -427,15 +454,24 @@ export default function LedStudioAppPage() {
                 ? t('studio.ledStudio.gate.shareInvalidDesc')
                 : t('studio.ledStudio.gate.sessionErrorDesc')}
           </p>
-          <div className="flex items-center justify-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             {!isShareErr && (
-              <button
-                type="button"
-                onClick={() => void requestTicket()}
-                className="py-2.5 px-5 bg-[var(--accent-primary)] text-[var(--text-on-accent)] font-bold rounded-xl shadow-[var(--accent-shadow)] cursor-pointer"
-              >
-                {t('studio.ledStudio.gate.retryBtn')}
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => void requestTicket()}
+                  className="py-2.5 px-5 bg-[var(--accent-primary)] text-[var(--text-on-accent)] font-bold rounded-xl shadow-[var(--accent-shadow)] cursor-pointer"
+                >
+                  {t('studio.ledStudio.gate.retryBtn')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowLoginDialog(true)}
+                  className="py-2.5 px-5 rounded-xl border border-[var(--border-primary)] text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors cursor-pointer"
+                >
+                  {t('studio.ledStudio.gate.reloginBtn')}
+                </button>
+              </>
             )}
             <Link
               to="/studio/led-studio"
@@ -447,48 +483,54 @@ export default function LedStudioAppPage() {
         </div>
       </div>
     );
-  }
-
-  // 5. Unauthenticated visitor on /studio/led-studio/app -> compact login gate
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--bg-primary)] text-[var(--text-primary)] px-4">
-      {seoHead}
-      <div className="glass-card max-w-md w-full rounded-3xl border border-[var(--border-primary)] p-7 text-center space-y-5 shadow-xl">
-        <img
-          src="/led-studio-logo.webp"
-          alt="Alpha LED Studio"
-          className="mx-auto h-16 w-16 rounded-2xl object-contain bg-[var(--bg-card)] p-1.5 ring-1 ring-cyan-500/25 shadow-lg shadow-cyan-500/10"
-        />
-        <div className="space-y-2">
-          <div className="text-[11px] font-bold tracking-widest uppercase text-cyan-600 dark:text-cyan-400">
-            {t('studio.ledStudio.badge')}
+  } else {
+    // 5. Expired session or unauthenticated visitor on /studio/led-studio/app -> direct login gate
+    const isExpired = gateState === 'session_expired';
+    gateContent = (
+      <div className="min-h-screen flex items-center justify-center bg-[var(--bg-primary)] text-[var(--text-primary)] px-4">
+        {seoHead}
+        <div className="glass-card max-w-md w-full rounded-3xl border border-[var(--border-primary)] p-7 text-center space-y-5 shadow-xl">
+          <img
+            src="/led-studio-logo.webp"
+            alt="Alpha LED Studio"
+            className="mx-auto h-16 w-16 rounded-2xl object-contain bg-[var(--bg-card)] p-1.5 ring-1 ring-cyan-500/25 shadow-lg shadow-cyan-500/10"
+          />
+          <div className="space-y-2">
+            <div className="text-[11px] font-bold tracking-widest uppercase text-cyan-600 dark:text-cyan-400">
+              {t('studio.ledStudio.badge')}
+            </div>
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--text-primary)]">
+              {isExpired ? t('studio.ledStudio.gate.sessionExpiredTitle') : t('studio.ledStudio.gate.loginRequiredTitle')}
+            </h1>
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              {isExpired ? t('studio.ledStudio.gate.sessionExpiredDesc') : t('studio.ledStudio.gate.loginRequiredDesc')}
+            </p>
           </div>
-          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--text-primary)]">
-            {t('studio.ledStudio.gate.loginRequiredTitle')}
-          </h1>
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            {t('studio.ledStudio.gate.loginRequiredDesc')}
-          </p>
-        </div>
 
-        <div className="flex flex-col gap-3 pt-1">
-          <button
-            type="button"
-            onClick={() => setShowLoginDialog(true)}
-            className="w-full py-3 px-5 bg-[var(--accent-primary)] text-[var(--text-on-accent)] font-bold rounded-xl shadow-[var(--accent-shadow)] hover:opacity-95 transition-all cursor-pointer"
-          >
-            {t('studio.ledStudio.showcase.openBtn')}
-          </button>
-          <Link
-            to="/studio/led-studio"
-            className="w-full py-2.5 px-4 rounded-xl border border-[var(--border-primary)] text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
-          >
-            {t('studio.ledStudio.gate.backToOverview')}
-          </Link>
+          <div className="flex flex-col gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => setShowLoginDialog(true)}
+              className="w-full py-3 px-5 bg-[var(--accent-primary)] text-[var(--text-on-accent)] font-bold rounded-xl shadow-[var(--accent-shadow)] hover:opacity-95 transition-all cursor-pointer"
+            >
+              {isExpired ? t('studio.ledStudio.gate.reloginBtn') : t('common.authRequired.signIn')}
+            </button>
+            <Link
+              to="/studio/led-studio"
+              className="w-full py-2.5 px-4 rounded-xl border border-[var(--border-primary)] text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
+            >
+              {t('studio.ledStudio.gate.backToOverview')}
+            </Link>
+          </div>
         </div>
       </div>
+    );
+  }
 
-      {showLoginDialog && (
+  return (
+    <>
+      {gateContent}
+      {showLoginDialog && !shareToken && (
         <Suspense fallback={null}>
           <Login
             onLoginSuccess={() => setShowLoginDialog(false)}
@@ -496,6 +538,6 @@ export default function LedStudioAppPage() {
           />
         </Suspense>
       )}
-    </div>
+    </>
   );
 }

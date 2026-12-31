@@ -25,6 +25,7 @@ export type LedStudioGateState =
   | 'password_required'
   | 'share_invalid'
   | 'share_pro_expired'
+  | 'session_expired'
   | 'session_error';
 
 export interface LedStudioSessionTicketResult {
@@ -76,6 +77,9 @@ export function resolveLedStudioTicketGate(
       ok: false,
       passwordError: false
     };
+  }
+  if (res.status === 401 || res.code === 'AUTH_REQUIRED') {
+    return { nextGateState: 'session_expired', ok: false, passwordError: false };
   }
   return { nextGateState: 'session_error', ok: false, passwordError: false };
 }

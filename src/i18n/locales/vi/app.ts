@@ -214,8 +214,11 @@ export default {
         shareInvalidTitle: "Liên kết chia sẻ không khả dụng",
         shareInvalidDesc: "Liên kết chia sẻ sân khấu 3D này không tồn tại, đã bị tắt hoặc đã hết thời hạn hiệu lực.",
         shareProExpiredDesc: "Liên kết này đã tạm ngưng vì gói LED Studio PRO của chủ dự án đã hết hạn.",
+        sessionExpiredTitle: "Phiên đăng nhập đã hết hạn",
+        sessionExpiredDesc: "Vui lòng đăng nhập lại để tiếp tục sử dụng Alpha LED Studio 3D.",
+        reloginBtn: "Đăng nhập lại",
         sessionErrorTitle: "Không thể khởi tạo phiên LED Studio",
-        sessionErrorDesc: "Phiên đăng nhập đã hết hạn hoặc kết nối máy chủ tạm thời gián đoạn.",
+        sessionErrorDesc: "Kết nối máy chủ tạm thời gián đoạn hoặc phiên làm việc không thể xác thực.",
         retryBtn: "Thử lại"
       },
       myProjects: {

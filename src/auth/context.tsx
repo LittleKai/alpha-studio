@@ -266,27 +266,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Logout
     const logout = useCallback(async () => {
+        const tokenToRevoke = state.token;
+        clearAuthStorage();
+        setState({
+            user: null,
+            token: null,
+            isAuthenticated: false,
+            isLoading: false
+        });
+
         try {
-            if (state.token) {
+            if (tokenToRevoke) {
                 await fetch(`${API_URL}/auth/logout`, {
                     method: 'POST',
                     headers: {
-                        'Authorization': `Bearer ${state.token}`
+                        'Authorization': `Bearer ${tokenToRevoke}`
                     },
                     credentials: 'include'
                 });
             }
         } catch {
             // Ignore logout API errors
-        } finally {
-            clearAuthStorage();
-
-            setState({
-                user: null,
-                token: null,
-                isAuthenticated: false,
-                isLoading: false
-            });
         }
     }, [state.token]);
 
