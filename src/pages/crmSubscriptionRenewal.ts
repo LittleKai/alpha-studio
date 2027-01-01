@@ -19,9 +19,9 @@ export interface RenewalConfirmationDetails {
 
 export const CRM_MONTHLY_RENEWAL_PLAN: CrmMonthlyRenewalPlan = {
     productId: 'crm_monthly',
-    priceCredits: 1000,
+    priceCredits: 10000,
     priceVnd: 100000,
-    includedAiLimit: 200,
+    includedAiLimit: 2000,
     durationLabel: '1 tháng',
 };
 

@@ -458,12 +458,12 @@ const CrmPage: React.FC = () => {
                 id: 'crm_ai_pack_100',
                 name: t('studio.hub.cards.crm.subscription.addonPack100Name'),
                 priceVnd: 50000,
-                priceCredits: 500,
+                priceCredits: 5000,
                 type: 'addon',
             },
-            amountLabel: '500 Cr',
+            amountLabel: '5.000 Cr',
             priceVndDisplay: '50.000',
-            priceCreditsDisplay: '500',
+            priceCreditsDisplay: '5.000',
             descKey: 'studio.hub.cards.crm.subscription.addonPack100Desc',
             accentTone: 'bg-sky-500/10 border border-sky-500/20 text-sky-700 dark:text-sky-300 shadow-sm',
             titleColor: 'text-sky-700 dark:text-sky-300',
@@ -473,12 +473,12 @@ const CrmPage: React.FC = () => {
                 id: 'crm_ai_pack_500',
                 name: t('studio.hub.cards.crm.subscription.addonPack500Name'),
                 priceVnd: 200000,
-                priceCredits: 2000,
+                priceCredits: 20000,
                 type: 'addon',
             },
-            amountLabel: '2.200 Cr',
+            amountLabel: '22.000 Cr',
             priceVndDisplay: '200.000',
-            priceCreditsDisplay: '2000',
+            priceCreditsDisplay: '20.000',
             descKey: 'studio.hub.cards.crm.subscription.addonPack500Desc',
             popular: true,
             accentTone: 'bg-blue-500/10 border border-blue-500/25 text-blue-700 dark:text-blue-300 shadow-sm',
@@ -489,12 +489,12 @@ const CrmPage: React.FC = () => {
                 id: 'crm_ai_pack_1000',
                 name: t('studio.hub.cards.crm.subscription.addonPack1000Name'),
                 priceVnd: 350000,
-                priceCredits: 3500,
+                priceCredits: 35000,
                 type: 'addon',
             },
-            amountLabel: '4.000 Cr',
+            amountLabel: '40.000 Cr',
             priceVndDisplay: '350.000',
-            priceCreditsDisplay: '3500',
+            priceCreditsDisplay: '35.000',
             descKey: 'studio.hub.cards.crm.subscription.addonPack1000Desc',
             accentTone: 'bg-teal-500/10 border border-teal-500/20 text-teal-700 dark:text-teal-300 shadow-sm',
             titleColor: 'text-teal-700 dark:text-teal-300',
@@ -1835,7 +1835,7 @@ const CrmPage: React.FC = () => {
                                         {t('studio.hub.cards.crm.subscription.renewConfirmCost')}
                                     </p>
                                     <p className="mt-1 text-2xl font-black text-sky-700 dark:text-sky-400 tabular-nums">
-                                        {CRM_MONTHLY_RENEWAL_PLAN.priceCredits}
+                                        {CRM_MONTHLY_RENEWAL_PLAN.priceCredits.toLocaleString(locale)}
                                         <span className="ml-1 text-xs text-[var(--text-tertiary)]">Credits</span>
                                     </p>
                                     <p className="text-xs text-[var(--text-secondary)] tabular-nums">
@@ -1961,7 +1961,7 @@ const CrmPage: React.FC = () => {
                                             </div>
                                             <div className="text-right tabular-nums">
                                                 <span className="font-black text-sky-700 dark:text-sky-400 block text-lg">
-                                                    {selectedProduct.priceCredits}
+                                                    {selectedProduct.priceCredits.toLocaleString(locale)}
                                                 </span>
                                                 <span className="text-[11px] text-[var(--text-tertiary)] font-semibold">Credits</span>
                                             </div>

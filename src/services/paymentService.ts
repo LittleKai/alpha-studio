@@ -241,6 +241,19 @@ export const getBankInfo = async (): Promise<BankInfo> => {
 };
 
 /**
+ * Wallet top-up orders use the code ALPHA + 6 characters; CRM and other orders share
+ * the same pending list but have their own payment screens.
+ */
+export const isWalletTopup = (tx: Pick<Transaction, 'transactionCode'>): boolean =>
+    /^ALPHA[A-Z0-9]{6}$/.test(tx.transactionCode);
+
+/**
+ * QR for an order restored after a reload. Same format as POST /payment/create on the backend.
+ */
+export const buildVietQrUrl = (bank: Pick<BankInfo, 'bankId' | 'accountNumber'>, amount: number, code: string): string =>
+    `https://img.vietqr.io/image/${bank.bankId}-${bank.accountNumber}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(code)}`;
+
+/**
  * Format amount as VND currency
  */
 export const formatCurrency = (amount: number): string => {
