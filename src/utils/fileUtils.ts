@@ -140,6 +140,32 @@ export const downloadImage = (url: string, filename: string) => {
 };
 
 /**
+ * Downloads a remote image as a real PNG: VietQR only serves SVG, and banking apps cannot read
+ * SVG from the photo library. The host must allow CORS, including on redirects.
+ */
+export const downloadAsPng = async (url: string, filename: string, width = 1080) => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Image request failed: ${response.status}`);
+  const source = URL.createObjectURL(await response.blob());
+  try {
+    const img = new Image();
+    img.src = source;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = Math.round((width * img.naturalHeight) / img.naturalWidth);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas is not available');
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    downloadImage(canvas.toDataURL('image/png'), filename);
+  } finally {
+    URL.revokeObjectURL(source);
+  }
+};
+
+/**
  * Adds a visible text watermark to the bottom-right corner of an image.
  * @param imageUrl The data URL of the image to watermark.
  * @param text The text to display.

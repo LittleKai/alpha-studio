@@ -99,6 +99,89 @@ body {
   animation: scaleIn 0.2s ease-out;
 }
 
+/* /wallet: credit vừa được cộng. Trạng thái gốc là trạng thái cuối, tắt animation vẫn thấy dấu tích. */
+.wallet-done-disc,
+.wallet-done-spark {
+  transform-box: view-box;
+  transform-origin: 60px 60px;
+}
+
+.wallet-done-check {
+  stroke-dasharray: 1;
+}
+
+/* /wallet: nút gói. Di chuột: vệt sáng quét và xu xoay; chọn: xu nảy lên. */
+.wallet-pkg-shine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.wallet-pkg-shine::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--tone) 32%, transparent), transparent);
+  transform: translateX(-101%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  fieldset:enabled .wallet-pkg:hover .wallet-pkg-shine::before {
+    animation: wallet-shine 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  fieldset:enabled .wallet-pkg:hover .wallet-pkg-coin {
+    animation: wallet-coin-spin 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  fieldset:enabled .wallet-pkg:has(:checked) .wallet-pkg-coin {
+    animation: wallet-coin-pick 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .wallet-done-disc {
+    animation: wallet-disc 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .wallet-done-check {
+    animation: wallet-check 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
+  }
+
+  .wallet-done-spark {
+    animation: wallet-spark 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.2s backwards;
+  }
+}
+
+@keyframes wallet-shine {
+  to { transform: translateX(225%); }
+}
+
+@keyframes wallet-coin-spin {
+  from { transform: perspective(200px) rotateY(0); }
+  to { transform: perspective(200px) rotateY(360deg); }
+}
+
+@keyframes wallet-coin-pick {
+  0% { transform: perspective(200px) rotateY(0) scale(1); }
+  35% { transform: perspective(200px) translateY(-8px) rotateY(180deg) scale(1.18); }
+  100% { transform: perspective(200px) rotateY(360deg) scale(1); }
+}
+
+@keyframes wallet-disc {
+  from { transform: scale(0.3); opacity: 0; }
+}
+
+@keyframes wallet-check {
+  from { stroke-dashoffset: 1; }
+}
+
+@keyframes wallet-spark {
+  from { transform: scale(0.45); opacity: 0; }
+}
+
 /* Utility Classes */
 .line-clamp-2 {
   display: -webkit-box;

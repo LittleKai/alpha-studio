@@ -7,7 +7,6 @@ export interface CreditPackage {
     price: number;
     label: string;
     bonus?: string;
-    popular?: boolean;
 }
 
 export interface Transaction {
@@ -136,26 +135,6 @@ export const cancelTransaction = async (transactionId: string): Promise<void> =>
 };
 
 /**
- * Confirm payment (user has transferred money)
- * Sets confirmedAt timestamp for timeout tracking
- */
-export const confirmPayment = async (transactionId: string): Promise<Transaction> => {
-    const response = await fetch(`${API_URL}/payment/confirm/${transactionId}`, {
-        method: 'POST',
-        headers: getHeaders(),
-        credentials: 'include',
-    });
-
-    if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || 'Failed to confirm payment');
-    }
-
-    const result = await response.json();
-    return result.data;
-};
-
-/**
  * Get payment history for current user
  */
 export const getPaymentHistory = async (
@@ -252,6 +231,12 @@ export const isWalletTopup = (tx: Pick<Transaction, 'transactionCode'>): boolean
  */
 export const buildVietQrUrl = (bank: Pick<BankInfo, 'bankId' | 'accountNumber'>, amount: number, code: string): string =>
     `https://img.vietqr.io/image/${bank.bankId}-${bank.accountNumber}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(code)}`;
+
+/**
+ * VietQR redirects .png urls to .svg, and that redirect has no CORS header: an <img> can follow it,
+ * fetch() cannot. Ask for the .svg directly when the bytes are needed.
+ */
+export const toVietQrSvgUrl = (url: string): string => url.replace(/\.png(?=\?|$)/, '.svg');
 
 /**
  * Format amount as VND currency

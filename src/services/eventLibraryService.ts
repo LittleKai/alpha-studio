@@ -45,7 +45,7 @@ export const ACCESS_LEVELS = ['public', 'pro'] as const;
 export type AccessLevel = typeof ACCESS_LEVELS[number];
 
 /** Ngưỡng credit tích luỹ để mở mục `pro` — khớp `PRO_MIN_LIFETIME_CREDITS` ở backend. */
-export const PRO_MIN_LIFETIME_CREDITS = 200;
+export const PRO_MIN_LIFETIME_CREDITS = 5000;
 
 export const INDUSTRIES = [
     'fmcg', 'technology', 'automotive', 'retail_mall',
