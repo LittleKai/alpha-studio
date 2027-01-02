@@ -151,3 +151,14 @@ All V38 upgrades inside `js/modules/keymoment/laser-led-mapping.js` were impleme
 ### BSD-3-Clause Attribution Notice (`OneEuroFilter`, Inria / Gery Casiez)
 
 Copyright 2019 Inria. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the copyright notice, conditions, and disclaimer are retained; provided "AS IS" without warranty.
+
+---
+
+## V39 CC0-1.0 Stage SFX Pack Provenance
+
+Eleven stereo MP3 stage sound effects (`assets/sfx/*.mp3`, plus offline `file://` `.pack.js` caches excluded from web deployment) are bundled with SHA-256 checksums recorded in `assets/sfx/manifest.json` and zero attribution obligation:
+
+1. **`wyzowl/sfx-kit`** (`https://github.com/wyzowl/sfx-kit`, **`CC0-1.0`**) — curated via `Robj1925/free-sfx-library` (`co2_jet`, `pyro_boom`, `spark_crackle`, `metal_clank`, `chime_hit`, `sub_drop`, `rain_bed`, `crowd_applause`, `confetti_pop`).
+2. **`soundza/soundkit`** (`https://github.com/soundza/soundkit`, **`CC0-1.0`** audio) — curated via `Robj1925/free-sfx-library` (`crowd_cheer`, `stage_riser`).
+
+All clips were trimmed, peak/loudness normalized (`-16 LUFS`, `-1.5 dBTP`), faded out to prevent clicks, and re-encoded to 48 kHz stereo 128 kbps MP3 via `ffmpeg`.
